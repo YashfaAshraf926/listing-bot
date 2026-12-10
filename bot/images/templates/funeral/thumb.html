@@ -1,0 +1,36 @@
+{% extends "funeral/_base.html" %}
+{% import "mockups/devices.html" as dev %}{% from "funeral/_art.html" import sprig %}
+{#- 01 (thumbnail): soft sage -> cream -> blush gradient. Big serif title top left, a round page badge top right,
+    two colored pills. The product fills the lower two thirds: a fan of five real covers, two printed filled
+    pages, a laptop with the filled funeral wishes page and a tablet with the clickable contents. -#}
+{% block style %}
+body { background: linear-gradient(135deg, #D9E5D6 0%, #F6F0E4 52%, #F1D9D2 100%); }
+.title { position: absolute; left: 70px; top: 40px; }
+.title .hl { font-size: 158px; letter-spacing: -3px; }
+.title .sub { display: block; margin-top: 8px; font-weight: 700; font-size: 38px; letter-spacing: 8px; color: var(--deep); }
+.pills { position: absolute; left: 70px; top: 290px; display: flex; gap: 16px; }
+.pills .tag { color: #fff; font-size: 30px; padding: 14px 28px; box-shadow: 0 12px 22px -14px rgba(30,40,35,.6); }
+.badge { position: absolute; left: 1180px; top: 50px; width: 250px; height: 250px; border-radius: 50%; background: var(--deep); color: #fff;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  box-shadow: 0 0 0 9px #F6F0E4, 0 0 0 12px #C9A96E, 0 22px 34px -16px rgba(30,50,35,.6); }
+.badge b { font-family: "Display"; font-weight: 700; font-size: 128px; line-height: .85; }
+.badge span { font-weight: 700; font-size: 30px; letter-spacing: 7px; margin-top: 6px; }
+.fan { position: absolute; left: 905px; top: 390px; width: 0; height: 0; }
+.fan .sheet { width: 270px; left: -135px; top: 0; transform-origin: 50% 135%; }
+.paper { position: absolute; width: 360px; }
+.lap { position: absolute; left: 50px; top: 795px; }
+.tab { position: absolute; left: 915px; top: 860px; }
+{% endblock %}
+{% block body %}
+{{ sprig(1060, 300, 150, 200) }}
+<div class="title"><h1 class="hl" data-headline data-bg="#E8EBDD">{{ s.headline }}</h1><span class="sub">{{ s.kicker | upper }}</span></div>
+<div class="pills"><span class="tag" style="background: var(--c5)">{{ d.pills[0] }}</span><span class="tag" style="background: var(--c3)">{{ d.pills[1] }}</span></div>
+<div class="badge"><b>{{ d.pages }}</b><span>PAGES</span></div>
+<div class="sheet paper" style="left: 70px; top: 430px; transform: rotate(-7deg)"><img src="{{ r[d.paper_renders[0]].src }}"></div>
+<div class="sheet paper" style="left: 330px; top: 410px; transform: rotate(3deg)"><img src="{{ r[d.paper_renders[1]].src }}"></div>
+<div class="fan">{% for name in d.fan_renders %}{% set k = loop.index0 - 2 %}
+<div class="sheet" style="transform: translateX({{ k * 132 }}px) rotate({{ k * 7 }}deg); z-index: {{ 10 - (k | abs) }}"><img src="{{ r[name].src }}"></div>{% endfor %}</div>
+<div class="lap">{{ dev.laptop(r[d.laptop_render].src, 850, "front", focus="top center", fit="cover") }}</div>
+<div class="tab">{{ dev.tablet(r[d.tablet_render].src, 515, "front", focus="top center", fit="cover") }}</div>
+{% endblock %}
+{% block footer %}{% endblock %}

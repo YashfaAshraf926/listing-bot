@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+{#- Christmas Paper Roll Craft: every page of one paper size (rollcraft_suite.page_list). Rubik labels, Playwrite
+    hand-lettered names, cranberry + pine + gold on cream info pages. Craft pages hold the true-size head topper
+    and body wrap (inches) and a render of the finished roll. Each page has an id (p-N) for the contents links and
+    an invisible marker for the listing renders. zvCheck reports any block or text that overflows. -#}
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ title }}</title>
+<style>
+@font-face { font-family: "Sans"; src: url("{{ fonts }}/{{ font_files.sans.regular }}"); font-weight: 400; }
+@font-face { font-family: "Sans"; src: url("{{ fonts }}/{{ font_files.sans.bold }}"); font-weight: 700; }
+@font-face { font-family: "Hand"; src: url("{{ fonts }}/{{ font_files.hand.regular }}"); }
+@page { size: {{ paper.w }}in {{ paper.h }}in; margin: 0; }
+:root { --cran: #{{ c.cran }}; --deep: #{{ c.deep }}; --pine: #{{ c.pine }}; --gold: #{{ c.gold }}; --ink: #{{ c.ink }};
+  --muted: #{{ c.muted }}; --cream: #{{ c.cream }}; --line: #{{ c.line }}; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-family: "Sans"; color: var(--ink); }
+a { color: inherit; text-decoration: none; }
+img { display: block; }
+.page { position: relative; width: {{ paper.w }}in; height: {{ paper.h }}in; overflow: hidden; page-break-after: always;
+  background: #fff; padding: {{ paper.margin }}in; }
+.page.info { background: var(--cream); }
+.mk { position: absolute; left: 2pt; top: 2pt; font-size: 1pt; color: #fff; opacity: .01; white-space: nowrap; }
+.inner { position: relative; height: 100%; display: flex; flex-direction: column; }
+.eyebrow { font-size: 8.5pt; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); }
+h1 { font-weight: 700; color: var(--deep); line-height: 1.05; }
+.hand { font-family: "Hand"; color: var(--cran); }
+.foot { flex: none; display: flex; justify-content: space-between; align-items: center; font-size: 8pt; letter-spacing: .18em;
+  color: var(--muted); padding-top: 8pt; border-top: .8pt solid var(--line); white-space: nowrap; }
+.foot b { color: var(--deep); }
+.card { background: #fff; border: .8pt solid var(--line); border-radius: 8pt; }
+
+/* cover */
+.cover-head { text-align: center; flex: none; }
+.cover-head h1 { font-size: 40pt; margin-top: 8pt; }
+.cover-head .hand { font-size: 21pt; margin-top: 10pt; }
+.cover-head .sub { font-size: 10.5pt; color: var(--muted); margin-top: 12pt; }
+.parade { flex: 1 1 0; min-height: 0; margin: 14pt 0; display: grid; grid-template-columns: repeat(6, 1fr);
+  grid-template-rows: 1fr 1fr; gap: 6pt 4pt; padding: 12pt 10pt; background: #fff; }
+.parade div { min-height: 0; display: flex; align-items: flex-end; justify-content: center; }
+.parade img { max-height: 100%; max-width: 100%; }
+.stats { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10pt; margin-bottom: 12pt; }
+.stats div { padding: 10pt 6pt; text-align: center; }
+.stats b { display: block; font-weight: 700; font-size: 24pt; line-height: 1; color: var(--cran); }
+.stats span { display: block; font-size: 9pt; margin-top: 5pt; line-height: 1.3; }
+
+/* contents */
+.tiles { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(4, 1fr);
+  gap: 9pt; margin: 14pt 0 10pt; }
+.tile { display: flex; align-items: center; gap: 7pt; padding: 8pt 8pt; min-width: 0; }
+.tile img { width: 0.8in; height: 0.8in; object-fit: contain; flex: none; }
+.tile .tx { min-width: 0; }
+.tile .no { font-size: 8pt; font-weight: 700; letter-spacing: .12em; color: var(--gold); }
+.tile .nm { font-weight: 700; font-size: 11.5pt; line-height: 1.1; color: var(--deep); margin: 1pt 0 6pt; }
+.btn { display: inline-block; font-size: 8.5pt; font-weight: 700; padding: 3pt 7pt; border-radius: 10pt; margin: 0 3pt 3pt 0;
+  white-space: nowrap; }
+.btn.c { background: var(--cran); color: #fff; }
+.btn.b { background: #fff; color: var(--ink); border: .8pt solid var(--ink); }
+.diybar { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 10pt 14pt; margin-bottom: 12pt; }
+.diybar b { font-size: 12.5pt; color: var(--deep); }
+.diybar span { font-size: 9.5pt; color: var(--muted); }
+
+/* how-to */
+.steps { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 10pt; margin: 12pt 0 10pt; }
+.step { display: flex; flex-direction: column; padding: 10pt 12pt; min-height: 0; }
+.step .pic { flex: 1 1 0; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 10pt; }
+.step .pic img { max-height: 100%; max-width: 100%; object-fit: contain; }
+.step .t { flex: none; display: flex; gap: 8pt; align-items: baseline; margin-top: 6pt; }
+.step .num { font-weight: 700; font-size: 20pt; color: var(--gold); line-height: 1; }
+.step b { display: block; font-size: 12pt; color: var(--deep); }
+.step span { font-size: 10pt; line-height: 1.35; }
+.lower { flex: none; display: grid; grid-template-columns: 1.25fr 1fr; gap: 10pt; margin-bottom: 12pt; }
+table.spec { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
+table.spec td { border-bottom: .6pt solid var(--line); padding: 4.5pt 8pt; vertical-align: top; }
+table.spec td:first-child { font-weight: 700; color: var(--deep); white-space: nowrap; }
+.tips { display: flex; flex-direction: column; justify-content: space-between; padding: 8pt 12pt; }
+.tips div { font-size: 9.5pt; line-height: 1.35; padding: 3pt 0; }
+.tips b { color: var(--cran); }
+
+/* craft pages */
+.chead { flex: none; display: flex; align-items: center; justify-content: space-between; padding-bottom: 7pt;
+  border-bottom: .8pt solid var(--line); white-space: nowrap; }
+.chead .l { display: flex; align-items: center; gap: 10pt; }
+.chead .no { font-weight: 700; font-size: 10pt; color: #fff; background: var(--cran); border-radius: 12pt; padding: 3pt 9pt; }
+.bw .chead .no { background: var(--ink); }
+.chead .nm { font-family: "Hand"; font-size: 20pt; color: var(--deep); }
+.chead .r { font-size: 9pt; color: var(--muted); letter-spacing: .06em; text-align: right; }
+.chead .r b { color: var(--cran); }
+.bw .chead .r b { color: var(--ink); }
+.craft { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; justify-content: space-evenly; }
+.row1 { display: flex; gap: 14pt; align-items: stretch; }
+.headcol { flex: none; display: flex; flex-direction: column; align-items: center; }
+.headimg { width: {{ size.head_w + 0.08 }}in; }
+.lbl { font-size: 9pt; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--deep); margin-bottom: 5pt; white-space: nowrap; }
+.lbl span { font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--muted); }
+.look { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 12pt; padding: 10pt 14pt; background: var(--cream); }
+.look img { height: 2.45in; flex: none; }
+.look .tx { min-width: 0; }
+.look .tx b { display: block; font-size: 12pt; color: var(--deep); margin-bottom: 4pt; }
+.look .tx p { font-size: 10pt; line-height: 1.4; margin-bottom: 7pt; }
+.look .tx p.tip { color: var(--cran); }
+.bw .look .tx p.tip { color: var(--ink); }
+.wrapbox { display: flex; flex-direction: column; align-items: center; }
+.wrapimg { width: {{ size.wrap_w }}in; height: {{ size.wrap_h }}in; border: 1.2pt solid #3A3A3A; object-fit: fill; }
+.legend { flex: none; display: flex; align-items: center; justify-content: space-between; font-size: 8.5pt; color: var(--muted);
+  white-space: nowrap; padding-top: 7pt; border-top: .8pt solid var(--line); }
+.legend .k { display: flex; gap: 14pt; align-items: center; }
+.legend i { display: inline-block; width: 18pt; vertical-align: middle; margin-right: 4pt; }
+.legend .cut { border-top: 1.2pt solid #3A3A3A; }
+.legend .dash { border-top: 1.2pt dashed #464646; }
+.legend .glue { height: 8pt; width: 12pt; border: .6pt dashed #999; }
+
+/* design your own */
+.blankhead { width: {{ size.head_w }}in; height: 2.35in; border: 1.4pt dashed #464646; border-radius: 50% 50% 46% 46%;
+  display: flex; align-items: center; justify-content: center; text-align: center; font-size: 9pt; color: #B5ADA6; padding: 0 .3in; }
+.blankhead.s { border-style: dashed; background: #fff; }
+.ideas { flex: 1 1 0; min-width: 0; padding: 10pt 14pt; background: var(--cream); display: flex; flex-direction: column; justify-content: center; }
+.ideas b { font-size: 12pt; color: var(--deep); }
+.ideas ul { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 4pt 12pt; margin-top: 7pt; font-size: 10pt; }
+.ideas li::before { content: "\2726  "; color: var(--gold); }
+.blankwrap { width: {{ size.wrap_w }}in; height: {{ size.wrap_h }}in; border: 1.2pt solid #3A3A3A; position: relative; background: #fff; }
+.blankwrap .tab { position: absolute; right: 0; top: 0; bottom: 0; width: {{ (size.wrap_w - 5.6) | round(2) }}in; border-left: 1pt dashed #999;
+  display: flex; align-items: center; justify-content: center; }
+.blankwrap .tab span { transform: rotate(90deg); font-size: 8pt; letter-spacing: .3em; color: #AAA; white-space: nowrap; }
+.blankwrap .hint { position: absolute; left: 0; right: {{ (size.wrap_w - 5.6) | round(2) }}in; bottom: 10pt; text-align: center; font-size: 9pt; color: #C2BAB3; }
+.blankwrap .front { position: absolute; top: 0; bottom: 0; left: 2.05in; width: 1.5in; border-left: .6pt dotted #DDD5CC; border-right: .6pt dotted #DDD5CC; }
+.blankwrap .front span { position: absolute; top: 8pt; left: 0; right: 0; text-align: center; font-size: 7.5pt; color: #C2BAB3; letter-spacing: .14em; }
+.blankwrap img { position: absolute; left: 0; top: 0; height: 100%; width: 5.6in; object-fit: cover; opacity: .9; }
+</style>
+</head>
+<body>
+{%- for pg in pages %}
+<div class="page{{ ' info' if pg.kind in ('cover', 'contents', 'howto') else '' }}{{ ' bw' if pg.bw else '' }}" id="p-{{ loop.index }}" data-key="{{ pg.key }}">
+<span class="mk">{{ pg.marker }}</span>
+{%- if pg.kind == 'cover' %}
+<div class="inner">
+  <div class="cover-head">
+    <div class="eyebrow">Printable PDF &middot; {{ paper.label }} &middot; colored + black &amp; white</div>
+    <h1>Christmas Paper Roll Craft</h1>
+    <div class="hand">12 festive friends to make</div>
+    <div class="sub">Head toppers + body wraps for toilet paper rolls &middot; 24 craft pages &middot; a design-your-own page</div>
+  </div>
+  <div class="parade card">{% for r in cover_rolls %}<div><img src="{{ r }}" alt=""></div>{% endfor %}</div>
+  <div class="stats">{% for big, text in stats %}<div class="card"><b>{{ big }}</b><span>{{ text }}</span></div>{% endfor %}</div>
+  <div class="foot"><b>{{ shop_name | upper }}</b><span><a href="#p-2">CONTENTS &rarr;</a></span><span>PRINT AT 100% &middot; PERSONAL &amp; CLASSROOM USE</span></div>
+</div>
+{%- elif pg.kind == 'contents' %}
+<div class="inner">
+  <div class="eyebrow">Contents &middot; tap a button to jump to that page</div>
+  <h1 style="font-size: 27pt; margin-top: 5pt">Choose Your Character</h1>
+  <div class="tiles">
+  {%- for t in tiles %}
+    <div class="tile card"><img src="{{ t.head }}" alt=""><div class="tx"><div class="no">NO. {{ t.number }}</div>
+      <div class="nm">{{ t.name }}</div><a class="btn c" href="#p-{{ t.color }}">Color · {{ t.color }}</a><a class="btn b" href="#p-{{ t.bw }}">B&amp;W · {{ t.bw }}</a></div></div>
+  {%- endfor %}
+  </div>
+  <a class="diybar card" href="#p-{{ diy_page }}"><b>Design your own character</b><span>a blank head + body wrap &middot; page {{ diy_page }} &rarr;</span></a>
+  <div class="foot"><b>{{ shop_name | upper }}</b><span><a href="#p-3">HOW TO MAKE THEM &rarr;</a></span><span>{{ paper.label | upper }}</span></div>
+</div>
+{%- elif pg.kind == 'howto' %}
+<div class="inner">
+  <div class="eyebrow">Instructions &middot; about 10 minutes per character</div>
+  <h1 style="font-size: 27pt; margin-top: 5pt">How to Make Them</h1>
+  <div class="steps">
+    <div class="step card"><div class="pic"><img src="{{ howto_wrap }}" alt="" style="height: 72%; border: .8pt solid #3A3A3A"></div>
+      <div class="t"><span class="num">{{ howto.steps[0][0] }}</span><div><b>{{ howto.steps[0][1] }}</b><span>{{ howto.steps[0][2] }}</span></div></div></div>
+    <div class="step card"><div class="pic"><img src="{{ howto_head }}" alt="" style="height: 82%"></div>
+      <div class="t"><span class="num">{{ howto.steps[1][0] }}</span><div><b>{{ howto.steps[1][1] }}</b><span>{{ howto.steps[1][2] }}</span></div></div></div>
+    <div class="step card"><div class="pic"><img src="{{ howto_bw }}" alt=""></div>
+      <div class="t"><span class="num">{{ howto.steps[2][0] }}</span><div><b>{{ howto.steps[2][1] }}</b><span>{{ howto.steps[2][2] }}</span></div></div></div>
+    <div class="step card"><div class="pic">{% for r in howto_rolls %}<img src="{{ r }}" alt="">{% endfor %}</div>
+      <div class="t"><span class="num">{{ howto.steps[3][0] }}</span><div><b>{{ howto.steps[3][1] }}</b><span>{{ howto.steps[3][2] }}</span></div></div></div>
+  </div>
+  <div class="lower">
+    <div class="card" style="padding: 6pt 6pt"><table class="spec">{% for k, v in howto.supplies %}<tr><td>{{ k }}</td><td>{{ v }}</td></tr>{% endfor %}</table></div>
+    <div class="tips card">{% for k, v in howto.tips %}<div><b>{{ k }}.</b> {{ v }}</div>{% endfor %}</div>
+  </div>
+  <div class="foot"><b>{{ shop_name | upper }}</b><span><a href="#p-2">&larr; CONTENTS</a></span><span>PRINT AT 100% &middot; ACTUAL SIZE</span></div>
+</div>
+{%- elif pg.kind == 'craft' %}
+<div class="inner">
+  <div class="chead"><div class="l"><span class="no">NO. {{ pg.number }}</span><span class="nm">{{ pg.name }}</span></div>
+    <div class="r">{% if pg.bw %}<b>Black &amp; white</b> &middot; color me in{% else %}<b>Colored</b> version{% endif %} &middot; <a href="#p-2">contents &rarr;</a></div></div>
+  <div class="craft">
+    <div class="row1">
+      <div class="headcol"><div class="lbl">1 &middot; Head <span>cut on the dashed line</span></div><img class="headimg" src="{{ pg.head }}" alt=""></div>
+      <div class="look card"><img src="{{ pg.roll }}" alt="">
+        <div class="tx"><b>Finished look</b>
+          <p>Glue the head on the dotted &ldquo;glue the head here&rdquo; guide, its chin just over the body design.</p>
+          <p class="tip">{% if pg.bw %}Color the head and the wrap before you cut them out.{% else %}{{ pg.tip }}{% endif %}</p></div></div>
+    </div>
+    <div class="wrapbox"><div class="lbl">2 &middot; Body wrap <span>cut on the outline, wrap around the roll, glue the strip underneath</span></div>
+      <img class="wrapimg" src="{{ pg.wrap }}" alt=""></div>
+  </div>
+  <div class="legend"><div class="k"><span><i class="cut"></i>cut</span><span><i class="dash"></i>cut (head)</span><span><i class="glue"></i>glue strip</span></div>
+    <span>Fits a standard roll &middot; trim the bottom for a shorter roll</span><span>Print at 100%</span></div>
+</div>
+{%- elif pg.kind == 'diy' %}
+<div class="inner">
+  <div class="chead"><div class="l"><span class="no">DIY</span><span class="nm">Design Your Own</span></div>
+    <div class="r"><b>Blank</b> &middot; draw, color &amp; decorate &middot; <a href="#p-2">contents &rarr;</a></div></div>
+  <div class="craft">
+    <div class="row1">
+      <div class="headcol"><div class="lbl">1 &middot; Head <span>draw a face, a hat, ears...</span></div>
+        <div class="blankhead">{% if sample %}<img src="{{ motifs }}" alt="" style="width: 1.5in; border-radius: 50%">{% else %}draw your character's face here{% endif %}</div></div>
+      <div class="ideas"><b>Ideas to try</b>
+        <ul><li>A cozy sheep</li><li>A red cardinal</li><li>A Christmas gnome</li><li>Yourself!</li>
+          <li>Your pet</li><li>A shining star</li><li>A snow fox</li><li>A gift box</li></ul></div>
+    </div>
+    <div class="wrapbox"><div class="lbl">2 &middot; Body wrap <span>design the coat, sweater or dress, then wrap and glue</span></div>
+      <div class="blankwrap">{% if sample %}<img src="{{ motifs }}" alt="">{% endif %}
+        <div class="front"><span>FRONT</span></div>
+        {% if not sample %}<div class="hint">the dotted band is the front of the roll</div>{% endif %}
+        <div class="tab"><span>GLUE</span></div></div></div>
+  </div>
+  <div class="legend"><div class="k"><span><i class="cut"></i>cut</span><span><i class="dash"></i>cut (head)</span><span><i class="glue"></i>glue strip</span></div>
+    <span>Fits a standard roll &middot; trim the bottom for a shorter roll</span><span>Print at 100%</span></div>
+</div>
+{%- endif %}
+</div>
+{%- endfor %}
+<script>
+window.zvCheck = () => {
+  const errors = [];
+  document.querySelectorAll('.page').forEach(page => {
+    const key = page.dataset.key;
+    const inner = page.querySelector('.inner');
+    if (inner && inner.scrollHeight > inner.clientHeight + 1) errors.push(`${key}: content is ${inner.scrollHeight - inner.clientHeight}px too tall`);
+    page.querySelectorAll('.chead, .legend, .foot, .tile .tx, .stats div, .lbl, .look .tx').forEach(el => {
+      if (el.scrollWidth > el.clientWidth + 1) errors.push(`${key}: "${el.textContent.trim().slice(0, 40)}" is too wide`);
+    });
+    const pr = page.getBoundingClientRect();
+    page.querySelectorAll('.wrapimg, .headimg, .blankwrap, .blankhead').forEach(el => {
+      const r = el.getBoundingClientRect();
+      if (r.left < pr.left - 1 || r.right > pr.right + 1 || r.bottom > pr.bottom + 1) errors.push(`${key}: a piece runs off the page`);
+    });
+    const leg = page.querySelector('.legend');
+    page.querySelectorAll('.wrapimg, .blankwrap').forEach(el => {
+      if (leg && el.getBoundingClientRect().bottom > leg.getBoundingClientRect().top + 1) errors.push(`${key}: the wrap overlaps the legend`);
+    });
+  });
+  return { errors };
+};
+</script>
+</body>
+</html>

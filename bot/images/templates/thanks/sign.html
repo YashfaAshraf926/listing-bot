@@ -1,0 +1,21 @@
+{% extends "thanks/_base.html" %}
+{#- 05: the owner's garden photo (bg5): our Soft Botanical 8x10 sign printed on the blank sign on the easel.
+    Headline on a frosted rounded panel at the top left over the sky and trees; a frame-size note on a small
+    panel at the bottom right over the paving, both clear of the sign. -#}
+{% block style %}
+.photo { position: absolute; left: 0; top: 0; width: 1500px; height: 1500px; }
+.panel { position: absolute; left: 50px; top: 46px; padding: 34px 44px 30px; border-radius: 28px; background: rgba(250,247,241,.92);
+  box-shadow: 0 22px 40px -26px rgba(30,40,25,.55); }
+.panel .hl { font-size: 104px; }
+.panel .kicker { display: block; margin-top: 12px; font-size: 26px; letter-spacing: 7px; }
+.note { position: absolute; right: 50px; bottom: 50px; width: 380px; padding: 24px 28px; border-radius: 22px; background: rgba(250,247,241,.93);
+  box-shadow: 0 18px 30px -20px rgba(30,40,25,.6); }
+.note b { display: block; font-family: "Display"; font-weight: 700; font-size: 44px; line-height: 1.05; color: var(--ink); }
+.note span { display: block; margin-top: 6px; font-size: 23px; line-height: 1.35; color: var(--soft); }
+{% endblock %}
+{% block body %}
+<img class="photo art" src="{{ r[d.photo_render].src }}">
+<div class="panel"><h1 class="hl" data-headline data-bg="#FAF7F1">{{ s.headline }}</h1><span class="kicker">{{ s.kicker }}</span></div>
+<div class="note"><b>{{ d.note_head }}</b><span>{{ d.note }}</span></div>
+{% endblock %}
+{% block footer %}{% endblock %}

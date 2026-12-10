@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+{#- Library Card Bookmarks: every page of one paper size (bookmark_suite.pages). Vintage library look:
+    tinted card stock per design, Cormorant Garamond quotes, IBM Plex Mono typewriter labels, rubber-stamp
+    red dates in the Sample. Cards are laid out in points; --s scales the type for the Slim size.
+    Each page has an id (p-N) for the contents links and a 1 pt invisible marker for the listing renders.
+    zvCheck (bottom) reports any card, text or block that overflows its box. -#}
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ title }}</title>
+<style>
+@font-face { font-family: "Serif"; src: url("{{ fonts }}/{{ font_files.serif.semibold }}"); font-weight: 600; }
+@font-face { font-family: "Serif"; src: url("{{ fonts }}/{{ font_files.serif.medium }}"); font-weight: 500; }
+@font-face { font-family: "Serif"; src: url("{{ fonts }}/{{ font_files.serif.italic }}"); font-weight: 500; font-style: italic; }
+@font-face { font-family: "Mono"; src: url("{{ fonts }}/{{ font_files.mono.regular }}"); font-weight: 400; }
+@font-face { font-family: "Mono"; src: url("{{ fonts }}/{{ font_files.mono.medium }}"); font-weight: 500; }
+@font-face { font-family: "Mono"; src: url("{{ fonts }}/{{ font_files.mono.semibold }}"); font-weight: 600; }
+@font-face { font-family: "Hand"; src: url("{{ fonts }}/{{ font_files.hand.regular }}"); }
+@page { size: {{ paper.w }}in {{ paper.h }}in; margin: 0; }
+:root { --rust: #{{ c.rust }}; --rdeep: #{{ c.rust_deep }}; --stamp: #{{ c.stamp }}; --ink: #{{ c.ink }};
+  --muted: #{{ c.muted }}; --paper: #{{ c.paper }}; --hand: #{{ c.hand }}; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-family: "Mono"; color: var(--ink); }
+a { color: inherit; text-decoration: none; }
+.page { position: relative; width: {{ paper.w }}in; height: {{ paper.h }}in; overflow: hidden; page-break-after: always;
+  background: var(--paper); }
+.mk { position: absolute; left: 2pt; top: 2pt; font-size: 1pt; color: var(--paper); opacity: .01; white-space: nowrap; }
+
+/* ---------- sheet pages: the 7.5 x 10 in grid with crop marks ---------- */
+.grid { position: absolute; left: {{ paper.left }}in; top: {{ paper.top }}in; width: {{ grid_w }}in; height: {{ grid_h }}in;
+  display: grid; }
+.crop { position: absolute; background: #8C8379; }
+.sheet-head, .sheet-foot { position: absolute; left: {{ paper.left }}in; width: {{ grid_w }}in; display: flex;
+  justify-content: space-between; align-items: center; font-size: 7.5pt; letter-spacing: .08em; color: var(--muted);
+  text-transform: uppercase; white-space: nowrap; }
+.sheet-head b { color: var(--rdeep); font-weight: 600; }
+.sheet-head a { color: var(--rdeep); font-weight: 600; }
+.sheet-foot { text-transform: none; letter-spacing: .02em; }
+
+/* ---------- one bookmark (front) ---------- */
+.card { --s: 1; position: relative; width: 100%; height: 100%; background: var(--card); padding: calc(8pt * var(--s));
+  overflow: hidden; }
+.frame { position: relative; height: 100%; border: .9pt solid var(--line); outline: .5pt solid var(--line);
+  outline-offset: -2.6pt; padding: calc(7pt * var(--s)) calc(7pt * var(--s)) calc(8pt * var(--s));
+  display: flex; flex-direction: column; align-items: center; overflow: hidden; }
+.hole { width: 10pt; height: 10pt; border-radius: 50%; border: .8pt dashed var(--deep); opacity: .55; flex: none; }
+.label { margin-top: calc(5pt * var(--s)); width: 100%; display: flex; justify-content: space-between; flex: none;
+  font-size: calc(6.8pt * var(--s)); font-weight: 600; letter-spacing: .12em; color: var(--deep); white-space: nowrap; }
+.label.c { justify-content: center; }
+.rule2 { width: 100%; height: 2.4pt; border-top: .6pt solid var(--line); border-bottom: .6pt solid var(--line); flex: none;
+  margin-top: calc(4pt * var(--s)); }
+.art { flex: 1 1 0; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center;
+  padding: calc(8pt * var(--s)) 0 calc(6pt * var(--s)); }
+.art { position: relative; }
+.art img { max-width: 92%; max-height: 100%; object-fit: contain; }
+.amk { position: absolute; right: 0; top: 50%; font-size: 1pt; color: var(--card); opacity: .01; white-space: nowrap; }
+.art.small { flex: none; height: calc(var(--arth) * var(--s)); padding: calc(5pt * var(--s)) 0 calc(3pt * var(--s)); }
+.quote { font-family: "Serif"; font-weight: 600; color: var(--deep); text-align: center; line-height: 1.02;
+  font-size: calc(19pt * var(--s)); flex: none; width: 100%; overflow-wrap: normal; }
+.title { font-family: "Serif"; font-weight: 600; color: var(--deep); text-align: center; line-height: 1;
+  font-size: calc(21pt * var(--s)); flex: none; width: 100%; overflow-wrap: normal; }
+.orn { flex: none; margin: calc(6pt * var(--s)) 0 calc(5pt * var(--s)); color: var(--deep); font-family: "Serif";
+  font-size: calc(9pt * var(--s)); letter-spacing: .4em; opacity: .8; line-height: 1; }
+
+/* ruled tables (date due, logs) */
+.tab { width: 100%; flex: none; }
+.tab.fill { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+.th { display: flex; font-size: calc(6.3pt * var(--s)); font-weight: 600; letter-spacing: .1em; color: var(--deep);
+  border-top: .8pt solid var(--deep); border-bottom: .8pt solid var(--deep); padding: 1.6pt 0 1.2pt; white-space: nowrap; }
+.tr { position: relative; display: flex; border-bottom: .6pt solid var(--line); height: calc(15pt * var(--s)); align-items: flex-end;
+  padding-bottom: 1.4pt; }
+.tab.fill .tr { flex: 1 1 0; height: auto; min-height: 0; }
+.cl { flex: 1 1 0; min-width: 0; position: relative; display: flex; align-items: flex-end; white-space: nowrap; overflow: visible; }
+.cl + .cl { border-left: .6pt solid var(--line); padding-left: 3pt; }
+.cl.n { flex: 0 0 auto; width: calc(40pt * var(--s)); }
+.th .cl + .cl { border-left-color: transparent; }
+.stamp { font-family: "Mono"; font-weight: 600; color: var(--stamp); font-size: calc(7.2pt * var(--s)); letter-spacing: .06em;
+  transform: rotate(-2.5deg); opacity: .9; white-space: nowrap; }
+.hand { font-family: "Hand"; color: var(--hand); font-size: calc(7.6pt * var(--s)); line-height: 1; white-space: nowrap; }
+.box { width: calc(7pt * var(--s)); height: calc(7pt * var(--s)); border: .8pt solid var(--deep); flex: none; margin-right: 4pt;
+  position: relative; }
+.box.on::after { content: ""; position: absolute; left: 1.6pt; top: -.6pt; width: 2.2pt; height: 4.6pt;
+  border: solid var(--hand); border-width: 0 1.1pt 1.1pt 0; transform: rotate(40deg); }
+.fld { width: 100%; flex: none; margin-top: calc(5pt * var(--s)); }
+.fld label { display: block; font-size: calc(6.3pt * var(--s)); font-weight: 600; letter-spacing: .1em; color: var(--deep); white-space: nowrap; }
+.fld .ln { height: calc(14pt * var(--s)); border-bottom: .6pt solid var(--line); display: flex; align-items: flex-end;
+  padding-bottom: 1.4pt; overflow: visible; }
+.stars { display: flex; gap: 2.5pt; margin-top: 2pt; }
+.stars svg { width: calc(12pt * var(--s)); height: calc(12pt * var(--s)); }
+
+/* ---------- the back ---------- */
+.back .art { padding-top: calc(4pt * var(--s)); }
+.back .art img { max-width: 100%; }
+.back .exl { font-family: "Serif"; font-weight: 600; font-style: normal; color: var(--deep); font-size: calc(15pt * var(--s));
+  letter-spacing: .14em; flex: none; margin-top: calc(4pt * var(--s)); line-height: 1; }
+
+/* ---------- info pages (cover, guide) ---------- */
+.info { padding: {{ info_margin }}in; }
+.inner { position: relative; height: 100%; display: flex; flex-direction: column; }
+.eyebrow { font-size: 8pt; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: var(--rust); }
+h1 { font-family: "Serif"; font-weight: 600; color: var(--rdeep); line-height: 1; }
+h2 { font-family: "Serif"; font-weight: 600; color: var(--rdeep); font-size: 17pt; line-height: 1.1; }
+.body { font-family: "Mono"; font-size: 9.5pt; line-height: 1.45; color: var(--ink); }
+.small { font-size: 8.5pt; line-height: 1.4; color: var(--muted); }
+.hr { height: 2.6pt; border-top: .8pt solid var(--rust); border-bottom: .8pt solid var(--rust); opacity: .7; flex: none; }
+.cover-head { text-align: center; flex: none; }
+.cover-head h1 { font-size: 44pt; margin-top: 8pt; }
+.cover-head .sub { margin-top: 8pt; font-size: 10pt; letter-spacing: .08em; color: var(--muted); }
+.show { flex: none; display: flex; justify-content: center; gap: 12pt; margin: 22pt 0 20pt; }
+.show .mini { width: {{ show_w }}pt; height: {{ show_h }}pt; position: relative; flex: none;
+  box-shadow: 0 1pt 2pt rgba(60,40,20,.18), 0 6pt 10pt -6pt rgba(60,40,20,.35); }
+.show .mini .scaled { position: absolute; left: 0; top: 0; width: 180pt; height: 360pt; transform: scale({{ show_scale }});
+  transform-origin: 0 0; }
+.toc { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: 1fr; align-content: space-evenly; }
+.toc a { display: flex; align-items: baseline; gap: 6pt; padding: 6pt 0 5pt; border-bottom: .6pt solid #E2D6C4;
+  font-size: 9.5pt; white-space: nowrap; }
+.toc a b { font-family: "Serif"; font-size: 15pt; color: var(--rdeep); font-weight: 600; }
+.toc a i { flex: 1; border-bottom: .6pt dotted #C9B9A2; transform: translateY(-3pt); }
+.toc a span { color: var(--muted); }
+.stats { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12pt; margin-bottom: 18pt; }
+.stats div { background: #F7EEDD; border: .8pt solid #E5D3B3; padding: 12pt 12pt 11pt; text-align: center; }
+.stats b { display: block; font-family: "Serif"; font-weight: 600; font-size: 30pt; line-height: 1; color: var(--rust); }
+.stats span { display: block; margin-top: 5pt; font-size: 8.5pt; line-height: 1.35; color: var(--ink); }
+.stats em { display: block; font-style: normal; font-family: "Serif"; font-weight: 600; font-size: 13pt; color: var(--rdeep); margin-top: 3pt; }
+.foot { flex: none; display: flex; justify-content: space-between; align-items: center; font-size: 7.5pt;
+  letter-spacing: .2em; color: var(--muted); padding-top: 8pt; }
+.foot b { color: var(--rdeep); font-weight: 600; }
+.steps { display: grid; grid-template-columns: 1fr 1fr; gap: 12pt; flex: none; margin-top: 14pt; }
+.step { background: #F7EEDD; border: .8pt solid #E5D3B3; padding: 10pt 12pt; display: flex; gap: 10pt; }
+.step .num { font-family: "Serif"; font-weight: 600; font-size: 26pt; line-height: .9; color: var(--rust); flex: none; }
+.step b { display: block; font-family: "Serif"; font-size: 14pt; color: var(--rdeep); font-weight: 600; margin-bottom: 2pt; }
+table.spec { width: 100%; border-collapse: collapse; font-size: 9pt; flex: none; }
+table.spec th { text-align: left; font-weight: 600; letter-spacing: .08em; font-size: 7.5pt; color: var(--rdeep);
+  border-bottom: .9pt solid var(--rust); padding: 3pt 4pt; text-transform: uppercase; white-space: nowrap; }
+table.spec td { border-bottom: .6pt solid #E2D6C4; padding: 4.5pt 4pt; vertical-align: top; }
+table.spec td:first-child { font-weight: 600; white-space: nowrap; }
+.index { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: repeat(2, 1fr); grid-auto-rows: 1fr; gap: 0 22pt;
+  align-content: stretch; }
+.index div { display: flex; align-items: center; gap: 6pt; border-bottom: .6pt solid #E2D6C4; font-size: 8.5pt; white-space: nowrap; min-width: 0; }
+.index div span { width: 9pt; height: 9pt; border-radius: 50%; flex: none; border: .6pt solid rgba(0,0,0,.18); }
+.index div em { font-style: normal; color: var(--muted); width: 16pt; flex: none; }
+.index div b { font-weight: 500; overflow: hidden; text-overflow: clip; }
+</style>
+</head>
+<body>
+{%- macro star(on) -%}
+<svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4 6.1 20.7l1.3-6.6L2.5 9.5l6.6-.8z"
+ fill="{{ 'var(--deep)' if on else 'none' }}" stroke="var(--deep)" stroke-width="1.4" stroke-linejoin="round"/></svg>
+{%- endmacro %}
+
+{%- macro rows(n, cols, fill=False, entries=()) -%}
+<div class="tab{{ ' fill' if fill else '' }}">
+  <div class="th">{% for name in cols %}<div class="cl{{ ' n' if loop.last and cols | length > 1 and name in ('DONE', 'MEETS') else '' }}">{{ name }}</div>{% endfor %}</div>
+  {%- for i in range(n) %}{% set e = entries[i] if i < entries | length else none %}
+  <div class="tr">{% for name in cols %}<div class="cl{{ ' n' if loop.last and cols | length > 1 and name in ('DONE', 'MEETS') else '' }}">
+    {%- if e and e[loop.index0] %}{% if name == 'DATE DUE' %}<span class="stamp">{{ e[loop.index0] }}</span>{% elif name == '' %}{{ e[loop.index0] | safe }}{% else %}<span class="hand">{{ e[loop.index0] }}</span>{% endif %}{% endif -%}
+  </div>{% endfor %}</div>
+  {%- endfor %}
+</div>
+{%- endmacro %}
+
+{%- macro card(d, size, n) -%}
+{%- set slim = size.key == 'slim' %}
+<div class="card" style="{{ d.tone.css }} --s: {{ size.scale }}; --arth: {{ 74 if not slim else 64 }}pt;">
+ <div class="frame">
+  <div class="hole"></div>
+  {%- if slim %}
+  <div class="label c"><span>No. {{ '%02d' % n }}</span></div>
+  {%- else %}
+  <div class="label"><span>LIBRARY CARD</span><span>No. {{ '%02d' % n }}</span></div>
+  {%- endif %}
+  <div class="rule2"></div>
+  {%- if d.kind == 'quote' %}
+  {%- if slim %}
+  <div class="art small" style="--arth: 104pt"><img src="{{ art[d.motif] }}"></div>
+  {%- else %}
+  <div class="art"><img src="{{ art[d.motif] }}"><span class="amk">ZVART</span></div>
+  {%- endif %}
+  <div class="quote fit">{{ d.title }}</div>
+  <div class="orn">&#10022; &#10022; &#10022;</div>
+  {%- set nrows = 7 if slim else 4 %}
+  {%- set ents = due_entries(slim, 4 if slim else 2, n) if sample else () %}
+  {{ rows(nrows, ('DATE DUE',) if slim else ('DATE DUE', 'ISSUED TO'), slim, ents) }}
+  {%- else %}
+  <div class="art small"><img src="{{ art[d.motif] }}"></div>
+  <div class="title fit">{{ d.title }}</div>
+  <div class="orn">&#10022; &#10022; &#10022;</div>
+  {%- if d.kind == 'due' %}
+  {{ rows(9 if not slim else 9, ('DATE DUE',) if slim else ('DATE DUE', 'ISSUED TO'), True, due_entries(slim, 5, n) if sample else ()) }}
+  {%- elif d.kind == 'log' %}
+  {{ rows(9, ('BOOK',) if slim else ('BOOK', 'DONE'), True, log_entries(slim) if sample else ()) }}
+  {%- elif d.kind == 'tbr' %}
+  <div class="tab fill">
+   <div class="th"><div class="cl">NEXT UP</div></div>
+   {%- for i in range(9) %}
+   <div class="tr"><div class="cl"><span class="box{{ ' on' if sample and i < 3 else '' }}"></span>{% if sample and i < tbr | length %}<span class="hand">{{ tbr[i] }}</span>{% endif %}</div></div>
+   {%- endfor %}
+  </div>
+  {%- elif d.kind == 'review' %}
+  <div class="fld"><label>BOOK</label><div class="ln">{% if sample %}<span class="hand">{{ review[0] }}</span>{% endif %}</div></div>
+  <div class="fld"><label>MY RATING</label><div class="stars">{% for i in range(5) %}{{ star(sample and i < review[1]) }}{% endfor %}</div></div>
+  <div class="fld"><label>READ ON</label><div class="ln">{% if sample %}<span class="hand">Nov 12, 2026</span>{% endif %}</div></div>
+  <div class="tab fill" style="margin-top: 5pt">
+   <div class="th"><div class="cl">{{ 'NOTES' if slim else 'FAVORITE LINE / NOTES' }}</div></div>
+   {%- for i in range(4) %}<div class="tr"><div class="cl">{% if sample and i == 0 %}<span class="hand">{{ review[2] if not slim else 'Warm and wise.' }}</span>{% endif %}</div></div>{% endfor %}
+  </div>
+  {%- elif d.kind == 'club' %}
+  <div class="fld"><label>BOOK</label><div class="ln">{% if sample %}<span class="hand">{{ club[0] if not slim else 'Secret Garden' }}</span>{% endif %}</div></div>
+  <div class="fld"><label>WE MEET</label><div class="ln">{% if sample %}<span class="hand">{{ club[1] if not slim else '1st Tue, 7 pm' }}</span>{% endif %}</div></div>
+  <div class="tab fill" style="margin-top: 5pt">
+   <div class="th"><div class="cl">READ BY EACH MEETING</div></div>
+   {%- for i in range(5) %}
+   <div class="tr"><div class="cl"><span class="box{{ ' on' if sample and i < 2 else '' }}"></span>{% if sample and i < 3 %}<span class="hand">{{ club[2][i] }}</span>{% endif %}</div></div>
+   {%- endfor %}
+  </div>
+  {%- elif d.kind == 'borrower' %}
+  <div class="fld"><label>THIS BOOK BELONGS TO</label><div class="ln">{% if sample %}<span class="hand">{{ owner[0] }}</span>{% endif %}</div></div>
+  <div class="fld"><label>PLEASE RETURN TO</label><div class="ln">{% if sample %}<span class="hand">{{ owner[1] if not slim else 'Book Club' }}</span>{% endif %}</div></div>
+  {{ rows(5, ('LENT ON',) if slim else ('LENT ON', 'BORROWED BY'), True, lent_entries(slim) if sample else ()) }}
+  {%- endif %}
+  {%- endif %}
+ </div>
+</div>
+{%- endmacro %}
+
+{%- macro back(size) -%}
+{%- set slim = size.key == 'slim' %}
+<div class="card back" style="{{ back_tone.css }} --s: {{ size.scale }};">
+ <div class="frame">
+  <div class="hole"></div>
+  <div class="exl">{{ 'EX LIBRIS' }}</div>
+  <div class="rule2"></div>
+  <div class="art"><img src="{{ art.back }}"></div>
+  <div class="fld"><label>{{ 'THIS BOOK BELONGS TO' if not slim else 'BELONGS TO' }}</label>
+   <div class="ln">{% if sample %}<span class="hand">{{ owner[0] if not slim else 'Eleanor H.' }}</span>{% endif %}</div></div>
+  {%- if slim %}
+  <div class="fld"><label>RETURN TO</label><div class="ln">{% if sample %}<span class="hand">Book Club</span>{% endif %}</div></div>
+  <div class="fld"><label>STARTED</label><div class="ln">{% if sample %}<span class="hand">Nov 12</span>{% endif %}</div></div>
+  {%- endif %}
+ </div>
+</div>
+{%- endmacro %}
+
+{%- macro crops(size) -%}
+{%- set L, T, W, H = paper.left, paper.top, grid_w, grid_h %}
+{%- for i in range(size.cols + 1) %}{% set x = L + i * size.w %}
+<div class="crop" style="left: calc({{ x }}in - .25pt); top: {{ T - 0.05 - mark }}in; width: .5pt; height: {{ mark }}in"></div>
+<div class="crop" style="left: calc({{ x }}in - .25pt); top: {{ T + H + 0.05 }}in; width: .5pt; height: {{ mark }}in"></div>
+{%- endfor %}
+{%- for j in range(size.rows + 1) %}{% set y = T + j * size.h %}
+<div class="crop" style="top: calc({{ y }}in - .25pt); left: {{ L - 0.05 - mark }}in; height: .5pt; width: {{ mark }}in"></div>
+<div class="crop" style="top: calc({{ y }}in - .25pt); left: {{ L + W + 0.05 }}in; height: .5pt; width: {{ mark }}in"></div>
+{%- endfor %}
+{%- endmacro %}
+
+{%- for pg in pages %}
+<div class="page{{ ' info' if pg.kind in ('cover', 'guide') else '' }}" id="p-{{ loop.index }}" data-key="{{ pg.key }}">
+<span class="mk">{{ pg.marker }}</span>
+{%- if pg.kind == 'cover' %}
+<div class="inner">
+  <div class="cover-head">
+    <div class="eyebrow">Printable bookmarks &middot; {{ paper.label }}</div>
+    <h1>Library Card Bookmarks</h1>
+    <div class="sub">{{ counts.designs }} designs &middot; Wide &amp; Slim sizes &middot; double-sided backs</div>
+  </div>
+  <div class="show">
+  {%- for key in show_keys %}
+    <div class="mini"><div class="scaled">{{ card(by_key[key], sizes[0], number[key]) }}</div></div>
+  {%- endfor %}
+  </div>
+  <div class="stats">
+  {%- for big, head, text in stats %}<div><b>{{ big }}</b><em>{{ head }}</em><span>{{ text }}</span></div>{% endfor %}
+  </div>
+  <div class="hr"></div>
+  <div class="eyebrow" style="margin: 14pt 0 4pt">Contents &middot; tap a line to jump there</div>
+  <div class="toc">
+  {%- for t in toc %}
+    <a href="#p-{{ t.page }}"><b>{{ t.title }}</b><i></i><span>page {{ t.page }}</span></a>
+  {%- endfor %}
+  </div>
+  <div class="foot"><b>{{ shop_name | upper }}</b><span>PRINT AT 100% &middot; PERSONAL USE</span></div>
+</div>
+{%- elif pg.kind == 'guide' %}
+<div class="inner">
+  <div class="eyebrow">How to print &amp; make them</div>
+  <h1 style="font-size: 32pt; margin-top: 4pt">Print, Cut &amp; Read</h1>
+  <div class="steps">
+  {%- for n, head, text in guide.steps %}
+    <div class="step"><div class="num">{{ n }}</div><div class="body"><b>{{ head }}</b>{{ text }}</div></div>
+  {%- endfor %}
+  </div>
+  <h2 style="margin: 16pt 0 6pt">Sizes &amp; sheets</h2>
+  <table class="spec">
+    <tr><th>Size</th><th>Bookmark</th><th>Per sheet</th><th>Front sheets</th><th>Back sheet</th></tr>
+    {%- for s in sizes %}
+    <tr><td>{{ s.label }}</td><td>{{ s.inches }}</td><td>{{ s.per_sheet }}</td><td>{{ s.sheets }} (all {{ counts.designs }} designs)</td><td>1, prints on the reverse</td></tr>
+    {%- endfor %}
+  </table>
+  <h2 style="margin: 16pt 0 6pt">Paper &amp; printer</h2>
+  <table class="spec">
+    {%- for k, v in guide.printing %}<tr><td>{{ k }}</td><td>{{ v }}</td></tr>{% endfor %}
+  </table>
+  <h2 style="margin: 16pt 0 6pt">The {{ counts.designs }} designs</h2>
+  <div class="index">
+  {%- for d in designs %}<div><span style="background: #{{ d.tone.card }}"></span><em>{{ '%02d' % loop.index }}</em><b class="fit">{{ d.title }}</b></div>{% endfor %}
+  </div>
+  <div class="foot"><a href="#p-1"><b>&larr; CONTENTS</b></a><span>{{ shop_name | upper }} &middot; LIBRARY CARD BOOKMARKS</span></div>
+</div>
+{%- else %}
+{%- set size = pg.size %}
+<div class="sheet-head" style="top: {{ head_top }}in"><span><b>Library Card Bookmarks</b> &middot; {{ size.label }} {{ size.inches }} &middot; {{ pg.side }}</span>
+  <span>{{ pg.label }} &middot; <a href="#p-1">Contents</a></span></div>
+<div class="grid" style="grid-template-columns: repeat({{ size.cols }}, {{ size.w }}in); grid-template-rows: repeat({{ size.rows }}, {{ size.h }}in);">
+  {%- if pg.kind == 'front' %}{% for d in pg.designs %}<div class="cell">{{ card(d, size, number[d.key]) }}</div>{% endfor %}
+  {%- else %}{% for i in range(size.per_sheet) %}<div class="cell">{{ back(size) }}</div>{% endfor %}{% endif %}
+</div>
+{{ crops(size) }}
+<div class="sheet-foot" style="top: {{ foot_top }}in"><span>{{ pg.tip }}</span><span>{{ shop_name | upper }}</span></div>
+{%- endif %}
+</div>
+{%- endfor %}
+<script>
+window.zvCheck = () => {
+  const errors = [];
+  document.querySelectorAll('.page').forEach(page => {
+    const key = page.dataset.key;
+    const inner = page.querySelector('.inner');
+    if (inner && inner.scrollHeight > inner.clientHeight + 1) errors.push(`${key}: content is ${inner.scrollHeight - inner.clientHeight}px too tall`);
+    page.querySelectorAll('.frame').forEach(f => {
+      if (f.scrollHeight > f.clientHeight + 1) errors.push(`${key}: a card is ${f.scrollHeight - f.clientHeight}px too tall`);
+      const art = f.querySelector('.art');
+      if (art && art.getBoundingClientRect().height < 20) errors.push(`${key}: a card's art is squeezed`);
+    });
+    page.querySelectorAll('.fit, .toc a, .index div, .sheet-head, .sheet-foot, .label, .th').forEach(el => {
+      if (el.scrollWidth > el.clientWidth + 1) errors.push(`${key}: "${el.textContent.trim().slice(0, 40)}" is too wide`);
+    });
+    page.querySelectorAll('.quote, .title').forEach(q => {
+      const r = document.createRange(); r.selectNodeContents(q);
+      const t = r.getBoundingClientRect(), box = q.getBoundingClientRect();
+      if (t.left < box.left - 1 || t.right > box.right + 1) errors.push(`${key}: "${q.textContent}" is wider than its card`);
+    });
+    page.querySelectorAll('.quote').forEach(q => {
+      const lines = Math.round(q.getBoundingClientRect().height / parseFloat(getComputedStyle(q).lineHeight));
+      if (lines > 4) errors.push(`${key}: "${q.textContent}" runs to ${lines} lines`);
+    });
+    page.querySelectorAll('.hand, .stamp').forEach(h => {
+      const a = h.getBoundingClientRect(), b = h.closest('.cl, .ln').getBoundingClientRect();
+      if (a.right > b.right + 1) errors.push(`${key}: "${h.textContent}" overflows its line`);
+    });
+  });
+  return { errors };
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+{% include "partials/tokens.css" %}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: transparent; }
+{% include "mockups/devices.css" %}
+/* Flat, shadow-free device: the tilt and shadow are added after rendering */
+.dev { filter: none !important; transform: none !important; }
+.dev .floor-shadow { display: none; }
+#stage { display: inline-block; padding: 0; }
+</style>
+</head>
+<body><div id="stage">{{ device }}</div></body>
+</html>

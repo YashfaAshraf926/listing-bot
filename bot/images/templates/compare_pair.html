@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% import "mockups/devices.html" as dev %}
+{% block page_class %}gold{% endblock %}
+{% block style %}
+.head { position: absolute; top: 104px; left: 0; right: 0; }
+.head .kicker { margin-bottom: 22px; }
+.head .headline { font-size: 104px; }
+.side { position: absolute; top: 452px; width: 650px; }
+.side.left { left: 70px; } .side.right { right: 70px; }
+.label { margin-top: 90px; text-align: center; }
+.label .chip { font-size: 25px; letter-spacing: 5px; }
+.label p { margin-top: 18px; font-size: 25px; color: var(--muted); }
+.plus { position: absolute; left: 50%; top: 652px; width: 96px; height: 96px; margin-left: -48px; border-radius: 50%;
+  background: var(--accent); color: var(--white); font-size: 60px; font-weight: 700; line-height: 92px; text-align: center;
+  box-shadow: 0 0 0 10px var(--gold-tint), 0 20px 30px -12px rgba(var(--shadow), .5); z-index: 3; }
+{% endblock %}
+{% block body %}
+<div class="head center">
+  <div class="kicker">{{ c.compare_kicker }}</div>
+  <h1 class="headline" data-headline data-bg="#{{ brand.accent_tint }}">{{ c.compare_headline }}</h1>
+</div>
+<div class="side left">
+  {{ dev.show(c.mockup, "secondary", r[c.sample_render], 650, 560, "tilt-left") }}
+  <div class="label"><span class="chip solid">SAMPLE</span><p>{{ c.sample_caption }}</p></div>
+</div>
+<div class="plus">+</div>
+<div class="side right">
+  {{ dev.show(c.mockup, "secondary", r[c.blank_render], 650, 560, "tilt-right") }}
+  <div class="label"><span class="chip gold">BLANK</span><p>{{ c.blank_caption }}</p></div>
+</div>
+{% endblock %}

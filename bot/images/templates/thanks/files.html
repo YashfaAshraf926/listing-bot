@@ -1,0 +1,29 @@
+{% extends "thanks/_base.html" %}
+{#- 10: what the buyer downloads. Left: the five Etsy files as a list (name + what it holds). Right: two real
+    pages of the Wording & Guide PDF fanned on linen. Footer line: the editing options. -#}
+{% block style %}
+.head { position: absolute; left: 66px; top: 56px; }
+.head .hl { font-size: 104px; }
+.head .kicker { display: block; margin-top: 12px; }
+.files { position: absolute; left: 66px; top: 312px; width: 790px; display: flex; flex-direction: column; gap: 24px; }
+.file { display: flex; align-items: center; gap: 24px; padding: 30px 28px; border-radius: 22px; background: #FFFCF8;
+  box-shadow: 0 16px 28px -22px rgba(60,40,25,.55), inset 0 0 0 1.5px var(--line); }
+.file .ext { flex: none; width: 108px; height: 108px; border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 25px; letter-spacing: 1px; color: #fff; }
+.file b { display: block; font-weight: 700; font-size: 29px; color: var(--ink); }
+.file span { display: block; margin-top: 6px; font-size: 24px; line-height: 1.3; color: var(--soft); }
+.page { position: absolute; background: #fff; }
+.page img { width: 100%; display: block; }
+.foot { position: absolute; left: 66px; right: 66px; top: 1352px; height: 90px; border-radius: 45px; background: var(--deep); color: #fff;
+  display: flex; align-items: center; justify-content: center; gap: 20px; font-weight: 500; font-size: 27px; white-space: nowrap; }
+.foot i { width: 8px; height: 8px; border-radius: 50%; background: #D9B98A; }
+{% endblock %}
+{% block body %}
+<div class="head"><h1 class="hl" data-headline data-bg="#F4EEE6">{{ s.headline }}</h1><span class="kicker">{{ s.kicker }}</span></div>
+<div class="files">{% for ext, color, name, what in d.files %}
+  <div class="file"><span class="ext" style="background: #{{ color }}">{{ ext }}</span><div><b>{{ name }}</b><span>{{ what }}</span></div></div>{% endfor %}</div>
+<div class="page lift" style="left: 912px; top: 352px; width: 530px; transform: rotate(4deg);"><img src="{{ r[d.page_renders[1]].src }}"></div>
+<div class="page lift" style="left: 890px; top: 420px; width: 530px; transform: rotate(-3deg);"><img src="{{ r[d.page_renders[0]].src }}"></div>
+<div class="foot">{% for t in d.options %}{% if not loop.first %}<i></i>{% endif %}<span>{{ t }}</span>{% endfor %}</div>
+{% endblock %}
+{% block footer %}{% endblock %}

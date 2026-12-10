@@ -1,0 +1,24 @@
+{% extends "brand/_base.html" %}
+{#- 13 SIGNS: title block; a row of photos of real signs in use (d.shots = (render, caption, object-position)),
+    each framed with its caption pill; a paper card under them naming every sign in columns (d.signs, d.list_cols,
+    d.list_title); d.top, d.shot_height. -#}
+{% set N = d.shots | length %}{% set GAP = 40 %}{% set SW = (1356 - 16 - (N - 1) * GAP) / N %}
+{% block style %}
+.shot { position: absolute; top: {{ d.top }}px; height: {{ d.shot_height }}px; width: {{ SW }}px; overflow: hidden; border-radius: 26px; z-index: 1;
+  box-shadow: 0 0 0 6px #FDFBF7, 0 0 0 8px var(--gold), 0 30px 46px -22px rgba(40,30,20,.5); }
+.shot img { width: 100%; height: 100%; object-fit: cover; }
+.shot .cap { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); }
+.card { position: absolute; left: {{ 72 + 8 }}px; right: {{ 72 + 8 }}px; top: {{ d.top + d.shot_height + 44 }}px; bottom: {{ 128 + 18 }}px;
+  background: rgba(253, 251, 247, .97); border-radius: 26px; padding: 24px 40px; z-index: 1;
+  box-shadow: 0 0 0 2px var(--gold), 0 30px 46px -22px rgba(40,30,20,.45); display: flex; flex-direction: column; justify-content: center; }
+.card h3 { font-family: "Display"; font-weight: 700; font-size: 36px; color: var(--deep); text-align: center; margin-bottom: 16px; }
+.card ul { display: grid; grid-template-columns: repeat({{ d.list_cols }}, 1fr); gap: 12px 30px; list-style: none; }
+.card li { position: relative; padding-left: 24px; font-weight: 500; font-size: 30px; line-height: 1.3; white-space: nowrap; }
+.card li::before { content: ""; position: absolute; left: 2px; top: .56em; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+{% endblock %}
+{% block body %}
+{%- for name, caption, pos in d.shots %}
+<div class="shot" style="left: {{ 72 + 8 + loop.index0 * (SW + GAP) }}px;"><img src="{{ r[name].src }}" style="object-position: {{ pos }};"><div class="cap">{{ caption }}</div></div>
+{%- endfor %}
+<div class="card"><h3 data-key>{{ d.list_title }}</h3><ul>{% for n in d.signs %}<li>{{ n }}</li>{% endfor %}</ul></div>
+{% endblock %}

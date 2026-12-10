@@ -1,0 +1,21 @@
+{% extends "funeral/_base.html" %}
+{% from "funeral/_art.html" import sprig %}
+{#- 09: the one quiet, dark image: deep green, headline centered on top, the filled letter (its written top part)
+    large in a white card, slightly turned; an italic line and a gold rule under it; sprigs in the corners. -#}
+{% block style %}
+body { background: radial-gradient(ellipse at 50% 40%, #3D5446 0%, #2E4236 100%); }
+.head .hl { color: #fff; font-size: 120px; }
+.head .kicker { color: #E3C9A0; }
+.zoom.letter { left: 120px; top: 330px; width: 1260px; transform: rotate(-1.2deg); padding: 22px; }
+.q { position: absolute; left: 120px; right: 120px; top: 1080px; text-align: center; }
+.q .rule { width: 120px; height: 3px; background: #C9A96E; margin: 0 auto 34px; }
+.q q { font-family: "Serif Italic"; font-size: 58px; line-height: 1.2; color: #F1ECE0; quotes: none; }
+.brandmark { color: #CFE0D2; }
+.sprig { color: #C9A96E; opacity: .5; }
+{% endblock %}
+{% block body %}
+{{ sprig(50, 1250, 190, 0) }}{{ sprig(1260, 1250, 190, 0, flip=True) }}
+<div class="head"><div class="kicker">{{ s.kicker | upper }}</div><h1 class="hl" data-headline data-bg="#33493C">{{ s.headline }}</h1></div>
+<div class="zoom letter"><img src="{{ r[d.render].src }}"></div>
+<div class="q"><div class="rule"></div><q>{{ d.quote }}</q></div>
+{% endblock %}

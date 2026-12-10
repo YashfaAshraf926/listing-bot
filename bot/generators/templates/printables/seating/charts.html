@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+{#- Wedding Seating Chart Suite: one chart per page, drawn from the seating_design model (inches).
+    Florals are the owner's watercolors (transparent PNGs); frame lines are SVG. Every text line is its own
+    nowrap box so zvCheck finds any line wider than its column. A 1 pt invisible marker per page lets the
+    listing renders find the page. -#}
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ title }}</title>
+<style>
+{% for key, (family, variants) in font_files.items() %}{% for variant, file in variants.items() %}
+@font-face { font-family: "F-{{ key }}-{{ variant }}"; src: url("{{ fonts }}/{{ file }}"); }
+{% endfor %}{% endfor %}
+{% for c in charts %}@page p{{ loop.index }} { size: {{ c.w }}in {{ c.h }}in; margin: 0; }
+{% endfor %}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-variant-numeric: lining-nums; }
+.page { position: relative; overflow: hidden; page-break-after: always; background: #{{ paper }}; }
+.el { position: absolute; }
+.t .ln { white-space: nowrap; }
+.art { position: absolute; display: block; }
+.fr { position: absolute; left: 0; top: 0; }
+.mk { position: absolute; left: 0.02in; top: 0.02in; font-size: 1pt; color: #{{ paper }}; opacity: 0.01; white-space: nowrap; }
+</style>
+</head>
+<body>
+{% for c in charts %}
+<section class="page" style="page: p{{ loop.index }}; width: {{ c.w }}in; height: {{ c.h }}in;" data-key="{{ c.key }}">
+  <span class="mk">{{ c.marker }}</span>
+  <svg class="fr" width="{{ c.w }}in" height="{{ c.h }}in" viewBox="0 0 {{ c.w * 100 }} {{ c.h * 100 }}">
+  {%- for f in c.frames %}{% for inset, weight, color in ((0, f.weight, f.color), (f.gap, f.inner, f.inner_color)) %}
+    {%- set x = (f.x + inset) * 100 %}{% set y = (f.y + inset) * 100 %}{% set w = (f.w - 2 * inset) * 100 %}{% set h = (f.h - 2 * inset) * 100 %}
+    {%- set sw = weight / 72 * 100 %}
+    {%- if f.shape == "rect" %}
+    <rect x="{{ x }}" y="{{ y }}" width="{{ w }}" height="{{ h }}" fill="none" stroke="#{{ color }}" stroke-width="{{ sw }}"/>
+    {%- else %}{% set r = w / 2 %}
+    <path d="M {{ x }} {{ y + h }} L {{ x }} {{ y + r }} A {{ r }} {{ r }} 0 0 1 {{ x + w }} {{ y + r }} L {{ x + w }} {{ y + h }} Z"
+          fill="none" stroke="#{{ color }}" stroke-width="{{ sw }}"/>
+    {%- endif %}
+  {%- endfor %}{% endfor %}
+  {%- for l in c.lines %}
+    <line x1="{{ l.x1 * 100 }}" y1="{{ l.y1 * 100 }}" x2="{{ l.x2 * 100 }}" y2="{{ l.y2 * 100 }}" stroke="#{{ l.color }}" stroke-width="{{ l.weight / 72 * 100 }}"{% if l.dash %} stroke-dasharray="{{ 6 / 72 * 100 }} {{ 4 / 72 * 100 }}"{% endif %}/>
+  {%- endfor %}
+  </svg>
+  {%- for a in c.art %}
+  <img class="art" src="{{ art[a.name] }}" style="left: {{ a.x }}in; top: {{ a.y }}in; width: {{ a.w }}in; height: {{ a.h }}in;">
+  {%- endfor %}
+  {%- for t in c.texts %}
+  <div class="el t" data-role="{{ t.role }}" style="{% if t.rotate %}transform: rotate(180deg); {% endif %}left: {{ t.x }}in; top: {{ t.y }}in; width: {{ t.w }}in; text-align: {{ t.align }};
+    font-family: 'F-{{ t.font }}-{{ t.variant }}'; font-size: {{ t.size }}pt; line-height: {{ t.size * t.leading }}pt; color: #{{ t.color }};
+    letter-spacing: {{ t.tracking }}em;{% if t.tracking %} padding-left: {{ t.tracking }}em;{% endif %}{% if t.caps %} text-transform: uppercase;{% endif %}">
+    {%- for line in t.lines %}<div class="ln">{{ line }}</div>{% endfor -%}
+  </div>
+  {%- endfor %}
+</section>
+{% endfor %}
+<script>
+window.zvCheck = () => {
+  const errors = [];
+  document.querySelectorAll('.page').forEach(page => {
+    page.querySelectorAll('.t').forEach(t => {
+      const box = t.getBoundingClientRect();
+      t.querySelectorAll('.ln').forEach(ln => {
+        const r = document.createRange(); r.selectNodeContents(ln); const w = r.getBoundingClientRect().width;
+        if (w > box.width + 0.5) errors.push(`${page.dataset.key}: "${ln.textContent}" is ${Math.round(w - box.width)}px too wide`);
+      });
+    });
+  });
+  return {errors};
+};
+</script>
+</body>
+</html>

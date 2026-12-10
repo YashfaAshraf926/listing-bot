@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+{#- Fairy House Craft Bundle: every page of one paper size (fairy_suite.page_list). Figtree labels, Cormorant
+    Garamond storybook names, forest + rose + gold on cream info pages. House pages hold the true-size wall wrap,
+    cone-roof sector and stand-up fairy (inches from each piece's pixels and dpi) and a render of the finished house.
+    Each page has an id (p-N) for the contents links and an invisible marker for the listing renders. zvCheck
+    reports any block or text that overflows. -#}
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ title }}</title>
+<style>
+@font-face { font-family: "Sans"; src: url("{{ fonts }}/{{ font_files.sans.regular }}"); font-weight: 400; }
+@font-face { font-family: "Sans"; src: url("{{ fonts }}/{{ font_files.sans.semi }}"); font-weight: 600; }
+@font-face { font-family: "Sans"; src: url("{{ fonts }}/{{ font_files.sans.bold }}"); font-weight: 800; }
+@font-face { font-family: "Serif"; src: url("{{ fonts }}/{{ font_files.serif.regular }}"); font-style: normal; }
+@font-face { font-family: "Serif"; src: url("{{ fonts }}/{{ font_files.serif.italic }}"); font-style: italic; }
+@page { size: {{ paper.w }}in {{ paper.h }}in; margin: 0; }
+:root { --forest: #{{ c.forest }}; --deep: #{{ c.deep }}; --rose: #{{ c.rose }}; --gold: #{{ c.gold }}; --ink: #{{ c.ink }};
+  --muted: #{{ c.muted }}; --cream: #{{ c.cream }}; --line: #{{ c.line }}; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-family: "Sans"; color: var(--ink); }
+a { color: inherit; text-decoration: none; }
+img { display: block; }
+.page { position: relative; width: {{ paper.w }}in; height: {{ paper.h }}in; overflow: hidden; page-break-after: always;
+  background: #fff; padding: {{ paper.margin }}in; }
+.page.info { background: var(--cream); }
+.mk { position: absolute; left: 2pt; top: 2pt; font-size: 1pt; color: #fff; opacity: .01; white-space: nowrap; }
+.inner { position: relative; height: 100%; display: flex; flex-direction: column; }
+.eyebrow { font-size: 8.5pt; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); }
+h1 { font-family: "Serif"; font-weight: normal; color: var(--deep); line-height: 1.02; }
+.it { font-family: "Serif"; font-style: italic; color: var(--rose); }
+.foot { flex: none; display: flex; justify-content: space-between; align-items: center; font-size: 8pt; letter-spacing: .18em;
+  color: var(--muted); padding-top: 8pt; border-top: .8pt solid var(--line); white-space: nowrap; }
+.foot b { color: var(--deep); font-weight: 800; }
+.card { background: #fff; border: .8pt solid var(--line); border-radius: 8pt; }
+
+/* cover */
+.cover-head { text-align: center; flex: none; }
+.cover-head h1 { font-size: 48pt; margin-top: 6pt; }
+.cover-head .it { font-size: 22pt; margin-top: 4pt; }
+.cover-head .sub { font-size: 10.5pt; color: var(--muted); margin-top: 10pt; }
+.parade { flex: 1 1 0; min-height: 0; margin: 14pt 0; display: grid; grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(3, 1fr); gap: 4pt 6pt; padding: 10pt; }
+.parade div { min-height: 0; display: flex; align-items: flex-end; justify-content: center; }
+.parade img { max-height: 100%; max-width: 100%; }
+.stats { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10pt; margin-bottom: 12pt; }
+.stats div { padding: 10pt 6pt; text-align: center; }
+.stats b { display: block; font-weight: 800; font-size: 24pt; line-height: 1; color: var(--forest); }
+.stats span { display: block; font-size: 9pt; margin-top: 5pt; line-height: 1.3; }
+
+/* contents */
+.tiles { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(4, 1fr);
+  gap: 8pt; margin: 12pt 0 8pt; }
+.tile { display: flex; align-items: center; gap: 7pt; padding: 6pt 8pt; min-width: 0; min-height: 0; }
+.tile img { width: 0.74in; height: 0.95in; object-fit: contain; flex: none; }
+.tile .tx { min-width: 0; }
+.tile .no { font-size: 7.5pt; font-weight: 800; letter-spacing: .12em; color: var(--gold); }
+.tile .nm { font-family: "Serif"; font-size: 13.5pt; line-height: 1.05; color: var(--deep); margin: 1pt 0 5pt; }
+.btn { display: inline-block; font-size: 8.5pt; font-weight: 800; padding: 3pt 7pt; border-radius: 10pt; margin: 0 2pt 3pt 0;
+  white-space: nowrap; }
+.btn.c { background: var(--forest); color: #fff; }
+.btn.b { background: #fff; color: var(--ink); border: .8pt solid var(--ink); }
+.extras { flex: none; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8pt; margin-bottom: 12pt; }
+.extras > div, .extras > a { padding: 8pt 10pt; }
+.extras b { display: block; font-family: "Serif"; font-size: 13.5pt; font-weight: normal; color: var(--deep); }
+.extras span { display: block; font-size: 8.5pt; color: var(--muted); margin: 1pt 0 5pt; }
+
+/* how-to */
+.steps { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 10pt; margin: 12pt 0 10pt; }
+.step { display: flex; flex-direction: column; padding: 10pt 12pt; min-height: 0; }
+.step .pic { flex: 1 1 0; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 10pt; }
+.step .pic img { max-height: 100%; max-width: 100%; object-fit: contain; min-width: 0; }
+.step .t { flex: none; display: flex; gap: 8pt; align-items: baseline; margin-top: 6pt; }
+.step .num { font-weight: 800; font-size: 20pt; color: var(--gold); line-height: 1; }
+.step b { display: block; font-size: 12pt; font-weight: 800; color: var(--deep); }
+.step span { font-size: 10pt; line-height: 1.35; }
+.lower { flex: none; display: grid; grid-template-columns: 1.3fr 1fr; gap: 10pt; margin-bottom: 12pt; }
+table.spec { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
+table.spec td { border-bottom: .6pt solid var(--line); padding: 4pt 7pt; vertical-align: top; line-height: 1.3; }
+table.spec tr:last-child td { border-bottom: none; }
+table.spec td:first-child { font-weight: 800; color: var(--deep); white-space: nowrap; }
+.tips { display: flex; flex-direction: column; justify-content: space-between; padding: 8pt 12pt; }
+.tips div { font-size: 9.5pt; line-height: 1.35; padding: 2pt 0; }
+.tips b { color: var(--rose); font-weight: 800; }
+
+/* craft pages */
+.chead { flex: none; display: flex; align-items: center; justify-content: space-between; padding-bottom: 6pt;
+  border-bottom: .8pt solid var(--line); white-space: nowrap; }
+.chead .l { display: flex; align-items: baseline; gap: 9pt; }
+.chead .no { font-weight: 800; font-size: 9.5pt; color: #fff; background: var(--forest); border-radius: 12pt; padding: 3pt 9pt; align-self: center; }
+.bw .chead .no { background: var(--ink); }
+.chead .nm { font-family: "Serif"; font-size: 22pt; color: var(--deep); line-height: 1; }
+.chead .fy { font-family: "Serif"; font-style: italic; font-size: 14pt; color: var(--rose); }
+.bw .chead .fy { color: var(--muted); }
+.chead .r { font-size: 9pt; color: var(--muted); letter-spacing: .04em; text-align: right; }
+.chead .r b { color: var(--forest); font-weight: 800; }
+.bw .chead .r b { color: var(--ink); }
+.hbody { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; justify-content: space-evenly; }
+.lbl { font-size: 9pt; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--deep); margin-bottom: 4pt; white-space: nowrap; }
+.lbl span { font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--muted); }
+.wallbox { display: flex; flex-direction: column; align-items: center; }
+.wallimg { border: 1.2pt solid #3A3A3A; }
+.row2 { display: flex; justify-content: space-between; align-items: stretch; gap: 10pt; }
+.lcol { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
+.rcol { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.look { display: flex; align-items: center; gap: 10pt; padding: 8pt 12pt; background: var(--cream); }
+.look img { height: 1.85in; flex: none; }
+.look .tx { min-width: 0; }
+.look .tx b { display: block; font-size: 11pt; font-weight: 800; color: var(--deep); margin-bottom: 3pt; }
+.look .tx p { font-size: 10pt; line-height: 1.38; margin-bottom: 5pt; }
+.look .tx p.tip { color: var(--rose); }
+.bw .look .tx p.tip { color: var(--ink); }
+.legend { flex: none; display: flex; align-items: center; justify-content: space-between; font-size: 8.5pt; color: var(--muted);
+  white-space: nowrap; padding-top: 6pt; border-top: .8pt solid var(--line); }
+.legend .k { display: flex; gap: 12pt; align-items: center; }
+.legend i { display: inline-block; width: 16pt; vertical-align: middle; margin-right: 4pt; }
+.legend .cut { border-top: 1.2pt solid #3A3A3A; }
+.legend .dash { border-top: 1.2pt dashed #464646; }
+.legend .fold { border-top: 1pt dashed #9A9A9A; }
+.legend .glue { height: 8pt; width: 12pt; background: #F4F1EA; border: .6pt dashed #999; }
+
+/* props */
+.pgrid { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 8pt 12pt; padding: 10pt 0; }
+.pcell { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 0; border-radius: 8pt;
+  background: #fff; border: .8pt solid var(--line); }
+.pcell .cap { font-family: "Serif"; font-size: 15pt; color: var(--deep); margin-top: 6pt; white-space: nowrap; }
+.bw .pcell .cap { color: var(--ink); }
+
+/* play mat */
+.matwrap { display: flex; height: 100%; gap: .22in; }
+.matimg { flex: none; border: 1.2pt solid #3A3A3A; }
+.side { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; }
+.side .big { font-family: "Serif"; font-size: 74pt; line-height: .9; color: var(--forest); }
+.bw .side .big { color: var(--ink); }
+.side h2 { font-family: "Serif"; font-weight: normal; font-size: 19pt; line-height: 1.05; color: var(--deep); margin-top: 4pt; }
+.side p { font-size: 9.5pt; line-height: 1.4; margin-top: 7pt; }
+.side .ver { font-size: 8.5pt; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); margin-top: 4pt; }
+.map { position: relative; margin-top: 10pt; width: 100%; aspect-ratio: {{ mat.w }} / {{ mat.h }}; display: grid; border: .8pt solid #3A3A3A; }
+.map img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; }
+.map div { position: relative; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12pt;
+  color: #fff; background: rgba(255, 255, 255, .55); border: .5pt dashed #777; text-shadow: none; }
+.map div span { color: var(--ink); }
+.map div.on { background: none; border: 2pt solid var(--rose); }
+.map div.on span { background: var(--rose); color: #fff; border-radius: 9pt; padding: 1pt 7pt; }
+.side ol { list-style: none; counter-reset: s; margin-top: 6pt; }
+.side ol li { counter-increment: s; font-size: 9.5pt; line-height: 1.35; padding: 3pt 0 3pt 18pt; position: relative; }
+.side ol li::before { content: counter(s); position: absolute; left: 0; top: 3pt; width: 13pt; height: 13pt; border-radius: 50%;
+  background: var(--forest); color: #fff; font-size: 7.5pt; font-weight: 800; text-align: center; line-height: 13pt; }
+.bw .side ol li::before { background: var(--ink); }
+.side h3 { font-size: 9pt; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--deep); margin-top: 12pt; }
+.side .links { font-size: 8.5pt; letter-spacing: .14em; color: var(--muted); border-top: .8pt solid var(--line); padding-top: 7pt; }
+.side .links b { color: var(--deep); }
+
+/* design your own */
+.blankwall { position: relative; border: 1.2pt solid #3A3A3A; background: #fff; }
+.blankwall svg { position: absolute; left: 0; top: 0; }
+.blankwall .tab { position: absolute; right: 0; top: 0; bottom: 0; width: {{ diy.tab }}in; border-left: 1pt dashed #999; background: #F4F1EA;
+  display: flex; align-items: center; justify-content: center; }
+.blankwall .tab span { transform: rotate(90deg); font-size: 8pt; font-weight: 800; letter-spacing: .2em; color: #8F897E; white-space: nowrap; }
+.ideas { padding: 10pt 12pt; background: var(--cream); }
+.ideas b { font-size: 11pt; font-weight: 800; color: var(--deep); }
+.ideas ul { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 3pt 10pt; margin-top: 6pt; font-size: 10pt; }
+.ideas li::before { content: "\2740  "; color: var(--rose); }
+</style>
+</head>
+<body>
+{%- macro legend() -%}
+<div class="legend"><div class="k"><span><i class="cut"></i>cut</span><span><i class="dash"></i>cut (shapes)</span><span><i class="fold"></i>fold</span><span><i class="glue"></i>glue</span></div>
+  <span>Print at 100% &middot; Actual size</span></div>
+{%- endmacro -%}
+{%- for pg in pages %}
+<div class="page{{ ' info' if pg.kind in ('cover', 'contents', 'howto') else '' }}{{ ' bw' if pg.bw else '' }}" id="p-{{ loop.index }}" data-key="{{ pg.key }}">
+<span class="mk">{{ pg.marker }}</span>
+{%- if pg.kind == 'cover' %}
+<div class="inner">
+  <div class="cover-head">
+    <div class="eyebrow">Printable PDF &middot; {{ paper.label }} &middot; colored + black &amp; white</div>
+    <h1>Fairy House Craft</h1>
+    <div class="it">twelve little houses and the fairies who live in them</div>
+    <div class="sub">Roll-up houses with cone roofs &middot; stand-up fairies &middot; garden props &middot; a village play mat</div>
+  </div>
+  <div class="parade card">{% for r in cover %}<div><img src="{{ r }}" alt=""></div>{% endfor %}</div>
+  <div class="stats">{% for big, text in stats %}<div class="card"><b>{{ big }}</b><span>{{ text }}</span></div>{% endfor %}</div>
+  <div class="foot"><b>{{ shop_name | upper }}</b><span><a href="#p-2">CONTENTS &rarr;</a></span><span>PRINT AT 100% &middot; PERSONAL &amp; CLASSROOM USE</span></div>
+</div>
+{%- elif pg.kind == 'contents' %}
+<div class="inner">
+  <div class="eyebrow">Contents &middot; tap a button to jump to that page</div>
+  <h1 style="font-size: 32pt; margin-top: 4pt">Choose Your Fairy House</h1>
+  <div class="tiles">
+  {%- for t in tiles %}
+    <div class="tile card"><img src="{{ t.img }}" alt=""><div class="tx"><div class="no">NO. {{ t.number }}</div>
+      <div class="nm">{{ t.cottage }}</div><a class="btn c" href="#p-{{ t.color }}">Color &middot; {{ t.color }}</a><a class="btn b" href="#p-{{ t.bw }}">B&amp;W &middot; {{ t.bw }}</a></div></div>
+  {%- endfor %}
+  </div>
+  <div class="extras">
+  {%- for x in extras %}
+    <div class="card"><b>{{ x.name }}</b><span>{{ x.text }}</span><a class="btn c" href="#p-{{ x.color }}">Color &middot; {{ x.color }}</a><a class="btn b" href="#p-{{ x.bw }}">B&amp;W &middot; {{ x.bw }}</a></div>
+  {%- endfor %}
+    <a class="card" href="#p-{{ diy_page }}"><b>Design Your Own</b><span>a blank house, roof + fairy</span><span class="btn c">Page {{ diy_page }} &rarr;</span></a>
+  </div>
+  <div class="foot"><b>{{ shop_name | upper }}</b><span><a href="#p-3">HOW TO MAKE THEM &rarr;</a></span><span>COLORED {{ 4 }}&ndash;{{ last_color }} &middot; B&amp;W {{ first_bw }}&ndash;{{ diy_page - 1 }}</span></div>
+</div>
+{%- elif pg.kind == 'howto' %}
+<div class="inner">
+  <div class="eyebrow">Instructions &middot; about 15 minutes per house</div>
+  <h1 style="font-size: 32pt; margin-top: 4pt">How to Make Them</h1>
+  <div class="steps">
+    <div class="step card"><div class="pic"><img src="{{ howto_img.wall }}" alt="" style="max-height: 60%; border: .8pt solid #3A3A3A"></div>
+      <div class="t"><span class="num">{{ howto.steps[0][0] }}</span><div><b>{{ howto.steps[0][1] }}</b><span>{{ howto.steps[0][2] }}</span></div></div></div>
+    <div class="step card"><div class="pic"><img src="{{ howto_img.tube }}" alt=""></div>
+      <div class="t"><span class="num">{{ howto.steps[1][0] }}</span><div><b>{{ howto.steps[1][1] }}</b><span>{{ howto.steps[1][2] }}</span></div></div></div>
+    <div class="step card"><div class="pic"><img src="{{ howto_img.roof }}" alt="" style="max-width: 55%"><img src="{{ howto_img.house }}" alt=""></div>
+      <div class="t"><span class="num">{{ howto.steps[2][0] }}</span><div><b>{{ howto.steps[2][1] }}</b><span>{{ howto.steps[2][2] }}</span></div></div></div>
+    <div class="step card"><div class="pic"><img src="{{ howto_img.fairy }}" alt=""><img src="{{ howto_img.scene }}" alt=""></div>
+      <div class="t"><span class="num">{{ howto.steps[3][0] }}</span><div><b>{{ howto.steps[3][1] }}</b><span>{{ howto.steps[3][2] }}</span></div></div></div>
+  </div>
+  <div class="lower">
+    <div class="card" style="padding: 5pt 5pt"><table class="spec">{% for k, v in howto.supplies %}<tr><td>{{ k }}</td><td>{{ v }}</td></tr>{% endfor %}</table></div>
+    <div class="tips card">{% for k, v in howto.tips %}<div><b>{{ k }}.</b> {{ v }}</div>{% endfor %}</div>
+  </div>
+  <div class="foot"><b>{{ shop_name | upper }}</b><span><a href="#p-2">&larr; CONTENTS</a></span><span>PRINT AT 100% &middot; ACTUAL SIZE</span></div>
+</div>
+{%- elif pg.kind == 'house' %}
+<div class="inner">
+  <div class="chead"><div class="l"><span class="no">NO. {{ pg.number }}</span><span class="nm">{{ pg.cottage }}</span><span class="fy">&amp; the {{ pg.name }} Fairy</span></div>
+    <div class="r">{% if pg.bw %}<b>Black &amp; white</b>{% else %}<b>Colored</b>{% endif %} &middot; <a href="#p-2">contents &rarr;</a></div></div>
+  <div class="hbody">
+    <div class="wallbox"><div class="lbl">1 &middot; Wall <span>cut on the outline, roll into a tube, glue the strip under the other end</span></div>
+      <img class="wallimg" src="{{ pg.wall.src }}" alt="" style="width: {{ pg.wall.w }}in; height: {{ pg.wall.h }}in"></div>
+    <div class="row2">
+      <div class="lcol">
+        <div><div class="lbl">2 &middot; Roof <span>cut, glue the tab under the other edge</span></div>
+          <img src="{{ pg.roof.src }}" alt="" style="width: {{ pg.roof.w }}in; height: {{ pg.roof.h }}in"></div>
+        <div class="look card"><img src="{{ pg.scene }}" alt="">
+          <div class="tx"><b>Finished look</b>
+            <p>Set the cone roof on the tube and stand the {{ pg.name }} Fairy at her door.</p>
+            <p class="tip">{% if pg.bw %}Color the wall, roof and fairy before you cut them out.{% else %}{{ pg.tip }}{% endif %}</p></div></div>
+      </div>
+      <div class="rcol"><div class="lbl">3 &middot; Fairy <span>fold the stand</span></div>
+        <img src="{{ pg.fairy.src }}" alt="" style="width: {{ pg.fairy.w }}in; height: {{ pg.fairy.h }}in"></div>
+    </div>
+  </div>
+  {{ legend() }}
+</div>
+{%- elif pg.kind == 'props' %}
+<div class="inner">
+  <div class="chead"><div class="l"><span class="no">PROPS {{ pg.first }}&ndash;{{ pg.last }}</span><span class="nm">Garden Props</span><span class="fy">for the fairy village</span></div>
+    <div class="r">{% if pg.bw %}<b>Black &amp; white</b> &middot; color me in{% else %}<b>Colored</b>{% endif %} &middot; <a href="#p-2">contents &rarr;</a></div></div>
+  <div class="pgrid">
+  {%- for p in pg.props %}
+    <div class="pcell"><img src="{{ p.src }}" alt="" style="width: {{ p.w }}in; height: {{ p.h }}in"><div class="cap">{{ p.name }}</div></div>
+  {%- endfor %}
+  </div>
+  {{ legend() }}
+</div>
+{%- elif pg.kind == 'mat' %}
+<div class="inner">
+  <div class="matwrap">
+    <img class="matimg" src="{{ pg.piece.src }}" alt="" style="width: {{ pg.piece.w }}in; height: {{ pg.piece.h }}in">
+    <div class="side">
+      <div>
+        <div class="big">{{ pg.letter }}</div>
+        <h2>Village Play Mat<br>piece {{ pg.letter }} of {{ mat.letters | length }}</h2>
+        <div class="ver">{% if pg.bw %}Black &amp; white{% else %}Colored{% endif %}</div>
+        <div class="map" style="grid-template-columns: repeat({{ mat.cols }}, 1fr)"><img src="{{ mat.bw_preview if pg.bw else mat.preview }}" alt="">{% for l in mat.letters %}<div class="{{ 'on' if l == pg.letter else '' }}"><span>{{ l }}</span></div>{% endfor %}</div>
+        <p>Turn the page a quarter turn clockwise to see this piece the way it lies in the mat.</p>
+        <h3>Put it together</h3>
+        <ol><li>Print all 4 pieces at 100%.</li><li>Cut each piece on its solid line.</li>
+          <li>{% if pg.joins %}Tape {{ pg.joins | join(' and ') }}.{% else %}Lay it below piece B, right of piece C.{% endif %}</li>
+          <li>Tape every join from the back.</li></ol>
+        <h3>Play ideas</h3>
+        <ol><li>Set each house on a round spot.</li><li>Walk the fairies along the stone path.</li>
+          <li>Put the Little Bridge over the stream.</li><li>Gather everyone in the glowing fairy ring.</li></ol>
+      </div>
+      <div class="links"><b>{{ shop_name | upper }}</b><br><a href="#p-2">&larr; CONTENTS</a><br>PRINT AT 100%</div>
+    </div>
+  </div>
+</div>
+{%- elif pg.kind == 'diy' %}
+<div class="inner">
+  <div class="chead"><div class="l"><span class="no">DIY</span><span class="nm">Design Your Own</span><span class="fy">house &amp; fairy</span></div>
+    <div class="r"><b>{{ 'Example' if sample else 'Blank' }}</b> &middot; draw, color &amp; decorate &middot; <a href="#p-2">contents &rarr;</a></div></div>
+  <div class="hbody">
+    <div class="wallbox"><div class="lbl">1 &middot; Wall <span>draw the walls, the door and the windows, then roll and glue</span></div>
+      <div class="blankwall" style="width: {{ (diy.wall_w + diy.tab) | round(3) }}in; height: {{ diy.wall_h }}in">
+        <svg width="{{ diy.wall_w }}in" height="{{ diy.wall_h }}in" viewBox="0 0 620 288">
+          {%- if sample %}<rect x="0" y="0" width="620" height="288" fill="#F6E2D6"/>
+          {%- for x in range(0, 620, 31) %}<path d="M{{ x }} 0 v288" stroke="#EDCDBD" stroke-width="1.4"/>{% endfor %}{% endif %}
+          <path d="M255 288 V170 A55 55 0 0 1 365 170 V288" fill="{{ '#8FB383' if sample else 'none' }}" stroke="{{ '#5C4A3C' if sample else '#B9B1A6' }}" stroke-width="2.2" {{ '' if sample else 'stroke-dasharray="7 6"' | safe }}/>
+          {%- for wx in (90, 440) %}
+          <path d="M{{ wx }} 175 V125 A45 45 0 0 1 {{ wx + 90 }} 125 V175 Z" fill="{{ '#FFFFFF' if sample else 'none' }}" stroke="{{ '#5C4A3C' if sample else '#B9B1A6' }}" stroke-width="2.2" {{ '' if sample else 'stroke-dasharray="7 6"' | safe }}/>
+          {%- if sample %}<path d="M{{ wx + 45 }} 82 V175 M{{ wx }} 135 H{{ wx + 90 }}" stroke="#5C4A3C" stroke-width="2"/>
+          <rect x="{{ wx - 8 }}" y="175" width="106" height="16" rx="4" fill="#C0587A"/>{% endif %}
+          {%- endfor %}
+          {%- if sample %}<circle cx="345" cy="232" r="6" fill="#5C4A3C"/>{% else %}<text x="310" y="40" text-anchor="middle" font-size="15" fill="#B9B1A6" font-family="Sans">the door is the front of the house</text>{% endif %}
+        </svg>
+        <div class="tab"><span>GLUE HERE</span></div></div></div>
+    <div class="row2">
+      <div class="lcol">
+        <div><div class="lbl">2 &middot; Roof <span>pattern it, cut, glue the tab</span></div>
+          <img src="{{ diy.roof.src }}" alt="" style="width: {{ diy.roof.w }}in; height: {{ diy.roof.h }}in"></div>
+        <div class="ideas card"><b>Ideas to try</b>
+          <ul><li>A mushroom house</li><li>A seashell cottage</li><li>A snowy cabin</li><li>A rainbow tower</li>
+            <li>A teacup house</li><li>Your own home!</li></ul></div>
+      </div>
+      <div class="rcol"><div class="lbl">3 &middot; Fairy <span>fold the stand</span></div>
+        <img src="{{ diy.fairy.src }}" alt="" style="width: {{ diy.fairy.w }}in; height: {{ diy.fairy.h }}in"></div>
+    </div>
+  </div>
+  {{ legend() }}
+</div>
+{%- endif %}
+</div>
+{%- endfor %}
+<script>
+window.zvCheck = () => {
+  const errors = [];
+  document.querySelectorAll('.page').forEach(page => {
+    const key = page.dataset.key;
+    const inner = page.querySelector('.inner');
+    if (inner && inner.scrollHeight > inner.clientHeight + 1) errors.push(`${key}: content is ${inner.scrollHeight - inner.clientHeight}px too tall`);
+    page.querySelectorAll('.chead, .legend, .foot, .tile .tx, .stats div, .lbl, .look .tx, .extras > *, .side, .pcell').forEach(el => {
+      if (el.scrollWidth > el.clientWidth + 1) errors.push(`${key}: "${el.textContent.trim().slice(0, 40)}" is too wide`);
+    });
+    const ir = inner.getBoundingClientRect();
+    page.querySelectorAll('img, .blankwall').forEach(el => {
+      const r = el.getBoundingClientRect();
+      if (r.width && (r.left < ir.left - 1 || r.right > ir.right + 1 || r.top < ir.top - 1 || r.bottom > ir.bottom + 1))
+        errors.push(`${key}: a piece runs outside the margins`);
+    });
+    const leg = page.querySelector('.legend');
+    if (leg) page.querySelectorAll('.hbody img, .pgrid img').forEach(el => {
+      if (el.getBoundingClientRect().bottom > leg.getBoundingClientRect().top + 1) errors.push(`${key}: a piece overlaps the legend`);
+    });
+    const row = page.querySelector('.row2');
+    if (row) { const l = row.querySelector('.lcol'), r = row.querySelector('.rcol');
+      if (l.getBoundingClientRect().right > r.getBoundingClientRect().left + 1) errors.push(`${key}: the roof column overlaps the fairy`); }
+  });
+  return { errors };
+};
+</script>
+</body>
+</html>

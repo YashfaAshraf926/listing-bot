@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+{#- Seating Chart Suite guide (US Letter, 5 pages): welcome + files, Google Slides links + editing,
+    choosing a layout and size, printing, fonts + FAQ. Same look as the charts: cream paper, burgundy,
+    Pinyon Script headings, Cormorant Garamond text, the owner's florals as small accents. -#}
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Wedding Seating Chart Suite: Guide</title>
+<style>
+{% for key, (family, variants) in font_files.items() %}{% for variant, file in variants.items() %}
+@font-face { font-family: "F-{{ key }}-{{ variant }}"; src: url("{{ fonts }}/{{ file }}"); }
+{% endfor %}{% endfor %}
+@page { size: 8.5in 11in; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-family: "F-serif-normal"; color: #{{ ink }};
+  font-variant-numeric: lining-nums; font-size: 12pt; line-height: 1.42; }
+a { color: #{{ accent }}; text-decoration: none; border-bottom: 0.75pt solid #{{ soft }}; }
+.page { position: relative; width: 8.5in; height: 11in; overflow: hidden; page-break-after: always; background: #{{ paper }}; }
+.fr { position: absolute; inset: 0.4in; border: 1.6pt solid #{{ accent }}; }
+.fr::after { content: ""; position: absolute; inset: 0.07in; border: 0.6pt solid #{{ soft }}; }
+.corner { position: absolute; left: 0.12in; top: 0.12in; width: 2.1in; }
+.corner.r { left: auto; right: 0.12in; }
+.swag { position: absolute; left: 50%; transform: translateX(-50%); bottom: 0.12in; width: 3.0in; }
+.in { position: absolute; left: 0.95in; right: 0.95in; top: 1.05in; bottom: 1.5in; overflow: hidden; display: flex; flex-direction: column; }
+h1 { font-family: "F-script-normal"; font-weight: normal; font-size: 44pt; line-height: 1.15; color: #{{ accent }}; text-align: center; }
+h2 { font-family: "F-script-normal"; font-weight: normal; font-size: 26pt; line-height: 1.2; color: #{{ accent }}; margin: 10pt 0 2pt; }
+.kick { font-family: "F-serif-bold"; font-size: 10.5pt; letter-spacing: 0.28em; text-transform: uppercase; text-align: center; color: #{{ ink }}; }
+.lead { text-align: center; font-family: "F-serif-italic"; font-size: 13pt; color: #5E524E; margin: 6pt auto 6pt; max-width: 5.6in; }
+p { margin: 3pt 0; }
+b { font-family: "F-serif-bold"; font-weight: normal; }
+table { width: 100%; border-collapse: collapse; margin-top: 6pt; }
+td, th { text-align: left; vertical-align: top; padding: 5pt 6pt; border-bottom: 0.6pt solid #E4D7CF; font-size: 11.5pt; }
+th { font-family: "F-serif-bold"; font-weight: normal; font-size: 10pt; letter-spacing: 0.16em; text-transform: uppercase; color: #{{ accent }}; border-bottom: 1pt solid #{{ soft }}; }
+td.n { white-space: nowrap; font-family: "F-serif-bold"; }
+ol { margin: 4pt 0 0 0; padding-left: 0; list-style: none; counter-reset: s; }
+ol li { position: relative; padding-left: 0.42in; margin: 5pt 0; counter-increment: s; }
+ol li::before { content: counter(s); position: absolute; left: 0; top: -2pt; width: 0.28in; height: 0.28in; border-radius: 50%;
+  background: #{{ accent }}; color: #fff; font-family: "F-serif-bold"; font-size: 11pt; text-align: center; line-height: 0.28in; }
+ul { margin: 3pt 0 0 0.2in; }
+ul li { margin: 3pt 0; }
+.box { border: 0.75pt solid #{{ soft }}; background: #FFFDFA; padding: 8pt 12pt; margin-top: 8pt; }
+.cols { display: flex; gap: 0.3in; }
+.cols > div { flex: 1; }
+.foot { position: absolute; left: 0; right: 0; bottom: 0.62in; text-align: center; font-size: 10pt; letter-spacing: 0.24em; color: #8A7B75; }
+</style>
+</head>
+<body>
+
+<section class="page">
+  <div class="fr"></div><img class="corner" src="{{ art.corner }}"><img class="corner r" src="{{ art.corner_r }}">
+  <div class="in">
+    <div style="height: 1.15in"></div>
+    <p class="kick">Wedding Seating Chart Suite</p>
+    <h1>Thank you!</h1>
+    <p class="lead">Everything you need to seat your guests beautifully: edit free in Google Slides, then print at any size.</p>
+    <h2>What is in your download</h2>
+    <table>
+      <tr><th>File</th><th>What it is</th></tr>
+      {% for name, what in files %}<tr><td class="n">{{ name }}</td><td>{{ what }}</td></tr>{% endfor %}
+    </table>
+    <h2>Quick start</h2>
+    <ol>
+      <li><b>Open your Google Slides link</b> (page 2 or Thank-You-For-Purchase.pdf) and click <b>Make a copy</b>.</li>
+      <li><b>Click any text and type:</b> your names, date and guests. Delete the slides you do not need.</li>
+      <li><b>File &gt; Download &gt; PDF</b>, then print at a print shop at 100% (actual size).</li>
+    </ol>
+  </div>
+  <img class="swag" src="{{ art.swag }}">
+</section>
+
+<section class="page">
+  <div class="fr"></div><img class="corner" src="{{ art.corner }}"><img class="corner r" src="{{ art.corner_r }}">
+  <div class="in">
+    <div style="height: 0.5in"></div>
+    <h1>Edit in Google Slides</h1>
+    <p class="lead">Free with any Google account. No Canva, no software to install; the fonts are built in.</p>
+    <h2>Your links</h2>
+    <table>
+      <tr><th>Deck</th><th>Link</th></tr>
+      {% for label, url in links %}<tr><td class="n">{{ label }}</td><td>{% if url.startswith("https://") %}<a href="{{ url }}">Make a copy</a>{% else %}{{ url }}{% endif %}</td></tr>{% endfor %}
+    </table>
+    <h2>Editing tips</h2>
+    <ul>
+      <li>Each chart size is its own deck with all {{ n_themes }} colors: {{ theme_names }}. Each color has {{ n_layouts }} charts and a matching welcome sign.</li>
+      <li>Each table's guest list is one text box: click it and type one name per line (up to {{ max_names }}).</li>
+      <li>For the A–Z chart, type each guest with their table number in the boxes beside it.</li>
+      <li>Need fewer tables? Use the chart with the next table count up and leave the last tables out, or delete their boxes.</li>
+      <li>Escort and place cards: a sheet holds 10 escort cards or 4 tent cards. Duplicate the slide for more guests.</li>
+    </ul>
+  </div>
+  <img class="swag" src="{{ art.swag }}">
+</section>
+
+<section class="page">
+  <div class="fr"></div><img class="corner" src="{{ art.corner }}"><img class="corner r" src="{{ art.corner_r }}">
+  <div class="in">
+    <div style="height: 0.5in"></div>
+    <h1>Choose your layout</h1>
+    <p class="lead">Pick the chart by your number of tables, then the size by how far away guests will read it.</p>
+    <table>
+      <tr><th>Tables</th><th>Guests</th><th>Recommended size</th></tr>
+      {% for row in size_rows %}<tr><td class="n">{{ row[0] }}</td><td>{{ row[1] }}</td><td>{{ row[2] }}</td></tr>{% endfor %}
+    </table>
+    <h2>Rectangle or arch</h2>
+    <p>Both shapes come in every color and size. The arch chart's frame follows the curve of an arch-cut board, so it
+      prints on a rectangle board as it is, or the print shop can cut the board along the arch.</p>
+    <h2>Sizes</h2>
+    <p>{{ size_list }}. 18 x 24 and 24 x 36 in are the standard US poster sizes; A2 and A1 are the standard sizes in
+      Europe, the UK and Australia.</p>
+    <h2>The A&ndash;Z chart</h2>
+    <p>Guests are listed by last name with their table number beside them, so large weddings find their seat in
+      seconds. Use it on its own, or next to a by-table chart.</p>
+    <h2>The welcome sign</h2>
+    <p>Each chart deck ends with a matching &ldquo;Welcome &middot; Please find your seat&rdquo; sign in the same size and
+      color: place it at the entrance or beside the escort cards.</p>
+  </div>
+  <img class="swag" src="{{ art.swag }}">
+</section>
+
+<section class="page">
+  <div class="fr"></div><img class="corner" src="{{ art.corner }}"><img class="corner r" src="{{ art.corner_r }}">
+  <div class="in">
+    <div style="height: 0.5in"></div>
+    <h1>Printing guide</h1>
+    <p class="lead">Download a PDF from Google Slides (File &gt; Download &gt; PDF) or use the print-ready PDFs.</p>
+    <div class="cols">
+      <div>
+        <h2>Where to print</h2>
+        <ul>
+          <li>Your local print shop</li>
+          <li>Office store print centers (for example Staples or FedEx Office in the US)</li>
+          <li>Online poster printers</li>
+          <li>A photo lab for the 4 x 6 table numbers</li>
+        </ul>
+        <h2>What to ask for</h2>
+        <ul>
+          <li>Seating chart: matte poster paper, or mounted on foam board for an easel</li>
+          <li>Print at 100% / actual size, no borders added</li>
+        </ul>
+      </div>
+      <div>
+        <h2>At home</h2>
+        <ul>
+          <li>Table numbers: 4 x 6 in cardstock or photo paper</li>
+          <li>Escort and place cards: US Letter or A4 cardstock (80-110 lb / 216-300 gsm)</li>
+          <li>Set the printer to 100% (actual size); cut on the crop marks, fold tent cards on the dashed marks</li>
+        </ul>
+        <div class="box"><b>Tip:</b> print one card sheet on plain paper first to check names and alignment.</div>
+      </div>
+    </div>
+    <h2>Sizes at a glance</h2>
+    <table>
+      <tr><th>Item</th><th>Inches</th><th>Centimeters</th></tr>
+      {% for row in size_table %}<tr><td class="n">{{ row[0] }}</td><td>{{ row[1] }}</td><td>{{ row[2] }}</td></tr>{% endfor %}
+    </table>
+  </div>
+  <img class="swag" src="{{ art.swag }}">
+</section>
+
+<section class="page">
+  <div class="fr"></div><img class="corner" src="{{ art.corner }}"><img class="corner r" src="{{ art.corner_r }}">
+  <div class="in">
+    <div style="height: 0.5in"></div>
+    <h1>Tips &amp; questions</h1>
+    <h2>Fonts</h2>
+    <p>Both fonts are free Google Fonts and work in Google Slides automatically:
+      <a href="https://fonts.google.com/specimen/Pinyon+Script">Pinyon Script</a> (headlines and table titles) and
+      <a href="https://fonts.google.com/specimen/Cormorant+Garamond">Cormorant Garamond</a> (names and details).</p>
+    <h2>Seating plan tips</h2>
+    <ul>
+      {% for tip in tips %}<li>{{ tip }}</li>{% endfor %}
+    </ul>
+    <h2>Questions</h2>
+    <p><b>Can I change the colors?</b> Yes: every text and frame color can be changed in Google Slides. The florals are
+      watercolor pictures and stay as they are.</p>
+    <p><b>Do I need Canva or PowerPoint?</b> No. A free Google account is all you need.</p>
+    <p><b>Can I use it again?</b> Yes, for your own events. Please do not resell or share the files.</p>
+    <p><b>Can a table have more than {{ max_names }} guests?</b> Yes: type more names in its box and make the text a
+      little smaller, or use the chart with the next table count up.</p>
+    <p><b>Can I print it smaller, for example 11 x 17 in?</b> Yes: print the 18 x 24 PDF &ldquo;fit to page&rdquo;; the
+      proportions stay the same. Check that the names are still easy to read.</p>
+    <p><b>Something not working?</b> Message us on Etsy; we are happy to help.</p>
+  </div>
+  <img class="swag" src="{{ art.swag }}">
+</section>
+
+<script>
+window.zvCheck = () => {
+  const errors = [];
+  document.querySelectorAll('.in').forEach((box, i) => {
+    if (box.scrollHeight > box.clientHeight + 1) errors.push(`guide page ${i + 1} overflows by ${box.scrollHeight - box.clientHeight}px`);
+  });
+  return {errors};
+};
+</script>
+</body>
+</html>

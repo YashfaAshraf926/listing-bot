@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+{#- Recipe Binder Kit: every page of one paper size (recipe_suite.pages), in one of three modes:
+    blank (print: empty ruled fields), sample (the listing images: typed example recipes) and slides (the
+    Google Slides background: each editable field (.ed) is laid out with its placeholder, measured, then hidden
+    so the deck puts a real text box there). US Letter and A4 share one layout; Half Letter (compact) uses
+    tighter margins, a smaller band, stacked columns and one upright card per page. Text stays at 10 pt.
+    Warm farmhouse look: cream paper, a pastel band per section with the owner's watercolor motif, Cormorant
+    Garamond titles + Figtree text. Each page has an id (p-N) for the contents links and a 1 pt marker for the
+    listing renders. zvCheck (bottom) reports any field or block that overflows; zvFields measures the fields. -#}
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ title }}</title>
+<style>
+@font-face { font-family: "Serif"; src: url("{{ fonts }}/{{ font_files.serif.semibold }}"); font-weight: 600; }
+@font-face { font-family: "Serif"; src: url("{{ fonts }}/{{ font_files.serif.medium }}"); font-weight: 500; }
+@font-face { font-family: "Serif"; src: url("{{ fonts }}/{{ font_files.serif.italic }}"); font-weight: 500; font-style: italic; }
+@font-face { font-family: "Sans"; src: url("{{ fonts }}/{{ font_files.sans.regular }}"); font-weight: 400; }
+@font-face { font-family: "Sans"; src: url("{{ fonts }}/{{ font_files.sans.semibold }}"); font-weight: 600; }
+@page { size: {{ paper.w }}in {{ paper.h }}in; margin: 0; }
+:root { --ink: #{{ c.ink }}; --muted: #{{ c.muted }}; --cream: #{{ c.cream }}; --line: #{{ c.line }}; --accent: #{{ c.accent }};
+  --lh: {{ lh }}in; --mx: {{ mx }}in; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-family: "Sans"; color: var(--ink); font-size: 10pt; }
+a { color: inherit; text-decoration: none; }
+.page { position: relative; width: {{ paper.w }}in; height: {{ paper.h }}in; overflow: hidden; page-break-after: always;
+  background: var(--cream); }
+.mk { position: absolute; left: 2pt; top: 2pt; font-size: 1pt; color: var(--cream); opacity: .01; white-space: nowrap; }
+
+/* editable fields */
+.ed { white-space: pre-line; overflow: hidden; }
+{%- if mode == 'slides' %}
+.ed { -webkit-text-fill-color: transparent; }       /* hidden, but its color stays measurable */
+{%- endif %}
+/* ruled lines: one SVG tile per line (gradients print at uneven intervals in Chromium PDFs) */
+.ruled { line-height: var(--lh); background-repeat: repeat-y; background-size: 100% var(--lh); background-position: 0 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Crect y='96.6' width='100' height='3.4' fill='%23{{ c.line }}'/%3E%3C/svg%3E"); }
+.val { font-size: 10pt; line-height: var(--lh); }
+
+/* page frame: band + body + foot */
+.band { position: absolute; left: 0; right: 0; top: 0; height: {{ band_h }}in; background: var(--tint); }
+.band .k { position: absolute; left: var(--mx); top: {{ band_k }}in; font-size: 7.4pt; font-weight: 600; letter-spacing: .22em;
+  text-transform: uppercase; color: var(--deep); white-space: nowrap; }
+.band h1 { position: absolute; left: var(--mx); right: {{ band_motif + 0.35 }}in; top: {{ band_t }}in; font-family: "Serif"; font-weight: 600;
+  font-size: {{ h1 }}pt; line-height: 1.05; color: var(--deep); white-space: nowrap; overflow: hidden; }
+.band img.motif { position: absolute; right: var(--mx); top: {{ (band_h - band_motif * 0.78) / 2 }}in; height: {{ band_motif * 0.78 }}in;
+  max-width: {{ band_motif }}in; object-fit: contain; }
+.body { position: absolute; left: var(--mx); right: var(--mx); top: {{ body_top }}in; bottom: {{ body_bottom }}in; overflow: hidden; }
+.foot { position: absolute; left: var(--mx); right: var(--mx); bottom: {{ foot_b }}in; display: flex; justify-content: space-between;
+  font-size: 7.6pt; color: var(--muted); letter-spacing: .06em; white-space: nowrap; }
+.foot a { color: var(--deep); font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
+
+.lab { display: block; font-size: 7.2pt; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--deep);
+  white-space: nowrap; margin-bottom: 3pt; }
+.h2 { font-family: "Serif"; font-weight: 600; font-size: {{ h2 }}pt; color: var(--deep); line-height: 1; margin-bottom: 5pt; white-space: nowrap; }
+.box { border: .8pt solid var(--line); border-radius: 6pt; background: #FFFDF9; padding: {{ box_pad }}pt {{ box_pad + 2 }}pt; }
+.tintbox { background: var(--tint); border-color: transparent; }
+.meta { display: grid; grid-template-columns: repeat({{ meta_cols }}, 1fr); gap: 7pt; }
+.meta .box { padding: 5pt 8pt 1pt; }
+.cols { display: grid; gap: 12pt; }
+.photo { border: 1pt dashed var(--deep); border-radius: 6pt; background: var(--tint); display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 5pt; color: var(--deep); font-size: 8pt; letter-spacing: .14em;
+  text-transform: uppercase; font-weight: 600; }
+.photo img { height: 52%; opacity: .9; }
+.stars { display: flex; gap: 3pt; align-items: center; }
+.stars svg { width: {{ star }}pt; height: {{ star }}pt; }
+.title-line { font-family: "Serif"; font-weight: 600; color: var(--ink); white-space: nowrap; }
+.check { display: flex; align-items: center; gap: 6pt; height: var(--lh); border-bottom: .6pt solid var(--line); font-size: 10pt; white-space: nowrap; }
+.check i { flex: none; width: 9pt; height: 9pt; border: .9pt solid var(--deep); border-radius: 2pt; }
+
+/* tables */
+.tbl { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.tbl th { text-align: left; font-size: 7pt; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--deep);
+  border-bottom: 1.2pt solid var(--deep); padding: 0 4pt 4pt; white-space: nowrap; overflow: hidden; }
+.tbl td { border-bottom: .7pt solid var(--line); padding: 0 4pt; height: var(--lh); vertical-align: bottom; white-space: nowrap; overflow: hidden; }
+.tbl td + td, .tbl th + th { border-left: .7pt solid var(--line); }
+.tbl.data td { font-size: 10pt; padding-bottom: {{ 1 if compact else 3 }}pt; height: {{ data_row }}in; }
+.tbl.data td:first-child { font-weight: 600; }
+.tbl .val { line-height: calc(var(--lh) - 2pt); }
+
+/* cover + back */
+.cover-art { position: absolute; left: 0; right: 0; bottom: 0; height: 60%; background-size: cover; background-position: center bottom; }
+.cover-top { position: absolute; left: 0; right: 0; top: {{ cover_top }}in; text-align: center; }
+.cover-top .k { font-size: 9pt; font-weight: 600; letter-spacing: .34em; text-transform: uppercase; color: var(--accent); }
+.cover-top .rule { width: 1.6in; height: 1.2pt; background: var(--accent); margin: 0 auto 10pt; }
+
+/* dividers */
+.divider { position: absolute; inset: 0; background: var(--tint); }
+.divider .frame { position: absolute; inset: {{ div_inset }}in; border: 1.4pt solid var(--deep); outline: .6pt solid var(--deep); outline-offset: -5pt; }
+.divider img { position: absolute; left: 50%; transform: translateX(-50%); top: 10%; height: 24%; max-width: 60%; object-fit: contain; }
+.divider .t { position: absolute; left: 10%; right: 10%; top: 36.5%; text-align: center; }
+.divider h1 { font-family: "Serif"; font-weight: 600; font-size: {{ div_h1 }}pt; line-height: 1; color: var(--deep); }
+.divider .note { font-family: "Serif"; font-style: italic; font-size: 13pt; color: var(--deep); margin-top: 7pt; }
+.divider .list { position: absolute; left: 13%; right: 13%; top: 50%; bottom: 10.5%; background: rgba(255,253,249,.72);
+  border-radius: 6pt; padding: 9pt 12pt; overflow: hidden; }
+
+/* cards and tags */
+.cards { position: absolute; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: {{ card_gap }}in; }
+.card { position: relative; background: #FFFDF9; overflow: visible; outline: .6pt solid var(--line); }
+.card .in { position: absolute; inset: 0; overflow: hidden; }
+.crop { position: absolute; background: #9C9183; }
+.cardhead { display: flex; align-items: flex-end; gap: 8pt; border-bottom: 1.2pt solid var(--deep); padding-bottom: 3pt; }
+.framebg { position: absolute; background-size: 100% 100%; }
+.tags { position: absolute; left: 0; right: 0; display: grid; justify-content: center; gap: .32in .3in; }
+.tag { position: relative; background: var(--tint); clip-path: polygon(20% 0, 80% 0, 100% 11%, 100% 100%, 0 100%, 0 11%);
+  display: flex; flex-direction: column; align-items: center; padding: .42in .2in .2in; }
+.tag .hole { width: .22in; height: .22in; border-radius: 50%; border: 1pt dashed var(--deep); background: var(--cream); flex: none; }
+.tag img { height: 1.05in; max-width: 1.7in; object-fit: contain; margin: 6pt 0 4pt; }
+
+/* labels */
+.spine { position: absolute; border: .8pt solid var(--line); background: var(--tint); }
+.spine .ed { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-90deg); white-space: nowrap;
+  font-family: "Serif"; font-weight: 600; color: var(--deep); }
+.tab { position: absolute; border: .8pt solid var(--line); border-radius: 0 8pt 8pt 0; display: flex; align-items: center; padding-left: 9pt; }
+.cal { display: grid; grid-template-columns: repeat(7, 1fr); border-top: 1.2pt solid var(--deep); border-left: .7pt solid var(--line); }
+.cal div { border-right: .7pt solid var(--line); border-bottom: .7pt solid var(--line); }
+.cal .dow { font-size: 7pt; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--deep); text-align: center;
+  padding: 4pt 0; background: var(--tint); }
+</style>
+</head>
+<body>
+{%- macro f(val, ph, cls='', style='') -%}
+<div class="ed {{ cls }}" data-ph="{{ ph }}" style="{{ style }}">{% if mode == 'slides' %}{{ ph }}{% elif mode == 'sample' and val %}{{ val }}{% endif %}</div>
+{%- endmacro -%}
+{%- macro star() -%}<svg viewBox="0 0 24 24"><path d="M12 2.6l2.8 6.1 6.6.7-5 4.5 1.4 6.5L12 17.1l-5.8 3.3 1.4-6.5-5-4.5 6.6-.7z" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>{%- endmacro -%}
+{%- macro stars(color='var(--deep)') -%}<div class="stars" style="color: {{ color }};">{% for k in range(5) %}{{ star() }}{% endfor %}</div>{%- endmacro -%}
+{%- macro head(kicker, title, motif) -%}
+<div class="band"><span class="k">{{ kicker }}</span><h1>{{ title }}</h1><img class="motif" src="{{ art[motif] }}"></div>
+{%- endmacro -%}
+{%- macro foot(n) -%}<div class="foot"><span>Recipe Binder Kit &nbsp;·&nbsp; {{ paper.label }} &nbsp;·&nbsp; page {{ n }}</span><a href="#p-2">Contents</a></div>{%- endmacro -%}
+{%- macro marks(w, h) -%}
+{%- for x in (0, w) %}{% for y in (0, h) %}
+<div class="crop" style="left: {{ (x - 0.003) | round(3) }}in; top: {{ (-0.14 if y == 0 else h + 0.04) | round(3) }}in; width: .6pt; height: .1in;"></div>
+<div class="crop" style="top: {{ (y - 0.003) | round(3) }}in; left: {{ (-0.14 if x == 0 else w + 0.04) | round(3) }}in; height: .6pt; width: .1in;"></div>
+{%- endfor %}{% endfor %}
+{%- endmacro -%}
+{%- macro meta(items) -%}
+<div class="meta">{% for lab, val in items %}<div class="box"><span class="lab">{{ lab }}</span>{{ f(val, lab, 'val', 'height: var(--lh);') }}</div>{% endfor %}</div>
+{%- endmacro -%}
+{%- macro two_fields(r, n_ing, n_dir, ing_w) -%}
+{%- if compact %}
+<div style="margin-top: 8pt;"><span class="lab">Ingredients</span>{{ f(r.ingredients | join('\n') if r else '', 'Ingredient, amount', 'ruled val', 'height: calc(var(--lh) * ' ~ n_ing ~ '); column-count: 2; column-gap: 12pt;') }}</div>
+<div style="margin-top: 6pt;"><span class="lab">Directions</span>{{ f(steps(r) if r else '', 'Step by step', 'ruled val', 'height: calc(var(--lh) * ' ~ n_dir ~ ');') }}</div>
+{%- else %}
+<div class="cols" style="grid-template-columns: {{ ing_w }}in 1fr; margin-top: 9pt;">
+  <div><span class="lab">Ingredients</span>{{ f(r.ingredients | join('\n') if r else '', 'Ingredient, amount', 'ruled val', 'height: calc(var(--lh) * ' ~ n_ing ~ ');') }}</div>
+  <div><span class="lab">Directions</span>{{ f(steps(r) if r else '', 'Step by step', 'ruled val', 'height: calc(var(--lh) * ' ~ n_dir ~ ');') }}</div>
+</div>
+{%- endif %}
+{%- endmacro -%}
+{%- macro notes_box(r) -%}
+<div class="box" style="margin-top: 8pt; display: grid; grid-template-columns: auto 1fr; gap: 14pt; align-items: start;">
+  <div><span class="lab">Rating</span><div style="height: var(--lh); display: flex; align-items: center;">{{ stars() }}</div></div>
+  <div><span class="lab">Notes</span>{{ f(r.notes if r else '', 'Tips, swaps, what to serve with it', 'ruled val', 'height: calc(var(--lh) * ' ~ note_lines ~ ');') }}</div>
+</div>
+{%- endmacro -%}
+{%- macro log_table(cols, rows, sample_rows=()) -%}
+<table class="tbl"><tr>{% for name, w in cols %}<th{% if w %} style="width: {{ w }}%;"{% endif %}>{{ name }}</th>{% endfor %}</tr>
+{%- for i in range(rows) %}{% set row = sample_rows[i] if mode == 'sample' and i < sample_rows|length else () %}
+<tr>{% for name, w in cols %}<td>{{ f(row[loop.index0] if row else '', name if i == 0 else '', 'val') }}</td>{% endfor %}</tr>
+{%- endfor %}</table>
+{%- endmacro -%}
+
+{%- for pg in pages %}
+{%- set n = loop.index %}
+{%- set sec = sections.get(pg.section) %}
+<section class="page" id="p-{{ n }}" data-key="{{ pg.key }}" style="--tint: #{{ sec.tint if sec else 'F3EBDF' }}; --deep: #{{ sec.deep if sec else c.accent }};">
+<span class="mk">{{ pg.marker }}</span>
+{%- set s = samples.get(pg.key) %}
+
+{%- if pg.kind == 'cover' %}
+<div class="cover-art" style="background-image: url('{{ art.cover }}');"></div>
+<div class="cover-top">
+  <div class="k">Recipe Binder</div>
+  {{ f('Family Recipes', 'Family Recipes', 'title-line', 'font-size: ' ~ cover_h1 ~ 'pt; line-height: 1.15; margin: 12pt auto 6pt; width: 90%;') }}
+  <div class="rule"></div>
+  {{ f('From the kitchen of the Miller family', 'From the kitchen of', '', 'font-family: Serif; font-style: italic; font-size: ' ~ (14 if compact else 17) ~ 'pt; color: var(--accent); width: 90%; margin: 0 auto; height: 0.32in;') }}
+</div>
+<a href="#p-2" class="foot" style="justify-content: center;"><span style="color: var(--accent); font-weight: 600; letter-spacing: .2em;">CONTENTS &rarr;</span></a>
+
+{%- elif pg.kind == 'contents' %}
+{{ head('Start here', 'Contents', 'spoon') }}
+<div class="body" style="display: grid; grid-template-columns: 1fr 1fr; gap: 0 {{ 12 if compact else 18 }}pt;">
+  {%- for col in toc_cols %}
+  <div>{% for group, rows in col %}<span class="lab" style="margin-top: {{ 0 if loop.first else 7 }}pt;">{{ group }}</span>
+    {%- for t in rows %}<a href="#p-{{ t.page }}" style="display: flex; justify-content: space-between; gap: 6pt; font-size: {{ toc_size }}pt; padding: {{ toc_pad }}pt 0; border-bottom: .6pt solid var(--line); white-space: nowrap;"><span class="tt">{{ t.title }}</span><b style="color: var(--deep);">{{ t.page }}</b></a>{% endfor %}
+  {%- endfor %}</div>
+  {%- endfor %}
+</div>
+{{ foot(n) }}
+
+{%- elif pg.kind == 'how' %}
+{{ head('Start here', 'How to Use', 'whisk') }}
+<div class="body">
+  {%- for num, h, t in how %}
+  <div class="box" style="margin-bottom: 7pt; display: flex; gap: 9pt;"><b style="flex: none; width: 20pt; height: 20pt; border-radius: 50%; background: var(--deep); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 10pt;">{{ num }}</b><div><b style="font-family: Serif; font-size: 14pt; color: var(--deep); display: block; line-height: 1.05;">{{ h }}</b><span style="font-size: 10pt; line-height: 1.38; display: block; margin-top: 2pt;">{{ t }}</span></div></div>
+  {%- endfor %}
+  <div class="h2" style="margin-top: 8pt;">Your 8 sections</div>
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 5pt;">{% for s2 in sections_list %}<a href="#p-{{ divider_page[s2.key] }}" style="background: #{{ s2.tint }}; color: #{{ s2.deep }}; border-radius: 5pt; padding: 5pt 8pt; font-family: Serif; font-weight: 600; font-size: 12pt; white-space: nowrap; overflow: hidden;">{{ s2.title }}</a>{% endfor %}</div>
+  {%- if not compact %}<div class="box tintbox" style="margin-top: 9pt; font-size: 10pt; line-height: 1.4;"><span class="lab">Printing</span>100% or Actual size, color. Paper: 24 to 32 lb (90 to 120 gsm); cardstock for dividers, cards and tags. Three sizes: US Letter, A4 and Half Letter (5.5 x 8.5 in, for a mini binder).</div>
+  <div class="box" style="margin-top: 8pt;"><span class="lab">Tips for a lasting binder</span>
+    {%- for t in binder_tips %}<div class="check" style="white-space: normal; height: auto; min-height: var(--lh); padding: 3pt 0; line-height: 1.3;"><i></i>{{ t }}</div>{% endfor %}</div>{% endif %}
+</div>
+{{ foot(n) }}
+
+{%- elif pg.kind == 'index' %}
+{{ head('Start here', 'Recipe Index', 'whisk') }}
+<div class="body">
+  <table class="tbl"><tr><th style="width: {{ 48 if compact else 50 }}%;">Recipe</th><th>Section</th><th style="width: {{ 12 if compact else 9 }}%;">Page</th>{% if not compact %}<th style="width: 13%;">Rating</th>{% endif %}</tr>
+  {%- for i in range(index_rows) %}{% set row = sample_index[i] if mode == 'sample' and i < sample_index|length else ('', '', '') %}
+  <tr><td>{{ f(row[0], 'Recipe', 'val') }}</td><td>{{ f(row[1], 'Section', 'val') }}</td><td>{{ f(row[2], '', 'val') }}</td>{% if not compact %}<td>{{ stars('var(--line)') }}</td>{% endif %}</tr>
+  {%- endfor %}</table>
+</div>
+{{ foot(n) }}
+
+{%- elif pg.kind == 'divider' %}
+<div class="divider"><div class="frame"></div>
+  <img src="{{ art[sec.motif] }}">
+  <div class="t"><h1>{{ sec.title }}</h1><div class="note">{{ sec.note }}</div></div>
+  <div class="list"><span class="lab">In this section</span>
+    <table class="tbl" style="margin-top: 2pt;"><tr><th>Recipe</th><th style="width: 18%;">Page</th></tr>{% for i in range(divider_rows) %}<tr><td>{{ f('', 'Recipe' if i == 0 else '', 'val') }}</td><td>{{ f('', '', 'val') }}</td></tr>{% endfor %}</table>
+  </div>
+</div>
+{{ foot(n) }}
+
+{%- elif pg.kind in ('recipe_photo', 'recipe_classic', 'recipe_family', 'recipe_lined') %}
+{%- set r = s if mode == 'sample' else none %}
+<div class="band"><span class="k">{{ sec.title }} &nbsp;·&nbsp; recipe</span>
+  {{ f(r.title if r else '', 'Recipe Name', 'title-line', 'position: absolute; left: ' ~ mx ~ 'in; right: ' ~ (band_motif + 0.35) ~ 'in; top: ' ~ band_t ~ 'in; font-size: ' ~ (h1 - 3) ~ 'pt; color: var(--deep); height: .46in;') }}
+  <img class="motif" src="{{ art[sec.motif] }}"></div>
+<div class="body">
+  {%- set meta_items = (('Serves', r.serves if r else ''), ('Prep time', r.prep if r else ''), ('Cook time', r.cook if r else ''), ('From', r.source if r and r.source else ('Family' if r else ''))) %}
+  {%- if not (compact and pg.kind == 'recipe_photo') %}{{ meta(meta_items) }}{% endif %}
+  {%- if pg.kind == 'recipe_photo' and compact %}
+  <div class="cols" style="grid-template-columns: {{ photo_w }}in 1fr; gap: 9pt;">
+    <div class="photo" style="height: {{ photo_h }}in;"><img src="{{ art.herbs }}">Add a photo</div>
+    <div class="meta" style="grid-template-columns: 1fr 1fr; align-content: space-between;">{% for lab, val in meta_items %}<div class="box"><span class="lab">{{ lab }}</span>{{ f(val, lab, 'val', 'height: var(--lh);') }}</div>{% endfor %}</div>
+  </div>
+  <div style="margin-top: 8pt;"><span class="lab">Ingredients</span>{{ f(r.ingredients | join('\n') if r else '', 'Ingredient, amount', 'ruled val', 'height: calc(var(--lh) * ' ~ photo_ing ~ '); column-count: 2; column-gap: 12pt;') }}</div>
+  <div style="margin-top: 6pt;"><span class="lab">Directions</span>{{ f(steps(r) if r else '', 'Step by step', 'ruled val', 'height: calc(var(--lh) * ' ~ photo_dir ~ ');') }}</div>
+  {%- elif pg.kind == 'recipe_photo' %}
+  <div class="cols" style="grid-template-columns: {{ photo_w }}in 1fr; margin-top: 10pt;">
+    <div>
+      <div class="photo" style="height: {{ photo_h }}in;"><img src="{{ art.herbs }}">Add a photo</div>
+      <span class="lab" style="margin-top: 9pt;">Ingredients</span>{{ f(r.ingredients | join('\n') if r else '', 'Ingredient, amount', 'ruled val', 'height: calc(var(--lh) * ' ~ photo_ing ~ ');') }}
+    </div>
+    <div><span class="lab">Directions</span>{{ f(steps(r) if r else '', 'Step by step', 'ruled val', 'height: calc(var(--lh) * ' ~ photo_dir ~ ');') }}</div>
+  </div>
+  {%- elif pg.kind == 'recipe_classic' %}
+  {{ two_fields(r, classic_ing, classic_dir, 2.75) }}
+  {%- elif pg.kind == 'recipe_family' %}
+  <div class="box tintbox" style="margin-top: 9pt;"><span class="lab">The story behind it</span>{{ f(r.story if r else '', 'Who made it, when you eat it, what it means to your family', 'ruled val', 'height: calc(var(--lh) * 3);') }}</div>
+  {{ two_fields(r, family_ing, family_dir, 2.75) }}
+  {%- else %}
+  <div style="margin-top: 9pt;"><span class="lab">Write it your way</span>{{ f('', 'Ingredients and directions', 'ruled val', 'height: calc(var(--lh) * ' ~ lined_lines ~ ');') }}</div>
+  {%- endif %}
+  {{ notes_box(r) }}
+</div>
+{{ foot(n) }}
+
+{%- elif pg.kind == 'recipe_story' %}
+{%- set st = sample_story if mode == 'sample' else none %}
+{{ head('Family recipe story', 'The Story Behind It', sec.motif) }}
+<div class="body">
+  <div class="cols" style="grid-template-columns: {{ story_photo_w }}in 1fr;">
+    <div class="photo" style="height: {{ story_photo_h }}in;"><img src="{{ art.teapot }}">Photo of the cook</div>
+    <div style="display: flex; flex-direction: column; gap: 6pt;">
+      {%- for lab, val in (('Recipe', st[0] if st else ''), ('Who taught it to you', st[1] if st else ''), ('When you make it', st[2] if st else '')) %}
+      <div><span class="lab">{{ lab }}</span>{{ f(val, lab, 'ruled val', 'height: var(--lh);') }}</div>
+      {%- endfor %}
+    </div>
+  </div>
+  <div class="box tintbox" style="margin-top: 10pt;"><span class="lab">Memories</span>{{ f(st[3] if st else '', 'What you remember, who was there, the little secrets', 'ruled val', 'height: calc(var(--lh) * ' ~ story_lines ~ ');') }}</div>
+  <div class="box" style="margin-top: 8pt;"><span class="lab">Pass it on: a note for the next cook</span>{{ f('', 'A note for the next cook', 'ruled val', 'height: calc(var(--lh) * 3);') }}</div>
+</div>
+{{ foot(n) }}
+
+{%- elif pg.kind == 'recipe_two' %}
+{{ head(sec.title ~ ' · two recipes', 'Two Recipes per Page', sec.motif) }}
+<div class="body" style="display: flex; flex-direction: column; gap: 10pt;">
+  {%- for k in (0, 1) %}{% set r = s[k] if mode == 'sample' else none %}
+  <div class="box" style="flex: 1 1 0; min-height: 0;">
+    <div style="display: flex; gap: 10pt; align-items: flex-end; border-bottom: 1.2pt solid var(--deep); padding-bottom: 3pt;">
+      {{ f(r.title if r else '', 'Recipe Name', 'title-line', 'font-size: ' ~ (16 if compact else 19) ~ 'pt; flex: 1 1 auto; min-width: 0; height: .34in;') }}
+      {%- for lab, val in (('Serves', r.serves if r else ''), ('Cook', r.cook if r else '')) %}<div style="flex: none; width: {{ 0.8 if compact else 1.05 }}in;"><span class="lab">{{ lab }}</span>{{ f(val, lab, 'val', 'height: var(--lh);') }}</div>{% endfor %}
+    </div>
+    {{ two_fields(r, two_ing, two_dir, 2.6) }}
+  </div>
+  {%- endfor %}
+</div>
+{{ foot(n) }}
+
+{%- elif pg.kind == 'cards' %}
+{%- set card = cards[pg.key] %}{% set framed = 'frame' in pg.key %}{% set swap = pg.key == 'cards-swap' %}
+{%- set cw = card.h if compact else card.w %}{% set ch = card.w if compact else card.h %}
+{%- set lh_c = 0.25 if card.key == '5x7' else 0.235 %}
+{%- if card_band[pg.key] %}{{ head('Recipe cards · ' ~ card.label, pg.title.replace('Recipe Cards ', 'Cards ').replace(', ', ' · '), 'herbs' if framed else sec.motif) }}{% endif %}
+<div class="cards" style="top: {{ card_top[pg.key] }}in;">
+  {%- for k in range(per_sheet) %}{% set r = s[k] if mode == 'sample' and s else none %}
+  <div class="card" style="width: {{ cw }}in; height: {{ ch }}in;">
+    <div class="in">
+    {%- if framed %}
+      {%- if compact %}<div class="framebg" style="width: {{ ch }}in; height: {{ cw }}in; left: {{ (cw - ch) / 2 }}in; top: {{ (ch - cw) / 2 }}in; transform: rotate(90deg); background-image: url('{{ art.frame }}');"></div>
+      {%- else %}<div class="framebg" style="inset: 0; background-image: url('{{ art.frame }}');"></div>{% endif %}
+      <div style="position: absolute; left: {{ cw * 0.19 }}in; right: {{ cw * 0.19 }}in; top: {{ ch * 0.18 }}in; bottom: {{ ch * 0.17 }}in; display: flex; flex-direction: column; --lh: {{ lh_c + 0.02 }}in;">
+        <span class="lab" style="text-align: center; color: #{{ c.accent }};">Recipe</span>
+        {{ f('', 'Recipe Name', 'title-line', 'font-size: ' ~ (17 if card.key == '5x7' else 15) ~ 'pt; text-align: center; height: .34in; border-bottom: 1pt solid #' ~ c.accent ~ ';') }}
+        {{ f('', 'Ingredients and directions', 'ruled val', 'flex: 1 1 0; min-height: 0; margin-top: 4pt;') }}
+      </div>
+    {%- else %}
+      <div style="position: absolute; inset: 0; border-top: .16in solid var(--tint);"></div>
+      <div style="position: absolute; left: .3in; right: .3in; top: .3in; bottom: .24in; display: flex; flex-direction: column; --lh: {{ lh_c }}in;">
+        {%- if swap %}<div style="display: flex; gap: 8pt; margin-bottom: 4pt;"><div style="flex: 1; min-width: 0;"><span class="lab">From the kitchen of</span>{{ f('', 'From the kitchen of', 'val', 'height: var(--lh); border-bottom: .6pt solid var(--line);') }}</div><div style="flex: 1; min-width: 0;"><span class="lab">Shared with</span>{{ f('', 'Shared with', 'val', 'height: var(--lh); border-bottom: .6pt solid var(--line);') }}</div></div>{% endif %}
+        <div class="cardhead" style="{{ 'flex-wrap: wrap; row-gap: 2pt;' if compact else '' }}">
+          {{ f(r.title if r else '', 'Recipe Name', 'title-line', 'font-size: ' ~ (17 if card.key == '5x7' else 15) ~ 'pt; flex: 1 1 ' ~ ('100%' if compact else 'auto') ~ '; min-width: 0; height: .32in; color: var(--deep);') }}
+          {%- for lab, val in (('Serves', r.serves if r else ''), ('Cook', r.cook if r else '')) %}<div style="flex: none; width: .82in;"><span class="lab" style="font-size: 6.4pt;">{{ lab }}</span>{{ f(val, lab, 'val', 'height: var(--lh); white-space: nowrap;') }}</div>{% endfor %}
+        </div>
+        {%- if compact %}
+        <div style="display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; margin-top: 4pt; gap: 4pt;">
+          <div style="display: flex; flex-direction: column; flex: 2 1 0; min-height: 0;"><span class="lab" style="font-size: 6.4pt;">Ingredients</span>{{ f(r.ingredients | join('\n') if r else '', 'Ingredients', 'ruled val', 'flex: 1 1 0; min-height: 0; column-count: 2; column-gap: 10pt;') }}</div>
+          <div style="display: flex; flex-direction: column; flex: 3 1 0; min-height: 0;"><span class="lab" style="font-size: 6.4pt;">Directions</span>{{ f(steps(r) if r else '', 'Directions', 'ruled val', 'flex: 1 1 0; min-height: 0;') }}</div>
+        </div>
+        {%- else %}
+        <div class="cols" style="grid-template-columns: {{ 2.3 if card.key == '5x7' else 2.0 }}in 1fr; gap: 10pt; margin-top: 4pt; flex: 1 1 0; min-height: 0;">
+          <div style="display: flex; flex-direction: column;"><span class="lab" style="font-size: 6.4pt;">Ingredients</span>{{ f(r.ingredients | join('\n') if r else '', 'Ingredients', 'ruled val', 'flex: 1 1 0; min-height: 0;') }}</div>
+          <div style="display: flex; flex-direction: column;"><span class="lab" style="font-size: 6.4pt;">Directions</span>{{ f(steps(r) if r else '', 'Directions', 'ruled val', 'flex: 1 1 0; min-height: 0;') }}</div>
+        </div>
+        {%- endif %}
+      </div>
+    {%- endif %}
+    </div>
+    {{ marks(cw, ch) }}
+  </div>
+  {%- endfor %}
+</div>
+{%- if card_band[pg.key] %}{{ foot(n) }}{% else %}
+<div class="foot" style="bottom: auto; top: {{ card_foot[pg.key] }}in; justify-content: center; gap: 14pt;"><span>{{ card.label }} cards &nbsp;·&nbsp; cut on the marks &nbsp;·&nbsp; page {{ n }}</span><a href="#p-2">Contents</a></div>{% endif %}
+
+{%- elif pg.kind == 'gift_tags' %}
+{{ head('Cards and tags', 'Kitchen Gift Tags', sec.motif) }}
+<div class="tags" style="top: {{ tags_top }}in; grid-template-columns: repeat({{ tag_cols }}, {{ tag.w }}in); grid-auto-rows: {{ tag.h }}in;">
+  {%- for i in range(tag_count) %}{% set t = tag_designs[i % tag_designs|length] %}
+  <div class="tag" style="--tint: #{{ t.tint }}; --deep: #{{ t.deep }};">
+    <div class="hole"></div><img src="{{ art[t.motif] }}">
+    <div class="fitw" style="font-family: Serif; font-weight: 600; font-size: {{ 12.5 if compact else 14 }}pt; color: #{{ t.deep }}; line-height: 1.1; white-space: nowrap; max-width: 100%;">{{ t.line }}</div>
+    {{ f('', 'From', 'val', 'width: 100%; height: var(--lh); border-bottom: .6pt solid #' ~ t.deep ~ '; text-align: center; margin-top: 3pt;') }}
+  </div>
+  {%- endfor %}
+</div>
+{{ foot(n) }}
+
+{%- elif pg.kind == 'conversions' %}
+{{ head('Kitchen guide', 'Kitchen Conversions', sec.motif) }}
+<div class="body">
+  {%- if compact %}
+  <div class="h2">Volume</div>
+  <table class="tbl data"><tr><th>US</th><th>Equals</th><th style="width: 26%;">Metric</th></tr>{% for a, b, m in volume %}<tr><td>{{ a }}</td><td>{{ b }}</td><td>{{ m }}</td></tr>{% endfor %}</table>
+  <div class="cols" style="grid-template-columns: 1fr 1fr; margin-top: 8pt;">
+    <div><div class="h2">Weight</div><table class="tbl data"><tr><th>US</th><th>Metric</th></tr>{% for a, b in weight %}<tr><td>{{ a }}</td><td>{{ b }}</td></tr>{% endfor %}</table></div>
+    <div><div class="h2">Oven</div><table class="tbl data"><tr><th>°F</th><th>°C</th></tr>{% for a, b in oven %}<tr><td>{{ a }}</td><td>{{ b }}</td></tr>{% endfor %}</table></div>
+  </div>
+  <div class="h2" style="margin-top: 8pt;">One cup weighs</div>
+  <table class="tbl data"><tr><th>Ingredient</th><th style="width: 30%;">Grams</th></tr>{% for a, b in cup_weights %}<tr><td>{{ a }}</td><td>{{ b }}</td></tr>{% endfor %}</table>
+  {%- else %}
+  <div class="cols" style="grid-template-columns: 1.25fr 1fr;">
+    <div>
+      <div class="h2">Volume</div>
+      <table class="tbl data"><tr><th>US</th><th>Equals</th><th style="width: 26%;">Metric</th></tr>{% for a, b, m in volume %}<tr><td>{{ a }}</td><td>{{ b }}</td><td>{{ m }}</td></tr>{% endfor %}</table>
+      <div class="h2" style="margin-top: 13pt;">One cup weighs</div>
+      <table class="tbl data"><tr><th>Ingredient</th><th style="width: 30%;">Grams</th></tr>{% for a, b in cup_weights %}<tr><td>{{ a }}</td><td>{{ b }}</td></tr>{% endfor %}</table>
+    </div>
+    <div>
+      <div class="h2">Weight</div>
+      <table class="tbl data"><tr><th>US</th><th>Metric</th></tr>{% for a, b in weight %}<tr><td>{{ a }}</td><td>{{ b }}</td></tr>{% endfor %}</table>
+      <div class="h2" style="margin-top: 13pt;">Oven</div>
+      <table class="tbl data"><tr><th>Fahrenheit</th><th>Celsius</th></tr>{% for a, b in oven %}<tr><td>{{ a }}</td><td>{{ b }}</td></tr>{% endfor %}</table>
+      <div class="h2" style="margin-top: 13pt;">Abbreviations</div>
+      <table class="tbl data"><tr><th>Short</th><th>Means</th></tr>{% for a, b in abbreviations[:6] %}<tr><td>{{ a }}</td><td>{{ b }}</td></tr>{% endfor %}</table>
+    </div>
+  </div>
+  <div class="box tintbox" style="margin-top: 12pt;"><span class="lab">Measuring tips</span>
+    <div class="cols" style="grid-template-columns: repeat(3, 1fr); gap: 12pt; font-size: 10pt; line-height: 1.35;">{% for t in measuring_tips %}<div>{{ t }}</div>{% endfor %}</div></div>
+  {%- endif %}
+</div>
+{{ foot(n) }}
+
+{%- elif pg.kind == 'substitutions' %}
+{{ head('Kitchen guide', 'Swaps and Safe Temps', sec.motif) }}
+<div class="body">
+  <div class="h2">Ingredient substitutions</div>
+  <table class="tbl data"><tr><th style="width: {{ 34 if compact else 32 }}%;">Instead of</th><th>Use</th></tr>{% for a, b in substitutions %}<tr><td style="white-space: normal; line-height: 1.2; padding-top: 3pt;">{{ a }}</td><td style="white-space: normal; line-height: 1.25; padding-top: 3pt; font-size: 10pt;">{{ b }}</td></tr>{% endfor %}</table>
+  <div class="h2" style="margin-top: 12pt;">Safe internal temperatures</div>
+  <table class="tbl data"><tr><th style="width: {{ 46 if compact else 52 }}%;">Food</th><th>°F</th><th style="width: 15%;">°C</th></tr>{% for a, b, m in safe_temps %}<tr><td style="white-space: normal; line-height: 1.2; padding-top: 3pt;">{{ a }}</td><td style="white-space: normal; line-height: 1.2;">{{ b }}</td><td>{{ m }}</td></tr>{% endfor %}</table>
+  <div class="box tintbox" style="margin-top: 10pt; font-size: 10pt; line-height: 1.38;"><span class="lab">Good to know</span>Check with a food thermometer in the thickest part, away from bone. Temperatures follow USDA guidance.</div>
+  {%- if swaps_lines > 0 %}
+  <div class="box" style="margin-top: 8pt;"><span class="lab">My own swaps</span>{{ f('', 'Your swaps', 'ruled val', 'height: calc(var(--lh) * ' ~ swaps_lines ~ ');') }}</div>
+  {%- endif %}
+</div>
+{{ foot(n) }}
+
+{%- elif pg.kind == 'meal_plan' %}
+{{ head('Planning', 'Weekly Meal Planner', sec.motif) }}
+<div class="body">
+  <div style="margin-bottom: 6pt;"><span class="lab">Week of</span>{{ f('Nov 30 to Dec 6' if mode == 'sample' else '', 'Week of', 'val ruled', 'height: var(--lh);') }}</div>
+  <table class="tbl"><tr><th style="width: {{ 19 if compact else 16 }}%;">Day</th><th>Breakfast</th><th>Lunch</th><th>Dinner</th></tr>
+  {%- for d in weekdays %}{% set m = sample_meals.get(d, ('', '', '')) if mode == 'sample' else ('', '', '') %}
+  <tr style="height: {{ meal_row }}in;"><td style="font-family: Serif; font-weight: 600; font-size: {{ 11 if compact else 13 }}pt; color: var(--deep); vertical-align: middle;">{{ d[:3] if compact else d }}</td>{% for meal in m %}<td style="vertical-align: middle; white-space: normal;">{{ f(meal, '', 'val', 'line-height: 1.2; max-height: ' ~ (meal_row - 0.08) ~ 'in;') }}</td>{% endfor %}</tr>
+  {%- endfor %}</table>
+  <div class="cols" style="grid-template-columns: 1fr 1fr; margin-top: 9pt;">
+    <div class="box"><span class="lab">Prep ahead</span>{{ f('', 'Prep ahead', 'ruled val', 'height: calc(var(--lh) * ' ~ meal_box ~ ');') }}</div>
+    <div class="box"><span class="lab">To buy</span>{{ f('', 'To buy', 'ruled val', 'height: calc(var(--lh) * ' ~ meal_box ~ ');') }}</div>
+  </div>
+</div>
+{{ foot(n) }}
+
+{%- elif pg.kind == 'meal_month' %}
+{{ head('Planning', 'Monthly Meal Planner', sec.motif) }}
+<div class="body" style="display: flex; flex-direction: column;">
+  <div style="margin-bottom: 6pt;"><span class="lab">Month</span>{{ f('December' if mode == 'sample' else '', 'Month', 'val ruled', 'height: var(--lh);') }}</div>
+  <div class="cal" style="flex: 1 1 0; grid-template-rows: auto repeat(5, 1fr);">
+    {%- for d in weekdays %}<div class="dow">{{ d[:3] }}</div>{% endfor %}
+    {%- for i in range(35) %}<div>{{ f('', '', 'val', 'height: 100%; padding: 2pt 3pt; line-height: 1.2; font-size: 10pt;') }}</div>{% endfor %}
+  </div>
+</div>
+{{ foot(n) }}
+
+{%- elif pg.kind == 'grocery' %}
+{{ head('Planning', 'Grocery List', sec.motif) }}
+<div class="body" style="display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 8pt;">
+  {%- for aisle in aisles %}{% set items = sample_grocery.get(aisle, ()) if mode == 'sample' else () %}
+  <div class="box"><span class="lab">{{ aisle }}</span>{{ f(items | join('\n'), aisle, 'ruled val', 'height: calc(var(--lh) * ' ~ grocery_lines ~ ');') }}</div>
+  {%- endfor %}
+</div>
+{{ foot(n) }}
+
+{%- elif pg.kind == 'pantry' %}
+{{ head('Planning', 'Pantry Inventory', sec.motif) }}
+<div class="body" style="display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 8pt;">
+  {%- for g in pantry %}
+  <div class="box"><span class="lab">{{ g }}</span>
+    <table class="tbl"><tr><th>Item</th><th style="width: 24%;">Have</th><th style="width: 24%;">Need</th></tr>{% for i in range(pantry_rows) %}<tr><td>{{ f('', '', 'val') }}</td><td></td><td></td></tr>{% endfor %}</table></div>
+  {%- endfor %}
+</div>
+{{ foot(n) }}
+
+{%- elif pg.kind == 'staples' %}
+{{ head('Planning', 'Pantry Staples', sec.motif) }}
+<div class="body">
+  <div style="display: grid; grid-template-columns: repeat({{ staple_cols }}, 1fr); gap: 0 14pt;">
+  {%- for col in staple_columns %}<div>{% for item in col %}<div class="check"><i></i>{{ item }}</div>{% endfor %}</div>{% endfor %}
+  </div>
+  {%- if staple_extra > 0 %}<div class="box" style="margin-top: 10pt;"><span class="lab">Also on my shelf</span>{{ f('', 'Also on my shelf', 'ruled val', 'height: calc(var(--lh) * ' ~ staple_extra ~ ');') }}</div>{% endif %}
+</div>
+{{ foot(n) }}
+
+{%- elif pg.kind == 'spices' %}
+{{ head('Planning', 'Spice Inventory', sec.motif) }}
+<div class="body">
+  <table class="tbl" style="--lh: {{ spice_row }}in;"><tr><th>Spice</th><th style="width: 18%;">Have</th><th style="width: 18%;">Buy</th>{% if not compact %}<th style="width: 30%;">Notes</th>{% endif %}</tr>
+  {%- for sp in spice_rows %}<tr><td style="font-size: 10pt;">{{ sp }}</td><td></td><td></td>{% if not compact %}<td>{{ f('', '', 'val') }}</td>{% endif %}</tr>{% endfor %}</table>
+</div>
+{{ foot(n) }}
+
+{%- elif pg.kind == 'freezer' %}
+{{ head('Planning', 'Freezer Inventory', sec.motif) }}
+<div class="body">{{ log_table((('Item', 40), ('Frozen', 0), ('Amount', 0), ('Use by', 0)), log_rows, sample_freezer) }}</div>
+{{ foot(n) }}
+
+{%- elif pg.kind == 'leftovers' %}
+{{ head('Planning', 'Leftovers Log', sec.motif) }}
+<div class="body">{{ log_table((('Date', 18), ('What', 0), ('Where', 22), ('Eat by', 18)), log_rows) }}</div>
+{{ foot(n) }}
+
+{%- elif pg.kind == 'baking' %}
+{{ head('Planning', 'Baking Log', sec.motif) }}
+<div class="body" style="display: flex; flex-direction: column; gap: 8pt;">
+  {%- for i in range(baking_entries) %}{% set b = sample_baking[i] if mode == 'sample' and i < sample_baking|length else none %}
+  <div class="box" style="flex: 1 1 0; min-height: 0;">
+    <div class="meta" style="grid-template-columns: {{ '1fr 1fr 1fr' if compact else '0.8fr 2.4fr 0.8fr 0.8fr' }};">
+      {%- set fields = (('Recipe', b[1] if b else ''), ('Date', b[0] if b else ''), ('Oven', b[2] if b else ''), ('Time', b[3] if b else '')) if compact else (('Date', b[0] if b else ''), ('Recipe', b[1] if b else ''), ('Oven', b[2] if b else ''), ('Time', b[3] if b else '')) %}
+      {%- for lab, val in fields %}<div style="{{ 'grid-column: 1 / -1;' if compact and lab == 'Recipe' else '' }}"><span class="lab">{{ lab }}</span>{{ f(val, lab, 'val ruled', 'height: var(--lh);') }}</div>{% endfor %}
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr auto; gap: 12pt; margin-top: 4pt;"><div><span class="lab">How it turned out</span>{{ f(b[4] if b else '', 'How it turned out', 'ruled val', 'height: calc(var(--lh) * ' ~ baking_lines ~ ');') }}</div><div><span class="lab">Rating</span>{{ stars() }}</div></div>
+  </div>
+  {%- endfor %}
+</div>
+{{ foot(n) }}
+
+{%- elif pg.kind == 'to_try' %}
+{{ head('Planning', 'Recipes to Try', sec.motif) }}
+<div class="body">
+  <table class="tbl"><tr><th style="width: {{ 44 if compact else 38 }}%;">Recipe</th><th>Where I found it</th>{% if not compact %}<th style="width: 16%;">Section</th>{% endif %}<th style="width: {{ 12 if compact else 9 }}%;">Tried</th>{% if not compact %}<th style="width: 15%;">Rating</th>{% endif %}</tr>
+  {%- for i in range(to_try_rows) %}{% set row = sample_to_try[i] if mode == 'sample' and i < sample_to_try|length else ('', '', '') %}
+  <tr><td>{{ f(row[0], 'Recipe', 'val') }}</td><td>{{ f(row[1], 'Source', 'val') }}</td>{% if not compact %}<td>{{ f(row[2], '', 'val') }}</td>{% endif %}<td></td>{% if not compact %}<td>{{ stars('var(--line)') }}</td>{% endif %}</tr>
+  {%- endfor %}</table>
+</div>
+{{ foot(n) }}
+
+{%- elif pg.kind == 'party' %}
+{{ head('Holidays and gatherings', 'Party Menu Planner', sec.motif) }}
+{%- set p = sample_party if mode == 'sample' else none %}
+<div class="body">
+  <div class="meta" style="grid-template-columns: 2fr 1fr 1fr;">
+    {%- for lab, val in (('Occasion', p[0] if p else ''), ('Date', p[1] if p else ''), ('Guests', p[2] if p else '')) %}<div class="box"><span class="lab">{{ lab }}</span>{{ f(val, lab, 'val', 'height: var(--lh);') }}</div>{% endfor %}
+  </div>
+  <div class="h2" style="margin-top: 10pt;">Menu</div>
+  <table class="tbl"><tr><th style="width: 22%;">Course</th><th>Dish</th><th style="width: 26%;">Who brings it</th></tr>
+  {%- for i in range(party_rows) %}{% set row = p[3][i] if p and i < p[3]|length else ('', '') %}<tr><td>{{ f(row[0], 'Course', 'val') }}</td><td>{{ f(row[1], 'Dish', 'val') }}</td><td>{{ f('', '', 'val') }}</td></tr>{% endfor %}</table>
+  <div class="cols" style="grid-template-columns: 1fr 1fr; margin-top: 10pt;">
+    <div class="box"><span class="lab">Make ahead</span>{{ f('', 'Make ahead', 'ruled val', 'height: calc(var(--lh) * ' ~ party_box ~ ');') }}</div>
+    <div class="box"><span class="lab">Shopping</span>{{ f('', 'Shopping', 'ruled val', 'height: calc(var(--lh) * ' ~ party_box ~ ');') }}</div>
+  </div>
+</div>
+{{ foot(n) }}
+
+{%- elif pg.kind == 'holiday' %}
+{{ head('Holidays and gatherings', 'Holiday Planner', sec.motif) }}
+<div class="body" style="display: flex; flex-direction: column; gap: 7pt;">
+  <div class="meta" style="grid-template-columns: 2fr 1fr 1fr;">{% for lab, val in (('Holiday', 'Christmas dinner' if mode == 'sample' else ''), ('Date', 'Dec 25' if mode == 'sample' else ''), ('Guests', '10' if mode == 'sample' else '')) %}<div class="box"><span class="lab">{{ lab }}</span>{{ f(val, lab, 'val', 'height: var(--lh);') }}</div>{% endfor %}</div>
+  {%- for step in holiday_steps %}
+  <div class="box" style="flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: {{ '1fr' if compact else '1.45in 1fr' }}; gap: {{ 2 if compact else 10 }}pt;"><b style="font-family: Serif; font-size: 13pt; color: var(--deep); line-height: 1.1;">{{ step }}</b>{{ f('', step, 'ruled val', 'height: calc(var(--lh) * ' ~ holiday_lines ~ ');') }}</div>
+  {%- endfor %}
+</div>
+{{ foot(n) }}
+
+{%- elif pg.kind == 'guests' %}
+{{ head('Holidays and gatherings', 'Guest List', sec.motif) }}
+<div class="body">{{ log_table((('Guest', 30), ('RSVP', 13), ('Dietary needs', 0), ('Bringing', 0)), log_rows, sample_guests) }}</div>
+{{ foot(n) }}
+
+{%- elif pg.kind == 'notes' %}
+{{ head('Planning', 'Kitchen Notes', sec.motif) }}
+<div class="body"><div class="box" style="height: 100%;">{{ f('', 'Notes', 'ruled val', 'height: calc(var(--lh) * ' ~ notes_lines ~ ');') }}</div></div>
+{{ foot(n) }}
+
+{%- elif pg.kind == 'labels' %}
+{{ head('Binder extras', 'Spine and Divider Labels', 'measuring_cups') }}
+<div class="body">
+  {%- set x = namespace(v=0) %}
+  {%- for lab, w in spines %}
+  <div class="spine" style="left: {{ x.v }}in; top: .3in; width: {{ w }}in; height: {{ spine_h }}in; --tint: #{{ sections_list[loop.index0 * 2].tint }}; --deep: #{{ sections_list[loop.index0 * 2].deep }};">
+    {{ f('Family Recipes', 'Family Recipes', '', 'font-size: ' ~ (14 + w * 6) | round(1) ~ 'pt;') }}
+  </div>
+  <span class="lab" style="position: absolute; left: {{ x.v }}in; top: 0; width: {{ w + 0.3 }}in;">{{ lab }}</span>
+  {%- set x.v = x.v + w + 0.25 %}
+  {%- endfor %}
+  {%- for s2 in sections_list %}
+  <div class="tab" style="left: {{ tab_left }}in; top: {{ 0.3 + loop.index0 * tab_step }}in; width: {{ tab_w }}in; height: {{ tab_h }}in; background: #{{ s2.tint }};">
+    {{ f(s2.title, s2.title, 'fitw', 'font-family: Serif; font-weight: 600; font-size: ' ~ tab_size ~ 'pt; color: #' ~ s2.deep ~ '; white-space: nowrap; width: ' ~ (tab_w - 0.25) ~ 'in;') }}
+  </div>
+  {%- endfor %}
+</div>
+{{ foot(n) }}
+
+{%- elif pg.kind == 'back' %}
+<div class="divider" style="--tint: #F3EBDF;"><div class="frame"></div>
+  <div style="position: absolute; left: 12%; right: 12%; top: 14%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4% 6%; align-items: center; justify-items: center;">
+    {%- for m in back_motifs %}<img src="{{ art[m] }}" style="position: static; transform: none; height: {{ back_motif_h }}in; max-width: 100%;">{% endfor %}
+  </div>
+  <div style="position: absolute; left: 10%; right: 10%; bottom: 15%; text-align: center;">
+    <div style="font-family: Serif; font-style: italic; font-size: {{ 16 if compact else 20 }}pt; color: var(--accent);">Made with love, shared at our table</div>
+    {{ f('Est. 1962', 'Est.', '', 'font-family: Serif; font-weight: 600; font-size: 14pt; color: var(--accent); margin-top: 8pt; height: .3in;') }}
+  </div>
+</div>
+<a href="#p-2" class="foot" style="justify-content: center;"><span style="color: var(--accent); font-weight: 600; letter-spacing: .2em;">CONTENTS</span></a>
+{%- endif %}
+</section>
+{%- endfor %}
+<script>
+window.zvCheck = () => {
+  const errors = [];
+  document.querySelectorAll('.page').forEach(page => {
+    const key = page.dataset.key;
+    page.querySelectorAll('.body, .ed, .box, .divider .list, .tag').forEach(el => {
+      if (el.scrollHeight > el.clientHeight + 1) errors.push(`${key}: "${(el.dataset.ph || el.className).slice(0, 30)}" is ${el.scrollHeight - el.clientHeight}px too tall`);
+    });
+    page.querySelectorAll('.band h1, .lab, .h2, .foot, .tbl td, .tbl th, .title-line, .fitw, .check, .tt').forEach(el => {
+      if (el.scrollWidth > el.clientWidth + 1) errors.push(`${key}: "${el.textContent.trim().slice(0, 40)}" is too wide`);
+    });
+    const pr = page.getBoundingClientRect();
+    page.querySelectorAll('.card, .body, .tags').forEach(b => {
+      const r = b.getBoundingClientRect();
+      if (r.bottom > pr.bottom - 24 || r.top < pr.top + 24) errors.push(`${key}: a block is too close to the page edge`);
+    });
+  });
+  return { errors };
+};
+window.zvFields = () => {
+  const out = [];
+  document.querySelectorAll('.page').forEach((page, i) => {
+    const pr = page.getBoundingClientRect();
+    page.querySelectorAll('.ed').forEach(el => {
+      const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+      const rot = el.closest('.spine') ? -90 : 0;
+      out.push({page: i, x: (r.left - pr.left) / 96, y: (r.top - pr.top) / 96, w: r.width / 96, h: r.height / 96,
+        text: el.dataset.ph || '', family: cs.fontFamily, size: parseFloat(cs.fontSize) * 0.75,
+        weight: cs.fontWeight, italic: cs.fontStyle === 'italic', align: cs.textAlign,
+        line: cs.lineHeight === 'normal' ? 0 : parseFloat(cs.lineHeight) * 0.75, rotate: rot, color: cs.color});
+    });
+  });
+  return out;
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+{% extends "cursive/_base.html" %}
+{% from "cursive/_macros.html" import stickers %}
+{#- 03: coral wash; the alphabet chart page large on the left; six real letter pages (lower and upper
+    case) in a 3 x 2 grid on the right with a big "52" tile; a tap note below. -#}
+{% block style %}
+body { background: #FDE8E7; }
+.head .hl { font-size: 100px; }
+.minis { position: absolute; left: 790px; top: 318px; width: 640px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px 22px; }
+.minis .sheet { position: relative; border-radius: 4px; }
+.count { position: absolute; left: 790px; width: 640px; top: 935px; height: 262px; border-radius: 28px; background: var(--coral); color: #fff;
+  display: flex; align-items: center; justify-content: center; gap: 34px; box-shadow: 0 20px 34px -20px rgba(150,40,40,.6); }
+.count b { font-family: "Display"; font-weight: 700; font-size: 150px; letter-spacing: -4px; line-height: 1; }
+.count span { font-size: 34px; font-weight: 700; line-height: 1.3; }
+.note { position: absolute; left: 0; right: 0; top: 1318px; text-align: center; }
+.note .pill i { background: var(--coral); }
+{% endblock %}
+{% block body %}
+{{ stickers(d.stickers, ((54, 60, 96, -10), (1350, 56, 100, 12), (1380, 1230, 80, -6), (40, 1250, 84, 8))) }}
+<div class="head"><div class="kicker" style="background: var(--coral)">{{ s.kicker }}</div><h1 class="hl" data-headline data-bg="#FDE8E7">{{ s.headline }}</h1></div>
+<div class="sheet" style="left: 80px; top: 318px; width: 670px"><img src="{{ r[d.render].src }}"></div>
+<div class="minis">{% for name in d.mini_renders %}<div class="sheet"><img src="{{ r[name].src }}"></div>{% endfor %}</div>
+<div class="count"><b>52</b><span>letter pages:<br>26 lowercase<br>+ 26 uppercase</span></div>
+<div class="note"><span class="pill"><i></i>{{ d.note }}</span></div>
+{% endblock %}

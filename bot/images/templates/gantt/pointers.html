@@ -1,0 +1,24 @@
+{% extends "gantt/_base.html" %}
+{% import "mockups/devices.html" as dev %}{% import "gantt/_macros.html" as m %}
+{#- 03: the task table up close; four labels above/below, dashed leaders end at a dot ABOVE the header row
+    (never on the column names). -#}
+{% block style %}
+.head { position: absolute; left: 80px; right: 80px; top: 70px; text-align: center; }
+.shot.main { position: absolute; left: 70px; width: 1360px; top: 500px; }
+.lbl { position: absolute; width: 300px; padding: 14px 18px; background: #fff; border: 3px solid var(--teal); border-radius: 12px; font-weight: 700;
+  font-size: 26px; color: var(--ink); box-shadow: 0 12px 24px -14px rgba(30,60,70,.5); text-align: center; }
+.lbl small { display: block; font-weight: 500; font-size: 20px; color: var(--muted); }
+svg.links { position: absolute; inset: 0; }
+{% endblock %}
+{% block body %}
+<div class="head">{{ m.headline(s, d, 100, "#E8F3F2") }}</div>
+<div class="shot main"><img src="{{ r[d.render].src }}"></div>
+{% set top, left, width = 500, 70, 1360 %}{% set height = width / r[d.render].aspect %}
+{% set slots = ((240, 300), (620, 300), (1000, 300), (1300, 300)) %}
+<svg class="links" viewBox="0 0 1500 1500"><g stroke="#4F8A8B" stroke-width="3" fill="none" stroke-dasharray="8 6">
+{% for t in d.anchor_texts %}{% set x = left + anchors[t][0] * width %}
+<path d="M{{ slots[loop.index0][0] }} 410 L{{ x }} {{ top - 14 }}"/>
+<circle cx="{{ x }}" cy="{{ top - 14 }}" r="9" fill="#E2B44B" stroke="#fff" stroke-width="3" stroke-dasharray="0"/>{% endfor %}</g></svg>
+{% for t in d.anchor_texts %}
+<div class="lbl" style="left: {{ [slots[loop.index0][0] - 150, 1160] | min }}px; top: 300px">{{ d.labels[loop.index0][0] }}<small>{{ d.labels[loop.index0][1] }}</small></div>{% endfor %}
+{% endblock %}

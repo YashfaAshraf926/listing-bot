@@ -1,0 +1,21 @@
+{% extends "thanks/_base.html" %}
+{#- 08: the six designs of one style (Soft Botanical) laid out flat on warm linen, every card at the SAME scale
+    (1 in = d.ppi px), so the sizes compare truthfully. A size label sits under each card. -#}
+{% block style %}
+.head { position: absolute; left: 60px; right: 60px; top: 58px; text-align: center; }
+.head .hl { font-size: 108px; }
+.head .kicker { display: block; margin-top: 12px; }
+.it { position: absolute; text-align: center; }
+.it .card { position: relative; }
+.it .lb { margin-top: 18px; font-weight: 700; font-size: 25px; color: var(--ink); white-space: nowrap; }
+.it .sz { margin-top: 2px; font-size: 22px; color: var(--soft); white-space: nowrap; }
+{% endblock %}
+{% block body %}
+<div class="head"><h1 class="hl" data-headline data-bg="#F4EEE6">{{ s.headline }}</h1><span class="kicker">{{ s.kicker }}</span></div>
+{% for name, label, size, w_in, x, y in d.cards %}
+<div class="it" style="left: {{ x }}px; top: {{ y }}px; width: {{ (w_in * d.ppi) | round(1) }}px;">
+  <div class="card lift" style="width: {{ (w_in * d.ppi) | round(1) }}px;"><img src="{{ r[name].src }}"></div>
+  <div class="lb">{{ label }}</div><div class="sz">{{ size }}</div>
+</div>
+{% endfor %}
+{% endblock %}

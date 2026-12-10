@@ -1,0 +1,23 @@
+{% extends "brand/_base.html" %}
+{#- 04 DEVICE: title block; the digital version on a device in the owner's photo, on the left of the stage
+    (d.photo = (render, shown size px, left px, top px): the square photo scene placed so the device fills the
+    panel); feature cards stacked on the right (d.features = (title, text)); an apps chip (d.apps). -#}
+{% set PW = d.panel_width %}
+{% block style %}
+.panel { position: absolute; left: var(--m); top: var(--stage-top); bottom: 128px; width: {{ PW }}px; border-radius: 40px 0 0 40px; overflow: hidden; }
+.panel img { position: absolute; width: {{ d.photo[1] }}px; left: {{ d.photo[2] }}px; top: {{ d.photo[3] }}px; }
+.side { position: absolute; left: {{ 72 + PW + 44 }}px; right: 112px; top: var(--stage-top); bottom: 128px; display: flex; flex-direction: column;
+  justify-content: center; gap: {{ d.side_gap | default(30) }}px; }
+.side .note { position: relative; }
+.side .n { font-family: "Sans"; font-size: 28px; }
+.apps { align-self: flex-start; position: relative; }
+{% endblock %}
+{% block body %}
+<div class="panel"><img class="art" src="{{ r[d.photo[0]].src }}"></div>
+<div class="side">
+  <div class="chip apps">{{ d.apps }}</div>
+{%- for title, text in d.features %}
+  <div class="note"><div class="n">✓</div><div><b>{{ title }}</b><small>{{ text }}</small></div></div>
+{%- endfor %}
+</div>
+{% endblock %}

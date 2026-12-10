@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+{#- Christmas Bingo: every page of one PDF (one paper size, colored or black and white; bingo_pages.page_list).
+    Two fonts: Figtree ExtraBold (labels, BINGO, FREE, text) + Pinyon Script (the "Christmas" title only).
+    Pine + cranberry + gold. A card is one component (.card) drawn at two sizes: one card per portrait page, or two
+    cards side by side on a landscape page. Each card holds the owner's plaid holly frame, the title between the top
+    hollies, the 5 x 5 grid (FREE center) and the card number between the bottom hollies. The black-and-white PDF has
+    the same pages with line-art pictures inside a plain double border, ready to color. Every page has an id (p-N)
+    for the contents links and an invisible marker for the listing renders. zvCheck reports any label or text block
+    that overflows. -#}
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ title }}</title>
+<style>
+@font-face { font-family: "Sans"; src: url("{{ fonts }}/{{ font_files.sans.regular }}"); font-weight: 400; }
+@font-face { font-family: "Sans"; src: url("{{ fonts }}/{{ font_files.sans.semi }}"); font-weight: 600; }
+@font-face { font-family: "Sans"; src: url("{{ fonts }}/{{ font_files.sans.bold }}"); font-weight: 800; }
+@font-face { font-family: "Script"; src: url("{{ fonts }}/{{ font_files.script.regular }}"); }
+@page { size: {{ paper.w }}in {{ paper.h }}in; margin: 0; }
+@page land { size: {{ paper.h }}in {{ paper.w }}in; margin: 0; }
+:root { --pine: #{{ c.pine }}; --pine-deep: #{{ c.pine_deep }}; --cran: #{{ c.cranberry }}; --cran-deep: #{{ c.cranberry_deep }};
+  --gold: #{{ c.gold }}; --ink: #{{ c.ink }}; --rule: #{{ c.rule }}; --label: #{{ c.label }}; --title: #{{ c.title }};
+  --cream: #{{ c.cream }}; --soft: #{{ c.soft }}; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-family: "Sans"; color: var(--ink); }
+a { color: inherit; text-decoration: none; }
+img { display: block; }
+.page { position: relative; width: {{ paper.w }}in; height: {{ paper.h }}in; overflow: hidden; page-break-after: always;
+  background: #fff; }
+.page.land { page: land; width: {{ paper.h }}in; height: {{ paper.w }}in; }
+.mk { position: absolute; left: 2pt; top: 2pt; font-size: 1pt; color: #fff; opacity: .01; white-space: nowrap; }
+.bw { --pine: #000; --pine-deep: #000; --cran: #000; --cran-deep: #000; --gold: #000; --rule: #000; --label: #000;
+  --title: #000; --soft: #fff; }
+
+/* --- the card component --------------------------------------------------------------------------------- */
+.card { position: absolute; top: 0; bottom: 0; }
+.card .frame { position: absolute; inset: 0; width: 100%; height: 100%; }
+.card .bwframe { position: absolute; border: 3pt solid #000; border-radius: 10pt; }
+.card .bwframe::after { content: ""; position: absolute; inset: 5pt; border: 1pt solid #000; border-radius: 6pt; }
+.card .title { position: absolute; left: 20%; right: 20%; text-align: center; }
+.card .script { font-family: "Script"; color: var(--title); line-height: .9;
+  /* a heavier stroke (red copies 0.45pt around) inside a thin white outline: text shadows, so the font stays embedded */
+  text-shadow: .45pt 0 0 var(--title), -.45pt 0 0 var(--title), 0 .45pt 0 var(--title), 0 -.45pt 0 var(--title),
+  .32pt .32pt 0 var(--title), -.32pt .32pt 0 var(--title), .32pt -.32pt 0 var(--title), -.32pt -.32pt 0 var(--title),
+  2pt 0 0 #fff, -2pt 0 0 #fff, 0 2pt 0 #fff, 0 -2pt 0 #fff, 1.45pt 1.45pt 0 #fff, -1.45pt 1.45pt 0 #fff,
+  1.45pt -1.45pt 0 #fff, -1.45pt -1.45pt 0 #fff; }
+.card .bingo { font-weight: 800; color: var(--pine-deep); letter-spacing: .06em; line-height: .95; }
+.card .grid { position: absolute; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: repeat(5, minmax(0, 1fr));
+  background: #fff; border: 3.6pt solid var(--rule); border-radius: 5pt; overflow: hidden; box-shadow: 0 0 0 2.5pt #fff; }
+.sq { position: relative; border-right: 2pt solid var(--rule); border-bottom: 2pt solid var(--rule);
+  display: flex; flex-direction: column; align-items: center; padding: 3% 2% 1.5%; min-width: 0; min-height: 0; }
+.sq:nth-child(5n) { border-right: none; }
+.sq:nth-child(n+21) { border-bottom: none; }
+.sq .pic { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; }
+.sq .pic img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.sq .lab { flex: none; height: 2.06em; display: flex; align-items: center; justify-content: center; text-align: center;
+  font-weight: 800; line-height: 1; text-transform: uppercase; color: var(--label); }
+.sq .line { flex: none; width: 80%; height: 2.06em; border-bottom: 1.2pt solid #9a9a9a; margin-bottom: .3em; }
+/* FREE: solid deep red, a thin gold inner border, a small gold star, bold white caps (Figtree, as the labels) */
+.sq.free { background: var(--cran-deep); justify-content: center; padding: 0; }
+.sq.free::before { content: ""; position: absolute; inset: 7%; border: 1.1pt solid var(--gold); }
+.sq.free svg { width: 24%; height: auto; margin-bottom: 5%; }
+.sq.free .word { font-weight: 800; letter-spacing: .1em; line-height: 1; color: #fff; padding-left: .1em; }
+.bw .sq.free { background: #fff; }
+.bw .sq.free .word { color: #000; }
+.card .no { position: absolute; left: 25%; right: 25%; text-align: center; font-weight: 800; letter-spacing: .22em;
+  color: var(--pine-deep); white-space: nowrap; }
+{% for name, g in cg.items() %}
+.card.{{ name }} { width: {{ g.w }}in; }
+.card.{{ name }} .bwframe { inset: {{ g.bw_inset }}in; }
+.card.{{ name }} .title { top: {{ g.title_top }}%; }
+.card.{{ name }} .script { font-size: {{ g.script_pt }}pt; }
+.card.{{ name }} .bingo { font-size: {{ g.bingo_pt }}pt; margin-top: {{ g.bingo_gap }}pt; }
+.card.{{ name }} .grid { left: {{ g.grid_left }}%; right: {{ g.grid_left }}%; top: {{ g.grid_top }}%; height: {{ g.grid_h }}%;
+  border-width: {{ g.outer_pt }}pt; }
+.card.{{ name }} .sq { border-right-width: {{ g.rule_pt }}pt; border-bottom-width: {{ g.rule_pt }}pt; }
+.card.{{ name }} .sq:nth-child(5n) { border-right: none; }
+.card.{{ name }} .sq:nth-child(n+21) { border-bottom: none; }
+.card.{{ name }} .lab, .card.{{ name }} .line { font-size: {{ g.label_pt }}pt; }
+.card.{{ name }} .free .word { font-size: {{ g.free_pt }}pt; }
+.card.{{ name }} .no { top: {{ g.no_top }}%; font-size: {{ g.no_pt }}pt; }
+{% endfor %}
+.cut { position: absolute; top: .3in; bottom: .3in; left: 50%; border-left: 1.2pt dashed #8f8f8f; }
+
+/* --- framed info pages (start, how to play) --------------------------------------------------------------- */
+.inner { position: absolute; left: 13.5%; right: 13.5%; top: 22.5%; bottom: 15.5%; display: flex; flex-direction: column; }
+.kicker { font-weight: 800; font-size: 10pt; letter-spacing: .24em; text-transform: uppercase; color: var(--cran); text-align: center; }
+h2 { font-weight: 800; font-size: 15pt; color: var(--pine-deep); letter-spacing: .04em; text-transform: uppercase; }
+p, li { font-size: 11.5pt; line-height: 1.42; }
+.lead { text-align: center; font-size: 12pt; margin-top: 6pt; }
+.toc { margin-top: 14pt; border-top: 1.5pt solid var(--rule); }
+.toc a { display: flex; align-items: center; gap: 10pt; padding: 9pt 4pt; border-bottom: 1pt solid #d8cdb6; }
+.toc .n { flex: none; width: 24pt; height: 24pt; border-radius: 50%; background: var(--cran-deep); color: #fff;
+  font-weight: 800; font-size: 11pt; display: flex; align-items: center; justify-content: center; }
+.bw .toc .n { background: #fff; color: #000; border: 1.2pt solid #000; }
+.toc .t { flex: 1; font-weight: 800; font-size: 12pt; color: var(--pine-deep); }
+.toc .d { font-size: 10pt; color: #555; }
+.toc .go { flex: none; font-weight: 800; font-size: 10pt; color: var(--cran); letter-spacing: .08em; }
+.strip { display: flex; justify-content: center; gap: 6pt; margin-top: auto; padding-top: 10pt; }
+.strip img { width: 0.68in; height: 0.68in; object-fit: contain; }
+.note { margin-top: 10pt; text-align: center; font-size: 10pt; color: #444; }
+.steps { list-style: none; margin-top: 8pt; }
+.steps li { display: flex; gap: 9pt; margin-bottom: 6pt; }
+.steps .b { flex: none; width: 21pt; height: 21pt; border-radius: 50%; background: var(--pine-deep); color: #fff;
+  font-weight: 800; font-size: 10.5pt; display: flex; align-items: center; justify-content: center; margin-top: 1pt; }
+.bw .steps .b { background: #fff; color: #000; border: 1.2pt solid #000; }
+.steps b { color: var(--pine-deep); }
+.pats { display: flex; justify-content: space-between; margin-top: 8pt; }
+.pat { width: 18%; text-align: center; }
+.mini { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.5pt; padding: 2.5pt; border: 1.5pt solid var(--rule);
+  border-radius: 3pt; }
+.mini i { display: block; aspect-ratio: 1; background: #eee6d6; border-radius: 1pt; }
+.mini i.on { background: var(--cran); }
+.mini i.fr { background: var(--gold); }
+.bw .mini i { background: #fff; border: .6pt solid #000; }
+.bw .mini i.on { background: #000; }
+.bw .mini i.fr { background: #bbb; }
+.pat .pn { font-weight: 800; font-size: 9pt; margin-top: 4pt; color: var(--pine-deep); text-transform: uppercase; letter-spacing: .04em; }
+.tips { margin-top: 10pt; padding: 9pt 12pt; background: var(--soft); border-radius: 6pt; border: 1pt solid #e3d6bc; }
+.tips li { margin-left: 13pt; font-size: 10.5pt; }
+
+/* --- section pages (calling cards, checklist, markers) ---------------------------------------------------- */
+.sheet { position: absolute; inset: .45in .5in .45in; display: flex; flex-direction: column; }
+.band { flex: none; display: flex; align-items: center; justify-content: space-between; background: var(--pine-deep); color: #fff;
+  border-radius: 8pt; padding: 8pt 14pt; border-bottom: 3pt solid var(--gold); }
+.bw .band { background: #fff; color: #000; border: 1.5pt solid #000; border-bottom-width: 3pt; }
+.band .bt { font-weight: 800; font-size: 17pt; letter-spacing: .04em; text-transform: uppercase; }
+.band .bs { font-weight: 600; font-size: 10pt; opacity: .95; }
+.calls { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr)); margin-top: 12pt;
+  border: 1.2pt dashed #8f8f8f; }
+.call { border-right: 1.2pt dashed #8f8f8f; border-bottom: 1.2pt dashed #8f8f8f; padding: 7%; display: flex; min-height: 0; }
+.call:nth-child(3n) { border-right: none; }
+.call:nth-child(n+10) { border-bottom: none; }
+.call .in { flex: 1; border: 2.4pt solid var(--rule); border-radius: 8pt; display: flex; flex-direction: column;
+  align-items: center; padding: 7% 6% 4%; min-height: 0; position: relative; }
+.call .in::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 7pt; background: var(--cran-deep);
+  border-radius: 5pt 5pt 0 0; }
+.bw .call .in::before { background: #fff; border-bottom: 1pt solid #000; }
+.call .pic { flex: 1; min-height: 0; width: 100%; position: relative; margin-top: 4pt; }
+.call .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.call .lab { flex: none; font-weight: 800; font-size: 15pt; text-transform: uppercase; color: var(--label); text-align: center;
+  line-height: 1.05; min-height: 2.1em; display: flex; align-items: center; }
+.call .empty { flex: 1; }
+.list { flex: 1; display: grid; grid-template-columns: 1fr 1fr; column-gap: 18pt; margin-top: 10pt; min-height: 0; }
+.col { display: flex; flex-direction: column; min-height: 0; }
+.row { flex: 1; display: flex; align-items: center; gap: 7pt; border-bottom: 1pt solid #d8cdb6; min-height: 0; }
+.row.head { flex: none; height: 22pt; border-bottom: 1.6pt solid var(--rule); }
+.row.head span { font-weight: 800; font-size: 8.5pt; color: var(--pine-deep); text-align: center; }
+.row img { width: .34in; height: .3in; object-fit: contain; flex: none; }
+.row .nm { flex: 1; font-weight: 800; font-size: 10.5pt; text-transform: uppercase; color: var(--label); white-space: nowrap; }
+.row .bx { flex: none; width: 15pt; height: 15pt; border: 1.3pt solid var(--rule); border-radius: 2.5pt; }
+.row.head .g { flex: none; width: 15pt; }
+.row .sp { flex: none; width: .34in; }
+.marks { flex: 1; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: repeat(8, minmax(0, 1fr)); margin-top: 10pt;
+  min-height: 0; }
+.mark { display: flex; align-items: center; justify-content: center; min-height: 0; }
+.mark .o { width: 1.06in; height: 1.06in; border-radius: 50%; border: 4pt solid var(--cran-deep); background: #fff;
+  display: flex; align-items: center; justify-content: center; outline: 1.2pt dashed #8f8f8f; outline-offset: 3pt; }
+.mark:nth-child(even) .o { border-color: var(--pine-deep); }
+.mark .o img { width: 66%; height: 66%; object-fit: contain; }
+</style>
+</head>
+<body class="{{ 'bw' if bw }}">
+{% macro star(fill) -%}
+<svg viewBox="0 0 100 95" aria-hidden="true"><polygon points="50,3 61,36 96,36 68,57 79,91 50,70 21,91 32,57 4,36 39,36"
+  fill="{{ fill }}" stroke="{{ '#000' if bw else fill }}" stroke-width="5" stroke-linejoin="round"/></svg>
+{%- endmacro %}
+{% macro card(size, left, squares, number, frame_src) -%}
+<div class="card {{ size }}" style="left: {{ left }}in">
+  {% if bw %}<div class="bwframe"></div>{% else %}<img class="frame" src="{{ frame_src }}" alt="">{% endif %}
+  <div class="title"><div class="script">Christmas</div><div class="bingo">BINGO</div></div>
+  <div class="grid">
+    {% for sq in squares %}
+    {% if sq is none %}
+    <div class="sq free">{{ star('#fff' if bw else '#E2B65A') }}<div class="word">FREE</div></div>
+    {% elif sq == 'blank' %}
+    <div class="sq"><div class="pic"></div><div class="line"></div></div>
+    {% else %}
+    <div class="sq"><div class="pic"><img src="{{ sq.src }}" alt=""></div><div class="lab"><span>{{ sq.label }}</span></div></div>
+    {% endif %}
+    {% endfor %}
+  </div>
+  <div class="no">{{ number }}</div>
+</div>
+{%- endmacro %}
+{% macro band(t, s) -%}<div class="band"><span class="bt">{{ t }}</span><span class="bs">{{ s }}</span></div>{%- endmacro %}
+{% for pg in pages %}
+<section class="page{{ ' land' if pg.land }}" id="p-{{ loop.index }}">
+  <span class="mk">{{ pg.marker }}</span>
+  {% if pg.kind == 'card1' %}
+  {{ card('one', 0, pg.squares[0], 'CARD %03d' % pg.numbers[0], frames.one) }}
+  {% elif pg.kind == 'card2' %}
+  {{ card('two', 0, pg.squares[0], 'CARD %03d' % pg.numbers[0], frames.two) }}
+  {{ card('two', paper.h / 2, pg.squares[1], 'CARD %03d' % pg.numbers[1], frames.two) }}
+  <div class="cut"></div>
+  {% elif pg.kind == 'blank1' %}
+  {{ card('one', 0, pg.squares[0], 'DRAW + NAME YOUR OWN', frames.one) }}
+  {% elif pg.kind == 'blank2' %}
+  {{ card('two', 0, pg.squares[0], 'DRAW YOUR OWN', frames.two) }}
+  {{ card('two', paper.h / 2, pg.squares[1], 'DRAW YOUR OWN', frames.two) }}
+  <div class="cut"></div>
+  {% elif pg.kind == 'start' %}
+  <div class="card one" style="left: 0">{% if bw %}<div class="bwframe"></div>{% else %}<img class="frame" src="{{ frames.one }}" alt="">{% endif %}
+    <div class="title"><div class="script">Christmas</div><div class="bingo">BINGO</div></div></div>
+  <div class="inner">
+    <div class="kicker">{{ edition }}</div>
+    <p class="lead">{{ cards }} picture cards &middot; {{ pictures }} pictures &middot; {{ paper.label }}</p>
+    <div class="toc">
+      {% for t in toc %}
+      <a href="#p-{{ t.page }}"><span class="n">{{ loop.index }}</span><span class="t">{{ t.title }}<br><span class="d">{{ t.detail }}</span></span><span class="go">PAGE {{ t.page }} &rsaquo;</span></a>
+      {% endfor %}
+    </div>
+    <p class="note">{{ other_note }}</p>
+    <div class="strip">{% for s in strip %}<img src="{{ s }}" alt="">{% endfor %}</div>
+  </div>
+  {% elif pg.kind == 'howto' %}
+  <div class="card one" style="left: 0">{% if bw %}<div class="bwframe"></div>{% else %}<img class="frame" src="{{ frames.one }}" alt="">{% endif %}
+    <div class="title"><div class="script">How to</div><div class="bingo">PLAY</div></div></div>
+  <div class="inner">
+    <h2>Get ready</h2>
+    <ol class="steps">
+      <li><span class="b">1</span><p><b>Print</b> one card per player (cards 1-{{ cards }}, every card different) and the calling cards. Cardstock lasts longest.</p></li>
+      <li><span class="b">2</span><p><b>Cut out</b> the {{ pictures }} calling cards and put them in a bowl or a hat. Keep the call checklist for the caller.</p></li>
+      <li><span class="b">3</span><p>{% if bw %}<b>Grab crayons:</b> on this version, players color each picture they mark.{% else %}<b>Hand out markers:</b> the printable markers, candy, buttons or crayons.{% endif %}</p></li>
+    </ol>
+    <h2 style="margin-top: 6pt">Play</h2>
+    <ol class="steps">
+      <li><span class="b">4</span><p>The caller draws a card, says its name and ticks it on the checklist. Players with that picture mark it. The <b>FREE</b> square counts for everyone.</p></li>
+      <li><span class="b">5</span><p>The first player to complete the pattern shouts <b>BINGO!</b> The caller checks the card against the checklist.</p></li>
+    </ol>
+    <h2 style="margin-top: 6pt">Winning patterns</h2>
+    <div class="pats">
+      {% for p in patterns %}
+      <div class="pat"><div class="mini">{% for on in p.cells %}<i class="{{ 'fr' if loop.index0 == 12 else ('on' if on else '') }}"></i>{% endfor %}</div><div class="pn">{{ p.name }}</div></div>
+      {% endfor %}
+    </div>
+    <ul class="tips"><li>Short on time? Play a line. Want a longer game? Play the frame or a blackout.</li>
+      <li>Laminate the cards and use a dry-erase marker to play again and again.</li></ul>
+    <div class="strip">{% for s in strip2 %}<img src="{{ s }}" alt="">{% endfor %}</div>
+  </div>
+  {% elif pg.kind == 'calls' %}
+  <div class="sheet">
+    {{ band('Calling Cards', 'Cut along the dashed lines · sheet %d of %d' % (pg.index + 1, call_sheets)) }}
+    <div class="calls">
+      {% for s in pg.calls %}
+      <div class="call"><div class="in">{% if s %}<div class="pic"><img src="{{ s.src }}" alt=""></div><div class="lab">{{ s.label }}</div>{% else %}<div class="empty"></div>{% endif %}</div></div>
+      {% endfor %}
+    </div>
+  </div>
+  {% elif pg.kind == 'checklist' %}
+  <div class="sheet">
+    {{ band("Caller's Checklist", 'Tick each picture as you call it · up to 5 games') }}
+    <div class="list">
+      {% for col in checklist %}
+      <div class="col">
+        <div class="row head"><span class="sp"></span><span style="flex: 1; text-align: left">PICTURE</span>{% for g in range(1, 6) %}<span class="g">G{{ g }}</span>{% endfor %}</div>
+        {% for s in col %}
+        <div class="row"><img src="{{ s.src }}" alt=""><span class="nm">{{ s.label }}</span>{% for g in range(5) %}<span class="bx"></span>{% endfor %}</div>
+        {% endfor %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% elif pg.kind == 'markers' %}
+  <div class="sheet">
+    {{ band('Bingo Markers', 'Cut out along the dashed circles · 48 markers') }}
+    <div class="marks">
+      {% for i in range(48) %}
+      <div class="mark"><div class="o"><img src="{{ markers[i % (markers | length)] }}" alt=""></div></div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</section>
+{% endfor %}
+<script>
+window.zvCheck = () => {
+  const errors = [];
+  const over = (el, box, what) => {
+    const b = box.getBoundingClientRect(), r = el.getBoundingClientRect();
+    if (r.width > b.width + .5 || r.height > b.height + .5 || r.bottom > b.bottom + .5) errors.push(what);
+  };
+  document.querySelectorAll('.lab span').forEach(s => over(s, s.parentElement, `label "${s.textContent}" overflows its square`));
+  document.querySelectorAll('.call .lab').forEach(s => over(s, s.parentElement, `calling card "${s.textContent}" overflows`));
+  document.querySelectorAll('.row .nm').forEach(s => { if (s.scrollWidth > s.clientWidth + .5) errors.push(`checklist "${s.textContent}" is cut`); });
+  document.querySelectorAll('.inner').forEach(s => { if (s.scrollHeight > s.clientHeight + .5) errors.push(`page ${s.closest('.page').id}: text overflows the frame`); });
+  document.querySelectorAll('.card .title').forEach(t => {
+    const g = t.parentElement.querySelector('.grid, .inner') || t.closest('.page').querySelector('.inner');
+    if (g && t.getBoundingClientRect().bottom > g.getBoundingClientRect().top - 2) errors.push(`page ${t.closest('.page').id}: the title touches the grid`);
+  });
+  document.querySelectorAll('.call, .mark, .row, .sq').forEach(el => {
+    const pg = el.closest('.page').getBoundingClientRect(), r = el.getBoundingClientRect();
+    if (r.bottom > pg.bottom - 8 || r.right > pg.right - 8) errors.push(`page ${el.closest('.page').id}: ${el.className} runs off the page`);
+  });
+  document.querySelectorAll('img').forEach(i => { if (!i.complete || !i.naturalWidth) errors.push(`missing picture ${i.src}`); });
+  return { errors };
+};
+</script>
+</body>
+</html>

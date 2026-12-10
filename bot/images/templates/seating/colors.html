@@ -1,0 +1,26 @@
+{% extends "seating/_base.html" %}
+{#- 04: the 20-table chart in the three colors, fanned like prints on blush stone; a swatch + name under each.
+    The florals stay the same in every color: only text and frame lines change (true to the files). -#}
+{% block style %}
+.stone { position: absolute; inset: 0; background: radial-gradient(ellipse 85% 70% at 50% 45%, #F4E8E2 0%, #EADBD3 60%, #DCC6BB 100%); }
+.head { position: absolute; left: 0; right: 0; top: 64px; text-align: center; }
+.head .hl { font-size: 128px; color: var(--deep); }
+.head .kicker { display: block; margin-top: 20px; color: var(--accent); font-size: 25px; letter-spacing: 5px; }
+.sheet { position: absolute; top: 360px; width: 540px; height: 720px; background: #fff; }
+.sheet img { width: 100%; height: 100%; }
+.s0 { left: 70px; transform: rotate(-6deg); top: 392px; }
+.s1 { left: 480px; z-index: 2; }
+.s2 { left: 890px; transform: rotate(6deg); top: 392px; }
+.names { position: absolute; left: 0; right: 0; top: 1176px; display: flex; justify-content: center; gap: 150px; }
+.names div { display: flex; align-items: center; gap: 16px; }
+.names i { width: 50px; height: 50px; border-radius: 50%; border: 4px solid #fff; box-shadow: 0 3px 8px rgba(0,0,0,.25); }
+.names b { font-family: "Display"; font-weight: 700; font-size: 46px; color: var(--ink); }
+.note { position: absolute; left: 0; right: 0; top: 1290px; text-align: center; font-family: "Script"; font-size: 60px; color: var(--accent); }
+{% endblock %}
+{% block body %}
+<div class="stone"></div>
+<div class="head"><h1 class="hl" data-headline data-bg="#EADBD3">{{ s.headline }}</h1><span class="kicker">{{ s.kicker }}</span></div>
+{% for name in d.renders %}<div class="sheet lift s{{ loop.index0 }}"><img src="{{ r[name].src }}"></div>{% endfor %}
+<div class="names">{% for n in d.names %}<div><i style="background: {{ d.swatches[loop.index0] }}"></i><b>{{ n }}</b></div>{% endfor %}</div>
+<div class="note">Rectangle &amp; arch in every color</div>
+{% endblock %}

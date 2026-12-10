@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+{#- Thank You Suite: Wording and Guide (US Letter). 30 wordings, how to edit in Google Slides and Word,
+    printing, envelopes, etiquette timeline and a gift tracker. Cormorant Garamond titles, Jost text,
+    champagne accent. Every page fills to its footer. -#}
+{% import "printables/thanks/_face.html" as fx %}
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Thank You Wording and Guide</title>
+<style>
+{{ fx.font_faces(fonts, font_files) }}
+@page { size: 8.5in 11in; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root { --acc: #9C7B57; --ink: #2B2622; --soft: #5E5650; --line: #E2D6C8; --wash: #FBF7F2; --blush: #F3E6DF; }
+body { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-family: "F-jost-normal"; color: var(--ink); font-size: 10.5pt; }
+a { color: inherit; text-decoration: none; }
+.page { position: relative; width: 8.5in; height: 11in; overflow: hidden; page-break-after: always; background: #fff; }
+.in { position: absolute; left: 0.75in; right: 0.75in; top: 0.7in; bottom: 0.85in; display: flex; flex-direction: column; }
+.foot { position: absolute; left: 0.75in; right: 0.75in; bottom: 0.45in; display: flex; justify-content: space-between;
+  font-size: 9pt; letter-spacing: 0.18em; color: #8A7F76; border-top: 0.75pt solid var(--line); padding-top: 6pt; }
+.kick { font-family: "F-jost-medium"; font-size: 9.5pt; letter-spacing: 0.3em; color: var(--acc); }
+h1 { font-family: "F-cormorant-italic"; font-weight: normal; font-size: 36pt; line-height: 1.05; margin-top: 4pt; }
+h2 { font-family: "F-cormorant-medium"; font-weight: normal; font-size: 17pt; line-height: 1.15; }
+.lead { font-size: 11pt; line-height: 1.5; color: var(--soft); margin-top: 6pt; }
+.rule { height: 0; border-top: 1pt solid var(--acc); width: 0.8in; margin: 12pt 0; }
+/* cover */
+.cover { position: absolute; inset: 0.55in; border: 0.8pt solid var(--acc); }
+.cover::after { content: ""; position: absolute; inset: 0.06in; border: 0.5pt solid var(--acc); }
+.cv { position: absolute; left: 1.05in; right: 1.05in; top: 1.05in; bottom: 1.0in; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.cv .art { width: 4.2in; height: 1.16in; }
+.cv h1 { font-size: 58pt; margin-top: 16pt; }
+.cv .lead { max-width: 5.2in; }
+.toc { width: 100%; margin-top: 18pt; border-top: 0.75pt solid var(--line); text-align: left; }
+.toc a { display: flex; align-items: baseline; gap: 8pt; padding: 12pt 2pt; border-bottom: 0.75pt solid var(--line); font-size: 12.5pt; }
+.toc a span { flex: 1; border-bottom: 0.75pt dotted #C9BBAA; transform: translateY(-3pt); }
+.toc a b { font-family: "F-jost-medium"; font-weight: normal; color: var(--acc); }
+.files { width: 100%; margin-top: auto; text-align: left; background: var(--wash); border: 0.75pt solid var(--line); border-radius: 6pt; padding: 11pt 14pt; }
+.files h2 { font-size: 15pt; margin-bottom: 4pt; }
+.files div { display: flex; gap: 10pt; font-size: 10pt; line-height: 1.35; padding: 3.5pt 0; }
+.files div b { font-family: "F-jost-medium"; font-weight: normal; width: 2.75in; flex: none; }
+/* wordings */
+.grp { margin-top: 10pt; flex: 1; display: flex; flex-direction: column; }
+.grp + .grp { border-top: 0.75pt solid var(--line); padding-top: 10pt; }
+.grp .tip { font-size: 10pt; color: var(--acc); font-family: "F-jost-medium"; letter-spacing: 0.04em; margin-top: 2pt; }
+.grp ol { list-style: none; margin-top: 6pt; display: flex; flex-direction: column; justify-content: space-between; flex: 1; }
+.grp li { display: flex; gap: 9pt; font-size: 10.5pt; line-height: 1.42; }
+.grp li i { font-style: normal; flex: none; width: 18pt; height: 18pt; border-radius: 50%; background: var(--blush); color: var(--acc);
+  font-family: "F-jost-medium"; font-size: 9pt; display: flex; align-items: center; justify-content: center; margin-top: 0.5pt; }
+/* steps */
+.steps { display: flex; flex-direction: column; gap: 6pt; margin-top: 8pt; }
+.step { display: flex; gap: 12pt; align-items: flex-start; }
+.step i { font-style: normal; flex: none; width: 26pt; height: 26pt; border-radius: 50%; background: var(--acc); color: #fff;
+  font-family: "F-jost-medium"; font-size: 11pt; display: flex; align-items: center; justify-content: center; }
+.step b { font-family: "F-jost-medium"; font-weight: normal; display: block; font-size: 11pt; }
+.step p { font-size: 10.5pt; line-height: 1.42; color: var(--soft); }
+.box { border: 0.75pt solid var(--line); border-radius: 6pt; padding: 12pt 14pt; background: var(--wash); }
+.links div { display: flex; gap: 10pt; padding: 5pt 0; border-bottom: 0.75pt solid var(--line); font-size: 10.5pt; }
+.links div:last-child { border-bottom: 0; }
+.links b { font-family: "F-jost-medium"; font-weight: normal; width: 2.1in; flex: none; }
+.links a { color: var(--acc); text-decoration: underline; word-break: break-all; }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-family: "F-jost-medium"; font-weight: normal; font-size: 9pt; letter-spacing: 0.16em; color: var(--acc);
+  padding: 6pt 6pt; border-bottom: 1pt solid var(--acc); }
+td { font-size: 10.5pt; line-height: 1.35; padding: 5pt 6pt; border-bottom: 0.75pt solid var(--line); vertical-align: top; }
+td b { font-family: "F-jost-medium"; font-weight: normal; }
+.grow { flex: 1; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0.3in; }
+.formula { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6pt; margin-top: 8pt; }
+.formula div { background: var(--blush); border-radius: 6pt; padding: 9pt 7pt; text-align: center; font-size: 9.5pt; line-height: 1.3; }
+.formula b { display: block; font-family: "F-jost-medium"; font-weight: normal; font-size: 10pt; color: var(--acc); margin-bottom: 3pt; }
+.example { font-family: "F-cormorant-italic"; font-size: 15pt; line-height: 1.42; color: var(--ink); margin-top: 10pt; padding: 12pt 16pt;
+  border-left: 2pt solid var(--acc); background: var(--wash); }
+.tracker td { height: 0.36in; padding: 0 6pt; }
+.tracker td.ck { width: 0.55in; text-align: center; }
+.tracker td.ck span { display: inline-block; width: 11pt; height: 11pt; border: 0.9pt solid #9C8E80; border-radius: 2pt; }
+</style>
+</head>
+<body>
+{# 1 cover #}
+<section class="page" id="g1">
+  <div class="cover"></div>
+  <div class="cv">
+    <div class="art">{{ swag | safe }}</div>
+    <div class="kick" style="margin-top: 14pt">WEDDING THANK YOU SUITE</div>
+    <h1>Wording &amp; Guide</h1>
+    <p class="lead">Everything you need to finish your thank-you cards and menus: the words, the editing steps,
+      the printing settings and a tracker so nobody is forgotten.</p>
+    <div class="toc">
+      {% for title, page in toc %}<a href="#g{{ page }}">{{ title }}<span></span><b>{{ page }}</b></a>{% endfor %}
+    </div>
+    <div class="files">
+      <h2>Your download</h2>
+      {% for name, what in files %}<div><b>{{ name }}</b>{{ what }}</div>{% endfor %}
+    </div>
+  </div>
+</section>
+{# 2-3 wordings #}
+{% for half in wording_pages %}
+<section class="page" id="g{{ loop.index + 1 }}">
+  <div class="in">
+    <div class="kick">{{ wording_count }} READY-TO-USE WORDINGS  ·  {{ loop.index }} OF 2</div>
+    <h1>{{ "What to write" if loop.first else "More ways to say thank you" }}</h1>
+    {% for group, tip, lines in half %}
+    <div class="grp">
+      <h2>{{ group }}</h2>
+      <div class="tip">{{ tip }}</div>
+      <ol>{% for line in lines %}<li><i>{{ start[group] + loop.index0 }}</i><span>{{ line }}</span></li>{% endfor %}</ol>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="foot"><span>THANK YOU SUITE  ·  WORDINGS</span><span>{{ loop.index + 1 }}</span></div>
+</section>
+{% endfor %}
+{# 4 editing #}
+<section class="page" id="g4">
+  <div class="in">
+    <div class="kick">NO CANVA NEEDED</div>
+    <h1>Edit free in Google Slides</h1>
+    <p class="lead">Every text on every card is a text box you can change. Sizes, colors and crop marks are already set.</p>
+    <div class="steps">
+      {% for head, body in slides_steps %}<div class="step"><i>{{ loop.index }}</i><div><b>{{ head }}</b><p>{{ body }}</p></div></div>{% endfor %}
+    </div>
+    <div class="box links" style="margin-top: 14pt">
+      {% for label, url in links %}<div><b>{{ label }}</b>{% if url.startswith("https://") %}<a href="{{ url }}">Click here to make your copy</a>{% else %}<span>{{ url }}</span>{% endif %}</div>{% endfor %}
+    </div>
+    <div class="rule"></div>
+    <h2>Prefer Microsoft Word?</h2>
+    <div class="steps">
+      {% for head, body in word_steps %}<div class="step"><i>{{ loop.index }}</i><div><b>{{ head }}</b><p>{{ body }}</p></div></div>{% endfor %}
+    </div>
+    <div class="grow"></div>
+    <table>
+      <tr><th>FREE FONT</th><th>USED IN</th><th>GET IT FREE</th></tr>
+      {% for family, used, url in font_rows %}<tr><td><b>{{ family }}</b></td><td>{{ used }}</td><td><a href="{{ url }}">{{ url.replace('https://', '') }}</a></td></tr>{% endfor %}
+    </table>
+  </div>
+  <div class="foot"><span>THANK YOU SUITE  ·  EDITING</span><span>4</span></div>
+</section>
+{# 5 printing #}
+<section class="page" id="g5">
+  <div class="in">
+    <div class="kick">PRINT AT HOME OR AT A PRINT SHOP</div>
+    <h1>Printing guide</h1>
+    <table style="margin-top: 10pt">
+      {% for head, body in paper_tips %}<tr><td style="width: 1.5in"><b>{{ head }}</b></td><td>{{ body }}</td></tr>{% endfor %}
+    </table>
+    <div class="grow"></div>
+    <h2>Cards per sheet</h2>
+    <table style="margin-top: 6pt">
+      <tr><th>TEMPLATE</th><th>SIZE</th><th>PER SHEET</th><th>SIDES</th></tr>
+      {% for name, size, per, sides in per_sheet %}<tr><td><b>{{ name }}</b></td><td>{{ size }}</td><td>{{ per }}</td><td>{{ sides }}</td></tr>{% endfor %}
+    </table>
+    <div class="grow"></div>
+    <h2>Envelopes and frames</h2>
+    <table style="margin-top: 6pt">
+      {% for name, env in envelopes %}<tr><td style="width: 2.6in"><b>{{ name }}</b></td><td>{{ env }}</td></tr>{% endfor %}
+    </table>
+  </div>
+  <div class="foot"><span>THANK YOU SUITE  ·  PRINTING</span><span>5</span></div>
+</section>
+{# 6 etiquette #}
+<section class="page" id="g6">
+  <div class="in">
+    <div class="kick">THANK-YOU ETIQUETTE</div>
+    <h1>When to send them</h1>
+    <table style="margin-top: 10pt">
+      <tr><th>FOR</th><th>SEND</th></tr>
+      {% for what, when in etiquette %}<tr><td><b>{{ what }}</b></td><td>{{ when }}</td></tr>{% endfor %}
+    </table>
+    <div class="grow"></div>
+    <h2>A note in five parts</h2>
+    <div class="formula">
+      {% for head, body in formula %}<div><b>{{ head }}</b>{{ body }}</div>{% endfor %}
+    </div>
+    <div class="example">{{ example }}</div>
+    <div class="grow"></div>
+    <h2>Good to know</h2>
+    <table style="margin-top: 6pt">
+      {% for tip in etiquette_tips %}<tr><td>{{ tip }}</td></tr>{% endfor %}
+    </table>
+  </div>
+  <div class="foot"><span>THANK YOU SUITE  ·  ETIQUETTE</span><span>6</span></div>
+</section>
+{# 7-8 tracker #}
+{% for n in range(2) %}
+<section class="page" id="g{{ 7 + n }}">
+  <div class="in">
+    <div class="kick">GIFT &amp; THANK-YOU TRACKER  ·  {{ n + 1 }} OF 2</div>
+    <h1>Who to thank</h1>
+    <table class="tracker" style="margin-top: 10pt">
+      <tr><th>GUEST</th><th>GIFT OR HELP</th><th>RECEIVED</th><th style="text-align: center">SENT</th></tr>
+      {% for r in range(tracker_rows) %}<tr><td style="width: 2.1in"></td><td></td><td style="width: 1.05in"></td><td class="ck"><span></span></td></tr>{% endfor %}
+    </table>
+  </div>
+  <div class="foot"><span>THANK YOU SUITE  ·  TRACKER</span><span>{{ 7 + n }}</span></div>
+</section>
+{% endfor %}
+<script>
+window.zvCheck = () => {
+  const errors = [];
+  document.querySelectorAll('.in, .cv').forEach((box, i) => {
+    if (box.scrollHeight > box.clientHeight + 1) errors.push(`page block ${i + 1} overflows by ${box.scrollHeight - box.clientHeight}px`);
+  });
+  return {errors};
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{% extends "gantt/_base.html" %}
+{% import "mockups/devices.html" as dev %}{% import "gantt/_macros.html" as m %}
+{#- 02: one big centered laptop, headline BELOW it, three stats under that. -#}
+{% block style %}
+.laptop-pos { position: absolute; left: 130px; top: 80px; }
+.head { position: absolute; left: 0; right: 0; top: 960px; text-align: center; }
+.stats { position: absolute; left: 160px; right: 160px; top: 1160px; display: flex; justify-content: space-between; }
+.stat { text-align: center; } .stat b { display: block; font-size: 64px; font-weight: 700; color: var(--teal); line-height: 1; }
+.stat span { font-size: 25px; font-weight: 500; color: var(--muted); }
+{% endblock %}
+{% block body %}
+<div class="laptop-pos">{{ dev.laptop(r[d.render].src, 1240, "front", focus="top left", fit="cover") }}</div>
+<div class="head">{{ m.headline(s, d, 96, "#FFFFFF") }}</div>
+<div class="stats">{% for v, t in d.stats %}<div class="stat"><b>{{ v }}</b><span>{{ t }}</span></div>{% endfor %}</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "cursive/_base.html" %}
+{#- 06: warm cream; a contact sheet of eight real page types, each with a caption tab in its own
+    section color (name + page count). -#}
+{% block style %}
+.head .hl { font-size: 104px; }
+.grid { position: absolute; left: 80px; right: 80px; top: 300px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 34px 30px; }
+.cell .sheet { position: relative; border-radius: 4px; }
+.cap { margin-top: 14px; border-radius: 18px; padding: 10px 8px; text-align: center; color: #fff; }
+.cap b { display: block; font-weight: 700; font-size: 29px; }
+.cap span { display: block; font-size: 23px; font-weight: 700; opacity: .92; }
+{% endblock %}
+{% block body %}
+<div class="head"><div class="kicker" style="background: var(--violet)">{{ s.kicker }}</div><h1 class="hl" data-headline data-bg="#{{ identity.paper }}">{{ s.headline }}</h1></div>
+<div class="grid">{% for name in d.renders %}{% set c = d.captions[loop.index0] %}<div class="cell"><div class="sheet"><img src="{{ r[name].src }}"></div>
+  <div class="cap" style="background: #{{ c[3] }}"><b>{{ c[0] }}</b><span>{{ c[1] }}</span></div></div>{% endfor %}</div>
+{% endblock %}

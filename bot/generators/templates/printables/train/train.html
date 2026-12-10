@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+{#- Christmas Train Activity Book: pages of one paper size and one version (train_suite). Rubik titles + Figtree body,
+    midnight navy + sleigh red + ticket gold; one soft pastel per section (color) or pure ink (B&W). Each page has an
+    invisible marker for the listing renders. zvCheck reports any block that overflows its page. -#}
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ title }}</title>
+<style>
+@font-face { font-family: "Title"; src: url("{{ fonts }}/{{ font_files.title }}"); font-weight: 700; }
+@font-face { font-family: "Title"; src: url("{{ fonts }}/{{ font_files.title_regular }}"); font-weight: 400; }
+@font-face { font-family: "Body"; src: url("{{ fonts }}/{{ font_files.body }}"); font-weight: 400; }
+@font-face { font-family: "Body"; src: url("{{ fonts }}/{{ font_files.body_bold }}"); font-weight: 600; }
+@font-face { font-family: "Body"; src: url("{{ fonts }}/{{ font_files.body_black }}"); font-weight: 800; }
+@font-face { font-family: "Hand"; src: url("{{ fonts }}/{{ font_files.hand }}"); font-weight: 400; }
+* { font-synthesis: none; }
+@page { size: {{ paper.w }}in {{ paper.h }}in; margin: 0; }
+:root { --navy: #{{ c.navy }}; --deep: #{{ c.deep }}; --red: #{{ c.red }}; --gold: #{{ c.gold }}; --pine: #{{ c.pine }};
+  --ink: #{{ c.ink }}; --muted: #{{ c.muted }}; --cream: #{{ c.cream }}; --line: #{{ c.line }}; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-family: "Body"; color: var(--ink); }
+img { display: block; }
+.page { position: relative; width: {{ paper.w }}in; height: {{ paper.h }}in; overflow: hidden; page-break-after: always;
+  background: var(--tint, #fff); padding: {{ paper.margin }}in; }
+.bw .page { --tint: #fff; }
+.bw { --ink: #000; --muted: #000; --line: #000; }
+.bw .wline i.m { border-top-color: #000; }
+.mk { position: absolute; left: 2pt; top: 2pt; font-size: 1pt; color: #fff; opacity: .01; white-space: nowrap; }
+.inner { position: relative; height: 100%; display: flex; flex-direction: column; }
+
+/* header ribbon: section icon, section name, title, level stars */
+.head { flex: none; display: flex; align-items: center; gap: 12pt; background: var(--navy); color: #fff;
+  border-radius: 14pt; padding: 9pt 16pt 9pt 10pt; border: 2pt solid var(--gold); }
+.head .ico { width: .78in; height: .78in; border-radius: 50%; background: #fff; display: flex; align-items: center;
+  justify-content: center; flex: none; border: 2pt solid var(--gold); }
+.head .ico img { max-width: 78%; max-height: 78%; }
+.head .tx { flex: 1 1 0; min-width: 0; }
+.head .sec { font-size: 10pt; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: var(--gold); }
+.head h1 { font-family: "Title"; font-weight: 700; font-size: 25pt; line-height: 1.05; margin-top: 2pt; }
+.head .lvl { flex: none; text-align: center; background: var(--gold); color: var(--deep); border-radius: 10pt;
+  padding: 5pt 10pt; font-weight: 800; font-size: 12pt; line-height: 1.1; }
+.head .lvl small { display: block; font-size: 10pt; letter-spacing: .1em; }
+.bw .head { background: #fff; color: var(--ink); border-color: var(--ink); }
+.bw .head .sec { color: var(--ink); }
+.bw .head .ico, .bw .head .lvl { border-color: var(--ink); }
+/* B&W pages use the outline line-art icons (train_art.line_icon): no filter, never a solid black fill */
+.bw .head .lvl { background: #fff; color: var(--ink); border: 1.5pt solid var(--ink); }
+.name { flex: none; display: flex; gap: 8pt; align-items: flex-end; font-size: 12pt; font-weight: 600; margin: 12pt 4pt 0; }
+.name span { flex: 1 1 0; border-bottom: 1.2pt solid var(--ink); height: 16pt; }
+.foot { flex: none; display: flex; justify-content: space-between; font-size: 10pt; color: var(--muted);
+  letter-spacing: .14em; padding-top: 6pt; margin-top: 8pt; border-top: .8pt solid var(--line); }
+.foot b { color: var(--navy); font-weight: 600; }
+.bw .foot b { color: var(--ink); }
+.body { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; margin-top: 12pt; }
+.card { background: #fff; border: 1.2pt solid var(--line); border-radius: 12pt; }
+.bw .card { border-color: #000; }
+
+/* cover */
+.cover { padding: 0; }
+.cover .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cover .plate { position: absolute; left: .55in; right: .55in; top: .5in; background: rgba(251, 246, 236, .96);
+  border: 3pt solid var(--gold); border-radius: 18pt; padding: 16pt 18pt 14pt; text-align: center; }
+.cover .plate .kicker { font-size: 12pt; font-weight: 800; letter-spacing: .3em; color: var(--red); }
+.cover .plate h1 { font-family: "Title"; font-weight: 700; font-size: 44pt; line-height: 1.0; color: var(--navy); margin-top: 6pt; }
+.cover .ribbon { display: inline-block; margin-top: 10pt; background: var(--red); color: #fff; font-weight: 800;
+  font-size: 15pt; letter-spacing: .08em; padding: 5pt 18pt; border-radius: 20pt; border: 2pt solid var(--gold); }
+.cover .owner { position: absolute; left: .9in; right: .9in; bottom: .55in; background: rgba(251, 246, 236, .96);
+  border: 3pt solid var(--gold); border-radius: 16pt; padding: 12pt 18pt; display: flex; gap: 10pt; align-items: flex-end;
+  font-family: "Title"; font-weight: 700; font-size: 17pt; color: var(--navy); }
+.cover .owner span { flex: 1 1 0; border-bottom: 1.5pt solid var(--navy); height: 22pt; }
+
+/* letter to Santa (on the owner's frame) */
+.letter { padding: 0; background: #fff; }
+.letter .frame { position: absolute; inset: 0; width: 100%; height: 100%; }
+.letter .in { position: absolute; left: 13%; right: 13%; top: 8.5%; bottom: 29%; display: flex; flex-direction: column; }
+.letter h1 { font-family: "Title"; font-weight: 700; font-size: 34pt; color: var(--red); text-align: center; line-height: 1; }
+.letter .lvl { text-align: center; font-size: 11pt; font-weight: 800; letter-spacing: .18em; color: var(--pine); margin-top: 4pt; }
+.letter .lines { flex: 1 1 0; display: flex; flex-direction: column; justify-content: space-between; margin-top: 12pt; }
+.wline { position: relative; height: .62in; }
+.wline .p { position: absolute; left: 0; bottom: .26in; font-size: 13pt; font-weight: 600; color: var(--navy); white-space: nowrap; }
+.wline i { position: absolute; left: 0; right: 0; border-top: 1.2pt solid var(--ink); }
+.wline i.t { top: 0; }
+.wline i.m { top: 50%; border-top: 1pt dashed #9aa0ad; }
+.wline i.b { bottom: 0; }
+.wline .p + i.t { display: none; }
+
+/* coloring */
+.col { flex: 1 1 0; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 8pt; }
+.col img { max-width: 100%; max-height: 100%; object-fit: contain; }
+/* color-your-own cover: the owner's cover sketch (pure black line art, no box) with hollow title letters in its blank top */
+.cbw { padding: 0; background: #fff; display: flex; align-items: center; justify-content: center; }
+.cbw .sk { position: relative; flex: none; }
+.cbw .sk img { width: 100%; height: 100%; }
+.cbw h1 { position: absolute; left: 0; right: 0; top: 1.6%; font-family: "Title"; font-weight: 700; font-size: 52pt;
+  line-height: 1.0; text-align: center; color: #fff; letter-spacing: .02em; text-shadow: 3.60pt 0.00pt 0 #000, 3.53pt 0.70pt 0 #000, 3.33pt 1.38pt 0 #000, 2.99pt 2.00pt 0 #000, 2.55pt 2.55pt 0 #000, 2.00pt 2.99pt 0 #000, 1.38pt 3.33pt 0 #000, 0.70pt 3.53pt 0 #000, 0.00pt 3.60pt 0 #000, -0.70pt 3.53pt 0 #000, -1.38pt 3.33pt 0 #000, -2.00pt 2.99pt 0 #000, -2.55pt 2.55pt 0 #000, -2.99pt 2.00pt 0 #000, -3.33pt 1.38pt 0 #000, -3.53pt 0.70pt 0 #000, -3.60pt 0.00pt 0 #000, -3.53pt -0.70pt 0 #000, -3.33pt -1.38pt 0 #000, -2.99pt -2.00pt 0 #000, -2.55pt -2.55pt 0 #000, -2.00pt -2.99pt 0 #000, -1.38pt -3.33pt 0 #000, -0.70pt -3.53pt 0 #000, -0.00pt -3.60pt 0 #000, 0.70pt -3.53pt 0 #000, 1.38pt -3.33pt 0 #000, 2.00pt -2.99pt 0 #000, 2.55pt -2.55pt 0 #000, 2.99pt -2.00pt 0 #000, 3.33pt -1.38pt 0 #000, 3.53pt -0.70pt 0 #000; }
+.bw .letter h1, .bw .letter .lvl, .bw .wline .p { color: var(--ink); }
+.name em, .rline em, .wline em, .field em { font-family: "Hand"; font-style: normal; font-size: 14pt; color: var(--navy); }
+.bw .name em, .bw .rline em, .bw .wline em, .bw .field em { color: #000; }
+
+/* shared pieces */
+.lead { flex: none; font-size: 12.5pt; line-height: 1.35; }
+.lead b { color: var(--red); }
+.bw .lead b { color: #000; }
+.rline { position: relative; height: .42in; border-bottom: 1.2pt solid var(--ink); display: flex; align-items: flex-end; gap: 6pt;
+  padding-bottom: 2pt; font-size: 12.5pt; font-weight: 600; color: var(--navy); }
+.bw .rline { color: #000; }
+.draw { flex: 1 1 0; min-height: 0; position: relative; background: #fff; border: 2pt dashed var(--navy); border-radius: 14pt; }
+.bw .draw { border-color: #000; }
+.draw .cap { position: absolute; left: 12pt; top: 8pt; font-size: 11pt; font-weight: 800; letter-spacing: .12em; color: var(--muted); text-transform: uppercase; }
+.cut { border: 1.4pt dashed #7d838f !important; }
+.bw .cut { border-color: #000 !important; }
+.col2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12pt; }
+.stack { display: flex; flex-direction: column; gap: 12pt; }
+.grow { flex: 1 1 0; min-height: 0; }
+.tile { display: inline-flex; align-items: center; justify-content: center; font-family: "Title"; font-weight: 700; color: #fff;
+  background: var(--navy); border-radius: 7pt; }
+.bw .tile { background: #fff; color: #000; border: 1.6pt solid #000; }
+.boxn { display: inline-flex; align-items: center; justify-content: center; width: .5in; height: .42in; border: 1.6pt solid var(--ink);
+  border-radius: 6pt; background: #fff; vertical-align: middle; }
+.ic { object-fit: contain; }
+.h2 { font-family: "Title"; font-weight: 700; font-size: 15pt; color: var(--navy); }
+.bw .h2 { color: #000; }
+.small { font-family: "Body"; font-weight: 400; font-size: 10.5pt; color: var(--muted); }
+.st { width: 12pt; height: 12pt; fill: currentColor; display: inline-block; vertical-align: -1pt; }
+
+/* guide */
+.toc { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7pt 14pt; padding: 9pt 12pt; }
+.toc div { font-size: 10pt; line-height: 1.28; }
+.toc b { display: block; font-family: "Title"; font-size: 11.5pt; color: var(--red); }
+.bw .toc b { color: #000; }
+.toc a { color: var(--ink); text-decoration: none; }
+.tips { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8pt; }
+.tips div { padding: 7pt 8pt; font-size: 10pt; line-height: 1.25; }
+.tips b { display: block; font-size: 11pt; color: var(--navy); }
+.bw .tips b { color: #000; }
+.sched { width: 100%; border-collapse: collapse; font-size: 10pt; line-height: 1.2; }
+.sched td { padding: 1.5pt 4pt; border-bottom: .8pt solid var(--line); vertical-align: top; }
+.sched td:first-child { font-weight: 800; color: var(--red); width: .5in; }
+.tipl { padding: 7pt 12pt; display: flex; flex-direction: column; justify-content: space-between; }
+.tipl p { font-size: 10.5pt; line-height: 1.25; }
+.tipl .h2 { font-size: 14pt; }
+.tipl b { color: var(--navy); }
+.bw .tipl b { color: #000; }
+.bw .sched td:first-child { color: #000; }
+
+/* tickets */
+.tickets { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: repeat(2, 3.4in); grid-auto-rows: auto;
+  justify-content: space-evenly; align-content: space-evenly; }
+.ticket { position: relative; width: 3.4in; height: calc(3.4in / ({{ ticket_ratio }})); outline: 1pt dashed #8a8a8a; outline-offset: 3pt; }
+.bw .ticket { outline-color: #000; }
+.ticket img { width: 100%; height: 100%; }
+.ticket .win { position: absolute; left: 19%; right: 19.5%; top: 18%; bottom: 21.5%; display: flex; flex-direction: column;
+  justify-content: center; gap: 2pt; padding: 0 2pt; color: var(--deep); }
+.ticket .adm { font-family: "Title"; font-weight: 700; font-size: 13pt; text-align: center; letter-spacing: .04em; color: var(--red); line-height: 1.05; }
+.ticket .to { font-size: 10pt; font-weight: 800; letter-spacing: .05em; text-align: center; }
+.ticket .fld { display: flex; gap: 4pt; align-items: flex-end; font-size: 10pt; font-weight: 600; }
+.ticket .fld span { flex: 1 1 0; border-bottom: 1pt solid var(--deep); height: 11pt; }
+.bw .ticket .win, .bw .ticket .adm { color: #000; }
+.tip { flex: none; display: flex; align-items: center; gap: 8pt; font-size: 11pt; margin-top: 10pt; padding: 7pt 12pt; }
+.tip b { color: var(--red); }
+.bw .tip b { color: #000; }
+.sc { width: 16pt; height: 16pt; fill: none; stroke: var(--red); stroke-width: 2; flex: none; }
+.bw .sc { stroke: #000; }
+
+/* passport */
+.pass { flex: none; display: flex; gap: 14pt; padding: 14pt; }
+.pass .photo { flex: none; width: 2.3in; height: 2.7in; border: 2pt dashed var(--navy); border-radius: 12pt; display: flex;
+  align-items: flex-end; justify-content: center; padding-bottom: 8pt; font-size: 10.5pt; font-weight: 800; color: var(--muted); letter-spacing: .1em; }
+.bw .pass .photo { border-color: #000; }
+.pass .f { flex: 1 1 0; display: flex; flex-direction: column; justify-content: space-between; }
+.stamps { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: 1fr 1fr; gap: 10pt; padding: 12pt; }
+.stamp { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4pt; border: 2.2pt dashed var(--red);
+  border-radius: 50%; width: 100%; aspect-ratio: 1; align-self: center; text-align: center; padding: 8pt; }
+.bw .stamp { border-color: #000; }
+.stamp img { height: .62in; }
+.stamp b { font-size: 10.5pt; line-height: 1.1; }
+.stamp small { font-size: 10pt; color: var(--muted); }
+
+/* headband */
+.band { flex: none; height: 1.3in; display: flex; align-items: center; border: 1.6pt dashed #7d838f; border-radius: 6pt; background: #fff; overflow: hidden; }
+.bw .band { border-color: #000; }
+.band .glue { flex: none; width: .55in; height: 100%; display: flex; align-items: center; justify-content: center; background: var(--cream);
+  border-right: 1.2pt dashed #7d838f; font-size: 10pt; font-weight: 800; letter-spacing: .1em; writing-mode: vertical-rl; transform: rotate(180deg); }
+.bw .band .glue { background: #fff; border-color: #000; }
+.band .run { flex: 1 1 0; display: flex; align-items: center; justify-content: space-evenly; }
+.band img { height: .85in; width: .95in; }
+.band .w { font-family: "Title"; font-weight: 700; font-size: 25pt; color: var(--red); letter-spacing: .05em; white-space: nowrap; }
+.bw .band .w { color: #fff; text-shadow: 1.30pt 0.00pt 0 #000, 1.20pt 0.50pt 0 #000, 0.92pt 0.92pt 0 #000, 0.50pt 1.20pt 0 #000, 0.00pt 1.30pt 0 #000, -0.50pt 1.20pt 0 #000, -0.92pt 0.92pt 0 #000, -1.20pt 0.50pt 0 #000, -1.30pt 0.00pt 0 #000, -1.20pt -0.50pt 0 #000, -0.92pt -0.92pt 0 #000, -0.50pt -1.20pt 0 #000, -0.00pt -1.30pt 0 #000, 0.50pt -1.20pt 0 #000, 0.92pt -0.92pt 0 #000, 1.20pt -0.50pt 0 #000; }
+.badge { flex: none; width: 4.2in; height: 2.9in; border-radius: 50%; border: 3pt solid var(--gold); background: #fff;
+  outline: 1.6pt dashed #7d838f; outline-offset: 6pt; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4pt; }
+.bw .badge { border-color: #000; outline-color: #000; }
+.badge img { height: 1in; }
+.badge b { font-family: "Title"; font-size: 24pt; color: var(--navy); }
+.bw .badge b { color: #000; }
+.badge .rline { width: 2.3in; height: .3in; }
+.steps { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8pt; }
+.steps div { padding: 8pt; font-size: 10.5pt; line-height: 1.25; }
+.steps i { font-style: normal; display: inline-flex; width: 18pt; height: 18pt; border-radius: 50%; background: var(--red); color: #fff;
+  align-items: center; justify-content: center; font-weight: 800; margin-right: 4pt; }
+.bw .steps i { background: #fff; color: #000; border: 1.4pt solid #000; }
+
+/* gift tags and bookmarks */
+.tags { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 12pt; }
+.tag { position: relative; background: #fff; border-radius: 14pt; padding: 24pt 12pt 10pt; display: flex; flex-direction: column; align-items: center;
+  justify-content: space-between; }
+.tag .hole { position: absolute; top: 8pt; left: 50%; width: 12pt; height: 12pt; margin-left: -6pt; border-radius: 50%; border: 1.4pt solid var(--ink); }
+.tag img { height: .85in; width: 1.1in; }
+.tag .rline { width: 100%; height: .34in; font-size: 11pt; }
+.marks { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14pt; }
+.mark { position: relative; background: #fff; border-radius: 16pt; padding: 30pt 10pt 12pt; display: flex; flex-direction: column; align-items: center;
+  justify-content: space-between; text-align: center; }
+.mark .hole { position: absolute; top: 10pt; left: 50%; width: 13pt; height: 13pt; margin-left: -6.5pt; border-radius: 50%; border: 1.4pt solid var(--ink); }
+.mark img { width: 85%; height: 1.5in; }
+.mark h3 { font-family: "Title"; font-size: 19pt; line-height: 1.12; color: var(--navy); }
+.bw .mark h3 { color: #000; }
+.mark .stars { color: var(--gold); }
+.bw .mark .stars { color: #000; }
+.mark .stars svg { width: 15pt; height: 15pt; }
+.mark .own { width: 100%; font-size: 10pt; font-weight: 600; }
+.mark .own span { display: block; border-bottom: 1.2pt solid var(--ink); height: 20pt; }
+
+/* writing pages */
+.wline.sm { height: .55in; }
+.prompt { padding: 10pt 14pt; display: flex; flex-direction: column; gap: 2pt; }
+.prompt .q { font-weight: 800; font-size: 12.5pt; color: var(--navy); }
+.bw .prompt .q { color: #000; }
+.acro { display: flex; align-items: center; gap: 12pt; }
+.acro .tile { flex: none; width: .9in; height: .9in; font-size: 44pt; }
+.acro .ls { flex: 1 1 0; display: flex; flex-direction: column; }
+.example { flex: none; padding: 8pt 14pt; font-size: 12pt; font-style: italic; line-height: 1.4; }
+.trainv { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+.car { flex: 1 1 0; min-height: 0; position: relative; display: flex; gap: 12pt; align-items: center; background: #fff; border: 2.2pt solid var(--navy);
+  border-radius: 12pt; margin: 0 .35in 18pt; padding: 6pt 14pt; }
+.bw .car { border-color: #000; }
+.car::before, .car::after { content: ""; position: absolute; bottom: -13pt; width: 20pt; height: 20pt; border-radius: 50%; background: var(--red);
+  border: 2pt solid var(--deep); }
+.bw .car::before, .bw .car::after { background: #fff; border-color: #000; }
+.car::before { left: 22%; } .car::after { right: 22%; }
+.car .n { flex: none; }
+.car .ls { flex: 1 1 0; }
+.car.engine { background: var(--cream); justify-content: center; }
+.bw .car.engine { background: #fff; }
+.car.engine img { height: .95in; width: 1.2in; }
+.car.engine b { font-family: "Title"; font-size: 24pt; color: var(--red); }
+.bw .car.engine b { color: #000; }
+.note { flex: 1 1 0; min-height: 0; padding: 14pt 20pt; display: flex; flex-direction: column; justify-content: space-between; }
+.note .top { display: flex; align-items: center; gap: 12pt; }
+.note .top img { height: .85in; width: 1in; }
+.note .top b { font-family: "Title"; font-size: 24pt; color: var(--red); }
+.bw .note .top b { color: #000; }
+
+/* word pages */
+.ws { flex: 1 1 0; display: flex; flex-direction: column; gap: 12pt; }
+.grid { flex: none; align-self: center; display: grid; background: #fff; border: 2.5pt solid var(--navy); border-radius: 12pt; padding: 10pt; gap: 0; }
+.bw .grid { border-color: #000; }
+.grid b { display: flex; align-items: center; justify-content: center; font-family: "Title"; font-weight: 700; color: var(--ink); }
+.bank { flex: 1 1 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8pt; }
+.bank div { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4pt; padding: 6pt; }
+.bank img { height: .62in; max-width: 90%; }
+.bank span { font-family: "Title"; font-weight: 700; font-size: 16pt; letter-spacing: .08em; color: var(--navy); }
+.bank.txt span { font-size: 12.5pt; letter-spacing: .04em; white-space: nowrap; }
+.bw .bank span { color: #000; }
+.bank .box { width: 12pt; height: 12pt; border: 1.2pt solid var(--ink); border-radius: 3pt; display: inline-block; vertical-align: middle; margin-right: 4pt; }
+.bigstar { height: .62in; width: .62in; fill: var(--gold); stroke: var(--deep); stroke-width: .8; }
+.bw .bigstar { fill: #fff; stroke: #000; }
+.xw { flex: none; align-self: center; display: grid; gap: 0; }
+.xw i { position: relative; font-style: normal; }
+.xw i.on { background: #fff; border: 1.4pt solid var(--ink); margin: -.7pt; }
+.xw i sup { position: absolute; left: 2pt; top: 1pt; font-size: 8.5pt; font-weight: 800; color: var(--red); line-height: 1; }
+.bw .xw i sup { color: #000; }
+.xw i b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: "Hand"; font-size: 15pt; color: var(--navy); }
+.clues { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12pt; }
+.clues > div { padding: 8pt 12pt; display: flex; flex-direction: column; justify-content: space-evenly; }
+.clue { display: flex; align-items: center; gap: 8pt; font-size: 12pt; font-weight: 600; }
+.clue img { height: .58in; width: .8in; }
+.clue .num { flex: none; width: 22pt; height: 22pt; border-radius: 50%; background: var(--red); color: #fff; display: flex; align-items: center;
+  justify-content: center; font-weight: 800; font-size: 11pt; }
+.bw .clue .num { background: #fff; color: #000; border: 1.4pt solid #000; }
+.scr { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 10pt; }
+.scr > div { display: flex; align-items: center; gap: 10pt; padding: 6pt 12pt; }
+.scr img { flex: none; height: .7in; width: .8in; }
+.scr .r { flex: 1 1 0; display: flex; flex-direction: column; gap: 6pt; }
+.scr .tile { width: .3in; height: .34in; font-size: 14pt; margin-right: 2pt; }
+.scr .rline { height: .36in; }
+.cars { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 22pt 10pt; padding: 14pt 8pt 24pt; }
+.cars .car { margin: 0; height: .85in; flex: none; justify-content: center; font-family: "Title"; font-size: 21pt; color: var(--navy); }
+.bw .cars .car { color: #000; }
+.abc { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 0 22pt; padding: 6pt 14pt 12pt; }
+.abc .rline { height: auto; font-size: 15pt; }
+.trace { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; }
+.trace > div { display: flex; align-items: center; gap: 14pt; }
+.trace img { flex: none; height: .8in; width: 1in; }
+.trace .ls { flex: 1 1 0; }
+.trace .tw { position: absolute; left: 6pt; bottom: -1pt; font-family: "Title"; font-weight: 400; font-size: 31pt; line-height: 1;
+  color: #fff; letter-spacing: .14em; text-shadow: 1.00pt 0.00pt 0 #9aa0ad, 0.92pt 0.38pt 0 #9aa0ad, 0.71pt 0.71pt 0 #9aa0ad, 0.38pt 0.92pt 0 #9aa0ad, 0.00pt 1.00pt 0 #9aa0ad, -0.38pt 0.92pt 0 #9aa0ad, -0.71pt 0.71pt 0 #9aa0ad, -0.92pt 0.38pt 0 #9aa0ad, -1.00pt 0.00pt 0 #9aa0ad, -0.92pt -0.38pt 0 #9aa0ad, -0.71pt -0.71pt 0 #9aa0ad, -0.38pt -0.92pt 0 #9aa0ad, -0.00pt -1.00pt 0 #9aa0ad, 0.38pt -0.92pt 0 #9aa0ad, 0.71pt -0.71pt 0 #9aa0ad, 0.92pt -0.38pt 0 #9aa0ad; }
+
+/* math & logic */
+.spy { flex: 1 1 0; min-height: 0; position: relative; background: #fff; }
+.spy img { position: absolute; }
+.count { flex: none; display: grid; grid-template-columns: repeat(6, 1fr); gap: 8pt; }
+.count div { display: flex; flex-direction: column; align-items: center; gap: 4pt; padding: 6pt; }
+.count img { height: .55in; width: .8in; }
+.graph { flex: 1 1 0; min-height: 0; display: grid; gap: 0; padding: 10pt 14pt 8pt 6pt; }
+.graph .y { font-size: 11pt; font-weight: 800; display: flex; align-items: center; justify-content: flex-end; padding-right: 6pt; }
+.graph .c { border: 1.2pt solid var(--ink); margin: -.6pt; background: #fff; }
+.graph .x { display: flex; justify-content: center; align-items: center; padding-top: 4pt; }
+.graph .x img { height: .55in; width: .8in; }
+.strip img { height: .5in; width: .6in; }
+.ntrain { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: repeat(5, 1fr); grid-auto-rows: 1fr; gap: 26pt 10pt; padding: 12pt 10pt 30pt; }
+.ntrain .car { margin: 0; justify-content: center; font-family: "Title"; font-size: 30pt; color: var(--navy); }
+.bw .ntrain .car { color: #000; }
+.ntrain .car .boxn { width: .66in; height: .58in; font-family: "Hand"; font-size: 18pt; }
+.probs { flex: 1 1 0; min-height: 0; display: grid; gap: 10pt; }
+.probs > div { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6pt; padding: 6pt; }
+.probs .eq { font-family: "Title"; font-weight: 700; color: var(--navy); white-space: nowrap; }
+.bw .probs .eq { color: #000; }
+.dots { display: flex; gap: 3pt; flex-wrap: wrap; justify-content: center; max-width: 2in; }
+.dots i { width: 11pt; height: 11pt; border-radius: 50%; background: var(--red); }
+.dots i.b { background: var(--navy); }
+.bw .dots i { background: #000; }
+.bw .dots i.b { background: #fff; border: 1.4pt solid #000; }
+.clocks { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 1fr; gap: 10pt; }
+.clocks > div { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6pt; padding: 6pt; }
+.clocks svg { width: 1.45in; height: 1.45in; }
+.clocks .t { font-family: "Title"; font-size: 15pt; color: var(--navy); }
+.bw .clocks .t { color: #000; }
+.pat { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 10pt; }
+.pat > div { flex: 1 1 0; display: flex; align-items: center; justify-content: space-between; padding: 4pt 10pt; }
+.pat img { height: .66in; width: .7in; }
+.pat .blank { width: .74in; height: .74in; border: 2pt dashed var(--red); border-radius: 10pt; background: #fff; }
+.bw .pat .blank { border-color: #000; }
+.maze { flex: 1 1 0; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 6pt; padding: 8pt; }
+.maze .end { display: flex; flex-direction: column; align-items: center; font-size: 10.5pt; font-weight: 800; letter-spacing: .06em; text-align: center; }
+.maze .end img { height: .75in; width: .8in; }
+.maze .s { align-self: flex-start; }
+.maze .e { align-self: flex-end; }
+
+/* reading and play */
+.story { flex: none; padding: 10pt 16pt; font-size: 12.5pt; line-height: 1.4; }
+.story p + p { margin-top: 5pt; }
+.story h2 { font-family: "Title"; font-size: 20pt; color: var(--red); text-align: center; margin-bottom: 4pt; }
+.bw .story h2 { color: #000; }
+.qs { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 4pt 4pt 0; }
+.qs .q { font-weight: 800; font-size: 12.5pt; }
+.opts { display: flex; gap: 18pt; margin-top: 4pt; font-size: 12.5pt; }
+.opts span::before { content: ""; display: inline-block; width: 11pt; height: 11pt; border: 1.4pt solid var(--ink); border-radius: 50%;
+  margin-right: 5pt; vertical-align: -1pt; }
+.opts span.pick::before { background: var(--ink); }
+.quad { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 12pt; }
+.quad > div { display: flex; flex-direction: column; padding: 10pt; gap: 6pt; }
+.quad .q { font-weight: 800; font-size: 13pt; color: var(--navy); }
+.bw .quad .q { color: #000; }
+.panel { position: relative; align-items: center; justify-content: center; text-align: center; }
+.panel img { height: 1.3in; width: 1.7in; }
+.panel p { font-size: 13pt; font-weight: 600; }
+.glue { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10pt; margin-top: 12pt; }
+.glue div { height: 1.25in; border: 2pt solid var(--navy); border-radius: 12pt; background: #fff; position: relative; }
+.bw .glue div { border-color: #000; }
+.glue i { position: absolute; left: 7pt; top: 4pt; font-style: normal; font-family: "Title"; font-size: 18pt; color: var(--red); }
+.bw .glue i { color: #000; }
+.bingo { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; background: #fff; border: 3pt solid var(--red); border-radius: 16pt; padding: 8pt 10pt 10pt; }
+.bw .bingo { border-color: #000; }
+.bingo h3 { flex: none; display: flex; justify-content: space-between; align-items: center; font-family: "Title"; font-size: 19pt; color: var(--red); padding: 0 4pt 6pt; }
+.bw .bingo h3 { color: #000; }
+.bingo h3 small { font-family: "Body"; font-size: 10.5pt; color: var(--muted); }
+.bingo .g { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 0; }
+.bingo .g div { min-height: 0; border: 1.6pt solid var(--navy); margin: -.8pt; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2pt; overflow: hidden; }
+.bw .bingo .g div { border-color: #000; }
+.bingo .g img { height: 62%; width: 80%; }
+.bingo .g span { font-size: 10pt; font-weight: 600; }
+.bingo .g .free { font-family: "Title"; font-size: 14pt; color: var(--red); }
+.bw .bingo .g .free { color: #000; }
+.calls { flex: none; display: grid; grid-template-columns: repeat(7, 1fr); gap: 6pt; margin-top: 8pt; }
+.calls div { background: #fff; border: 1.4pt dashed #7d838f; border-radius: 8pt; display: flex; flex-direction: column; align-items: center; padding: 5pt 2pt; gap: 2pt; }
+.bw .calls div { border-color: #000; }
+.calls img { height: .5in; width: .7in; }
+.calls span { font-size: 10pt; font-weight: 600; text-align: center; line-height: 1.1; }
+.wyr { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 10pt; }
+.wyr > div { display: flex; flex-direction: column; justify-content: center; gap: 5pt; padding: 8pt 12pt; }
+.wyr .k { font-size: 10.5pt; font-weight: 800; letter-spacing: .1em; color: var(--red); text-transform: uppercase; }
+.bw .wyr .k { color: #000; }
+.wyr .o { font-size: 13pt; font-weight: 600; display: flex; align-items: center; gap: 6pt; }
+.wyr .o::before { content: ""; flex: none; width: 13pt; height: 13pt; border: 1.6pt solid var(--ink); border-radius: 3pt; }
+.wyr .or { font-family: "Title"; font-size: 12pt; color: var(--navy); padding-left: 19pt; }
+.bw .wyr .or { color: #000; }
+.roll { flex: none; width: 100%; border-collapse: collapse; background: #fff; font-size: 11pt; }
+.roll th, .roll td { border: 1.2pt solid var(--ink); padding: 3pt 5pt; text-align: center; }
+.roll th { font-family: "Title"; font-size: 12pt; background: var(--navy); color: #fff; }
+.bw .roll th { background: #fff; color: #000; }
+.roll td:first-child { width: .55in; }
+.die { width: .34in; height: .34in; vertical-align: middle; }
+
+/* finish */
+.cert { flex: 1 1 0; min-height: 0; background: #fff; border: 5pt double var(--gold); outline: 2pt solid var(--navy); outline-offset: -14pt;
+  border-radius: 6pt; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; text-align: center; padding: .45in .55in; }
+.bw .cert { border-color: #000; outline-color: #000; }
+.cert .k { font-size: 12pt; font-weight: 800; letter-spacing: .3em; color: var(--red); }
+.cert h2 { font-family: "Title"; font-size: 40pt; line-height: 1.05; color: var(--navy); }
+.cert p { font-size: 14pt; line-height: 1.45; }
+.cert .who { width: 80%; border-bottom: 1.6pt solid var(--ink); height: .55in; display: flex; align-items: flex-end; justify-content: center; }
+.cert .who em { font-family: "Hand"; font-style: normal; font-size: 24pt; color: var(--navy); }
+.cert .sig { display: flex; gap: .6in; width: 90%; }
+.cert .sig div { flex: 1 1 0; border-top: 1.4pt solid var(--ink); padding-top: 4pt; font-size: 11pt; font-weight: 600; }
+.cert .seal { width: 1.5in; height: 1.5in; border-radius: 50%; background: var(--gold); border: 3pt solid var(--deep); display: flex;
+  align-items: center; justify-content: center; }
+.bw .cert .seal { background: #fff; border-color: #000; }
+.cert .seal img { height: .95in; width: 1.1in; }
+.bw .cert h2, .bw .cert .k { color: #000; }
+.rate { flex: none; display: flex; align-items: center; justify-content: center; gap: 10pt; padding: 10pt; }
+.rate svg { width: .62in; height: .62in; fill: #fff; stroke: var(--gold); stroke-width: 1.4; }
+.bw .rate svg { stroke: #000; }
+.rate b { font-size: 12.5pt; margin-right: 8pt; }
+.ans { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10pt; align-content: start; }
+.ans > div { padding: 8pt 12pt; font-size: 11pt; line-height: 1.4; }
+.ans .wide { grid-column: span 2; }
+.ans .h2 { font-size: 13pt; margin-bottom: 4pt; }
+.mini { display: grid; gap: 0; margin-top: 2pt; }
+.mini b { display: flex; align-items: center; justify-content: center; font-family: "Title"; font-weight: 700; color: #9aa0ad; }
+.mini b.hit { color: #fff; background: var(--red); border-radius: 3pt; }
+.bw .mini b { color: #777; }
+.bw .mini b.hit { color: #000; background: #fff; box-shadow: inset 0 0 0 1.3pt #000; }   /* outlined, saves ink */
+.ans ol { padding-left: 18pt; }
+</style>
+</head>
+<body class="{{ 'bw' if bw else 'color' }}">
+{%- macro star(cls="st") %}<svg class="{{ cls }}" viewBox="0 0 24 24"><path d="M12 1.8l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.9l-6.4 3.5 1.4-7.1-5.3-5 7.2-.9z"/></svg>{% endmacro %}
+{%- macro head(p) %}
+<div class="head">
+  <div class="ico"><img src="{{ p.icon }}" alt=""></div>
+  <div class="tx"><div class="sec">{{ p.section }}</div><h1>{{ p.title }}</h1></div>
+  {%- if p.level != "K-3" %}<div class="lvl">{{ star() }}{% if p.level != "K-1" %}{{ star() }}{% endif %}<small>{{ p.level }}</small></div>{% endif %}
+</div>
+{%- endmacro %}
+{%- macro foot(p) %}<div class="foot"><span><b>Christmas Train Adventure Book</b></span><span>{{ p.number }} / {{ total }}</span></div>{% endmacro %}
+{%- macro fill(text) %}{% if sample and text %}<em>{{ text }}</em>{% endif %}{% endmacro %}
+{%- macro wl(label="", cls="", text="") %}<div class="wline {{ cls }}">{% if label %}<span class="p">{{ label }}</span>{% endif %}<i class="t"></i><i class="m"></i><i class="b"></i>{% if sample and text %}<em style="position:absolute;left:{{ (label | length * 0.095 + 0.15) | round(2) if label else 0.1 }}in;bottom:2pt">{{ text }}</em>{% endif %}</div>{% endmacro %}
+{%- macro rl(label="", text="") %}<div class="rline">{% if label %}<span>{{ label }}</span>{% endif %}{{ fill(text) }}</div>{% endmacro %}
+{%- macro ic(src, cls="") %}<img class="ic {{ cls }}" src="{{ src }}" alt="">{% endmacro %}
+{%- macro clock(h, m, hands=True) %}<svg viewBox="-50 -50 100 100"><circle r="46" fill="#fff" stroke="{{ '#000' if bw else '#' ~ c.navy }}" stroke-width="3.2"/>
+  {%- for i in range(60) %}<line x1="0" y1="{{ -39 if i % 5 == 0 else -42.5 }}" x2="0" y2="-45" stroke="#000" stroke-width="{{ 1.6 if i % 5 == 0 else 0.6 }}" transform="rotate({{ i * 6 }})"/>{% endfor %}
+  {%- for n in range(1, 13) %}<text x="{{ clock_xy[n][0] }}" y="{{ clock_xy[n][1] }}" text-anchor="middle" font-family="Title" font-weight="700" font-size="11" fill="#000">{{ n }}</text>{% endfor %}
+  {%- if hands %}<line x1="0" y1="0" x2="0" y2="-20" stroke="{{ '#000' if bw else '#' ~ c.red }}" stroke-width="4.2" stroke-linecap="round" transform="rotate({{ (h % 12) * 30 + m * 0.5 }})"/>
+  <line x1="0" y1="0" x2="0" y2="-33" stroke="#000" stroke-width="2.6" stroke-linecap="round" transform="rotate({{ m * 6 }})"/>{% endif %}
+  <circle r="3" fill="#000"/></svg>{% endmacro %}
+{%- macro die(n) %}<svg class="die" viewBox="0 0 30 30"><rect x="1.5" y="1.5" width="27" height="27" rx="5" fill="#fff" stroke="#000" stroke-width="1.8"/>
+  {%- for x, y in dice[n] %}<circle cx="{{ x }}" cy="{{ y }}" r="2.8" fill="#000"/>{% endfor %}</svg>{% endmacro %}
+{%- macro wsgrid(g, cell, pt, hits=None, cls="grid") %}<div class="{{ cls }}" style="grid-template-columns: repeat({{ g | length }}, {{ cell }}in); grid-auto-rows: {{ cell }}in;">
+  {%- for row in g %}{% set r = loop.index0 %}{% for ch in row %}<b {% if hits is not none and (r ~ "," ~ loop.index0) in hits %}class="hit"{% endif %} style="font-size: {{ pt }}pt">{{ ch }}</b>{% endfor %}{% endfor %}</div>{% endmacro %}
+{%- macro mazesvg(mz, path=False) %}<svg width="{{ mz.w }}in" height="{{ mz.h }}in" viewBox="-2 -2 {{ mz.cols * 10 + 4 }} {{ mz.rows * 10 + 4 }}">
+  {%- if path %}<polyline points="{{ mz.path_points }}" fill="none" stroke="{{ '#000' if bw else '#' ~ c.red }}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" {% if bw %}stroke-dasharray="1 4"{% endif %}/>{% endif %}
+  <path d="{{ mz.d }}" stroke="{{ '#000' if bw else '#' ~ c.navy }}" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>{% endmacro %}
+
+{%- for p in pages %}
+{%- if p.kind == "cover" %}
+<section class="page cover" id="pg-{{ p.key }}"><span class="mk">{{ p.marker }}</span>
+  <img class="bg" src="{{ p.img }}" alt="">
+  <div class="plate"><div class="kicker">ALL ABOARD!</div><h1>My Christmas Train<br>Adventure Book</h1>
+    <div class="ribbon">Write · Solve · Color · Play</div></div>
+  <div class="owner">This book belongs to <span>{{ fill(p.child) }}</span></div>
+</section>
+{%- elif p.kind == "cover-bw" %}
+<section class="page cbw" id="pg-{{ p.key }}"><span class="mk">{{ p.marker }}</span>
+  <div class="sk" style="width: {{ p.sketch.w }}in; height: {{ p.sketch.h }}in"><img src="{{ p.img }}" alt="">
+    <h1>My Christmas Train<br>Adventure Book</h1></div>
+</section>
+{%- elif p.kind == "letter" %}
+<section class="page letter" id="pg-{{ p.key }}"><span class="mk">{{ p.marker }}</span>
+  <img class="frame" src="{{ p.frame }}" alt="">
+  <div class="in"><h1>Dear Santa,</h1><div class="lvl">{{ star() }}{% if p.level != "K-1" %}{{ star() }}{% endif %} {{ "K-1" if p.level == "K-1" else "GRADES 2-3" }}</div>
+    <div class="lines">
+      {%- for line in p.lines %}{{ wl(line, "", p.fills[loop.index0]) }}{% endfor %}
+    </div></div>
+</section>
+{%- elif p.kind == "poster" %}
+<section class="page cover" id="pg-{{ p.key }}"><span class="mk">{{ p.marker }}</span><img class="bg" src="{{ p.img }}" alt=""></section>
+{%- else %}
+<section class="page" id="pg-{{ p.key }}" {% if not bw %}style="--tint:#{{ p.tint }}"{% endif %}><span class="mk">{{ p.marker }}</span><div class="inner">
+  {{ head(p) }}
+  {%- if p.name %}<div class="name">{{ p.name }} <span>{{ fill(p.child) }}</span></div>{% endif %}
+  <div class="body">
+{%- if p.kind == "guide" %}
+    <div class="lead card" style="padding: 8pt 14pt; font-size: 11.5pt">{{ p.intro }}</div>
+    <div class="h2" style="margin: 8pt 0 4pt">What's inside <span class="small">(click a page name to jump to it)</span></div>
+    <div class="toc card">
+      {%- for s in p.toc %}<div><b>{{ s.name }} · {{ s.first }}-{{ s.last }}</b>{% for e in s.entries %}<a href="#pg-{{ e.first }}">{{ e.label }}</a>{% if e.links %} ({% for l in e.links %}<a href="#pg-{{ l.key }}">{{ l.sub }}</a>{% if not loop.last %}, {% endif %}{% endfor %}){% endif %}{% if not loop.last %} · {% endif %}{% endfor %}</div>{% endfor %}
+    </div>
+    <div class="col2 grow" style="margin-top: 10pt; grid-template-columns: 1fr 1.35fr">
+      <div class="card tipl"><div class="h2">How to use this book</div>{% for t, d in p.tips %}<p><b>{{ t }}:</b> {{ d }}</p>{% endfor %}</div>
+      <div class="card tipl"><div class="h2">A Christmas train day</div><table class="sched">{% for t, a, d in p.schedule %}<tr><td>{{ t }}</td><td><b>{{ a }}</b><br>{{ d }}</td></tr>{% endfor %}</table></div>
+    </div>
+{%- elif p.kind == "tickets" %}
+    <div class="tickets">
+      {%- for t in range(p.count) %}
+      <div class="ticket"><img src="{{ p.ticket }}" alt="">
+        <div class="win"><div class="adm">ADMIT ONE</div><div class="to">TO THE NORTH POLE</div>
+          {%- for f in p.fields %}<div class="fld">{{ f }} <span></span></div>{% endfor %}</div></div>
+      {%- endfor %}
+    </div>
+    <div class="tip card"><svg class="sc" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></svg><span>{{ p.tip }}</span></div>
+{%- elif p.kind == "passport" %}
+    <div class="card pass"><div class="photo">DRAW YOURSELF</div>
+      <div class="f">{% for f in p.fields %}{{ rl(f ~ ":", p.fills[loop.index0]) }}{% endfor %}</div></div>
+    <div class="h2" style="margin: 12pt 0 0">Station stamps <span class="small">Color a stamp each time you finish a car of the book!</span></div>
+    <div class="card stamps" style="margin-top: 8pt">{% for s in p.stamps %}<div class="stamp">{{ ic(s.img) }}<b>{{ s.name }}</b><small>stop {{ loop.index }}</small></div>{% endfor %}</div>
+{%- elif p.kind == "headband" %}
+    {%- for b in p.bands %}<div class="band" style="margin-bottom: 10pt"><div class="glue">GLUE {{ b.label }}</div><div class="run">
+      {{ ic(b.icons[0]) }}<span class="w">{{ b.word }}</span>{{ ic(b.icons[1]) }}</div></div>{% endfor %}
+    <div class="grow" style="display: flex; align-items: center; justify-content: center;"><div class="badge">{{ ic(p.badge_icon) }}<b>Conductor</b>{{ rl("", p.child) }}</div></div>
+    <div class="steps">{% for s in p.steps %}<div class="card"><i>{{ loop.index }}</i>{{ s }}</div>{% endfor %}</div>
+{%- elif p.kind == "gift-tags" %}
+    <div class="tags">{% for t in p.tags %}<div class="tag cut"><i class="hole"></i>{{ ic(t) }}<div style="width: 100%">{{ rl("To:", p.to) }}{{ rl("From:", p.child) }}</div></div>{% endfor %}</div>
+{%- elif p.kind == "bookmarks" %}
+    <div class="marks">{% for m in p.marks %}<div class="mark cut"><i class="hole"></i>{{ ic(m.img) }}<h3>{{ m.text }}</h3>
+      <div class="stars">{{ star() }}{{ star() }}{{ star() }}</div><div class="own">This bookmark belongs to<span>{{ fill(p.child) }}</span></div></div>{% endfor %}</div>
+{%- elif p.kind == "story-k1" %}
+    <div class="draw" style="flex: 1.25 1 0"><span class="cap">Draw your train adventure</span></div>
+    <div style="margin-top: 10pt">{% for s in p.starters %}{{ wl(s, "sm", p.fills[loop.index0]) }}{{ wl("", "sm") }}{% endfor %}</div>
+{%- elif p.kind == "story-23" %}
+    <div class="draw" style="flex: .62 1 0"><span class="cap">Draw your favorite moment</span></div>
+    {%- for q in p.prompts %}<div class="prompt card" style="margin-top: 9pt"><div class="q">{{ q }}</div>{{ rl("", p.fills[loop.index0]) }}{{ rl() }}{{ rl() }}</div>{% endfor %}
+{%- elif p.kind == "if-i-rode" %}
+    <div class="lead">Imagine a magic train stops at your door on Christmas Eve. <b>Finish each sentence.</b></div>
+    <div class="col2" style="margin-top: 10pt">{% for q in p.prompts %}<div class="prompt card"><div class="q">{{ q }}...</div>{{ rl("", p.fills[loop.index0]) }}{{ rl() }}{{ rl() }}</div>{% endfor %}</div>
+    <div class="draw" style="margin-top: 12pt"><span class="cap">Draw what you see out the train window</span></div>
+{%- elif p.kind == "acrostic" %}
+    <div class="example card"><b>Example:</b> {% for l in p.example %}{{ l }}{% if not loop.last %}<br>{% endif %}{% endfor %}</div>
+    <div class="grow" style="display: flex; flex-direction: column; justify-content: space-between; margin-top: 12pt">
+      {%- for ch in p.letters %}<div class="acro"><span class="tile">{{ ch }}</span><div class="ls">{{ rl("", p.fills[loop.index0]) }}{{ rl() }}</div></div>{% endfor %}</div>
+{%- elif p.kind == "wish-list" %}
+    <div class="trainv">
+      <div class="car engine">{{ ic(p.engine) }}<b>My Wish List Train</b></div>
+      {%- for i in range(p.cars) %}<div class="car"><span class="tile n" style="width: .55in; height: .55in; font-size: 22pt">{{ i + 1 }}</span><div class="ls">{{ rl("", p.fills[i]) }}{{ rl() }}</div></div>{% endfor %}
+    </div>
+{%- elif p.kind == "thank-you" %}
+    {%- for n in range(2) %}<div class="note card cut" {% if n %}style="margin-top: 14pt"{% endif %}><div class="top">{{ ic(p.icons[n]) }}<b>Thank You, Conductor!</b></div>
+      {%- for l in p.lines %}{{ rl(l, p.fills[loop.index0] if n == 0 else "") }}{% endfor %}</div>{% endfor %}
+{%- elif p.kind == "wordsearch" %}
+    <div class="ws">{{ wsgrid(p.grid, p.cell, p.letter_pt) }}
+    <div class="bank {{ '' if p.pictures else 'txt' }}">
+      {%- for w in p.bank %}<div class="card">{% if p.pictures %}{% if w.img %}{{ ic(w.img) }}{% else %}{{ star("bigstar") }}{% endif %}{% endif %}
+        <span><i class="box"></i>{{ w.word }}</span></div>{% endfor %}
+    </div></div>
+{%- elif p.kind == "crossword" %}
+    <div class="lead">Look at each picture. Write its name in the boxes that start with the same number.</div>
+    <div class="xw" style="margin: 10pt 0; grid-template-columns: repeat({{ p.cols }}, {{ p.cell }}in); grid-auto-rows: {{ p.cell }}in;">
+      {%- for cell in p.cells %}<i {% if cell.on %}class="on"{% endif %}>{% if cell.num %}<sup>{{ cell.num }}</sup>{% endif %}{% if sample and cell.on %}<b>{{ cell.ch }}</b>{% endif %}</i>{% endfor %}</div>
+    <div class="clues">{% for side in p.clues %}<div class="card"><div class="h2">{{ side.name }}</div>
+      {%- for e in side.entries %}<div class="clue"><span class="num">{{ e.number }}</span>{{ ic(e.img) }}<span>{{ e.length }} letters</span></div>{% endfor %}</div>{% endfor %}</div>
+{%- elif p.kind == "scramble" %}
+    <div class="lead">Unscramble the letters to name each picture. Write the word on the line.</div>
+    <div class="scr" style="margin-top: 10pt">{% for s in p.entries %}<div class="card">{{ ic(s.img) }}<div class="r"><div>{% for ch in s.mixed %}<span class="tile">{{ ch }}</span>{% endfor %}</div>{{ rl("", s.word) }}</div></div>{% endfor %}</div>
+{%- elif p.kind == "abc-order" %}
+    <div class="lead">These train cars got mixed up! Write the words in <b>ABC order</b>. Look at the first letter of each word.</div>
+    <div class="cars card" style="margin-top: 10pt">{% for w in p.words %}<div class="car">{{ w }}</div>{% endfor %}</div>
+    <div class="abc card" style="margin-top: 12pt">{% for w in p.order %}{{ rl(loop.index ~ ".", w) }}{% endfor %}</div>
+{%- elif p.kind == "trace" %}
+    <div class="lead">Trace each word, then write it on your own.</div>
+    <div class="trace" style="margin-top: 8pt">{% for t in p.entries %}<div>{{ ic(t.img) }}<div class="ls"><div class="wline sm"><i class="t"></i><i class="m"></i><i class="b"></i><span class="tw">{{ t.word }}</span></div>{{ wl("", "sm", t.word) }}</div></div>{% endfor %}</div>
+{%- elif p.kind == "i-spy" %}
+    <div class="lead">I spy with my little eye... <b>Count each picture</b> and write the number in its box.</div>
+    <div class="spy card" style="margin-top: 10pt">{% for s in p.spots %}<img class="ic" src="{{ s.img }}" style="left: {{ s.x }}%; top: {{ s.y }}%; width: {{ s.w }}%; height: {{ s.h }}%; transform: rotate({{ s.a }}deg)" alt="">{% endfor %}</div>
+    <div class="count" style="margin-top: 10pt">{% for k in p.count %}<div class="card">{{ ic(k.img) }}<span class="boxn">{{ fill(k.n) }}</span></div>{% endfor %}</div>
+{%- elif p.kind == "graph" %}
+    <div class="lead">Count each picture on the train cars. <b>Color one box</b> for each one you count.</div>
+    <div class="card strip" style="margin-top: 8pt; padding: 8pt; display: flex; flex-wrap: wrap; gap: 4pt 8pt; justify-content: center">{% for k in p.strip %}{{ ic(k) }}{% endfor %}</div>
+    <div class="graph card" style="margin-top: 10pt; grid-template-columns: .45in repeat({{ p.cols | length }}, 1fr); grid-template-rows: repeat({{ p.max }}, 1fr) .7in;">
+      {%- for r in range(p.max, 0, -1) %}<div class="y">{{ r }}</div>{% for col in p.cols %}<div class="c" {% if sample and col.n >= r %}style="background: {{ '#000' if bw else '#' ~ c.gold }}"{% endif %}></div>{% endfor %}{% endfor %}
+      <div></div>{% for col in p.cols %}<div class="x">{{ ic(col.img) }}</div>{% endfor %}</div>
+{%- elif p.kind == "number-train" %}
+    <div class="lead">Count from 1 to {{ p.total }} along the train cars. <b>Write the missing numbers.</b></div>
+    <div class="ntrain card" style="margin-top: 10pt">{% for n in p.numbers %}<div class="car">{% if n.show %}{{ n.n }}{% else %}<span class="boxn">{{ fill(n.n) }}</span>{% endif %}</div>{% endfor %}</div>
+{%- elif p.kind == "addition" %}
+    <div class="lead">Count the red and blue passengers in each car. <b>Add them up!</b></div>
+    <div class="probs" style="margin-top: 10pt; grid-template-columns: repeat(3, 1fr)">{% for q in p.problems %}<div class="card"><div class="dots">{% for i in range(q.a) %}<i></i>{% endfor %}{% for i in range(q.b) %}<i class="b"></i>{% endfor %}</div>
+      <div class="eq" style="font-size: 22pt">{{ q.a }} + {{ q.b }} = <span class="boxn">{{ fill(q.ans) }}</span></div></div>{% endfor %}</div>
+{%- elif p.kind == "add-subtract" %}
+    <div class="lead">Help the conductor check the tickets. <b>Add or subtract.</b></div>
+    <div class="probs" style="margin-top: 10pt; grid-template-columns: repeat(4, 1fr)">{% for q in p.problems %}<div class="card"><div class="eq" style="font-size: 20pt">{{ q.a }} {{ "+" if q.op == "+" else "−" }} {{ q.b }} =</div><span class="boxn" style="width: .7in">{{ fill(q.ans) }}</span></div>{% endfor %}</div>
+{%- elif p.kind == "clocks" %}
+    <div class="lead">Read each station clock and <b>write the time</b>. Then draw the hands on the last two clocks.</div>
+    <div class="clocks" style="margin-top: 10pt">{% for k in p.read %}<div class="card" style="grid-column: span 2">{{ clock(k.h, k.m) }}<div class="t">{% if sample %}{{ k.text }}{% else %}______ : ______{% endif %}</div></div>{% endfor %}
+      {%- for k in p.draw %}<div class="card" style="grid-column: span 2">{{ clock(k.h, k.m, sample) }}<div class="t">Draw {{ k.text }}</div></div>{% endfor %}</div>
+{%- elif p.kind == "patterns" %}
+    <div class="lead">What comes next? <b>Draw the next two pictures</b> in each pattern train.</div>
+    <div class="pat" style="margin-top: 10pt">{% for row in p.rows %}<div class="card">{% for k in row.shown %}{{ ic(k) }}{% endfor %}{% for k in row.next %}{% if sample %}{{ ic(k) }}{% else %}<span class="blank"></span>{% endif %}{% endfor %}</div>{% endfor %}</div>
+{%- elif p.kind == "maze" %}
+    <div class="lead">Help the train find its way through the snowy woods to the North Pole.</div>
+    <div class="maze card" style="margin-top: 10pt"><div class="end s">{{ ic(p.start) }}START</div>{{ mazesvg(p.maze, sample) }}<div class="end e">{{ ic(p.goal) }}NORTH<br>POLE</div></div>
+{%- elif p.kind == "reading" %}
+    <div class="story card"><h2>{{ p.story_title }}</h2>{% for para in p.story %}<p>{{ para }}</p>{% endfor %}</div>
+    <div class="qs" style="margin-top: 8pt">{% for q in p.questions %}<div><div class="q">{{ loop.index }}. {{ q.q }}</div>
+      {%- if q.options %}<div class="opts">{% for o in q.options %}<span {% if sample and loop.index0 == q.answer %}class="pick"{% endif %}>{{ o }}</span>{% endfor %}</div>{% else %}{{ rl("", q.answer) }}{% endif %}</div>{% endfor %}</div>
+{%- elif p.kind == "read-draw" %}
+    <div class="quad">{% for s in p.entries %}<div class="card"><div class="q">{{ loop.index }}. {{ s }}</div><div class="draw" style="border-width: 1.2pt"></div></div>{% endfor %}</div>
+{%- elif p.kind == "sequence" %}
+    <div class="lead">Cut out the 4 pictures. <b>Glue them in order</b> in the boxes at the bottom: what happened first, next, then last?</div>
+    <div class="quad" style="margin-top: 10pt">{% for s in p.panels %}<div class="card cut panel">{{ ic(s.img) }}<p>{{ s.text }}</p></div>{% endfor %}</div>
+    <div class="glue">{% for i in range(4) %}<div><i>{{ i + 1 }}</i></div>{% endfor %}</div>
+{%- elif p.kind == "bingo" %}
+    <div class="{{ 'stack' if p.stacked else 'col2' }} grow">
+    {%- for card in p.cards %}<div class="bingo"><h3>TRAIN BINGO <small>card {{ card.n }}</small></h3><div class="g">
+      {%- for cell in card.cells %}<div>{% if cell %}{{ ic(cell.img) }}<span>{{ cell.label }}</span>{% else %}{{ star("bigstar") }}<b class="free">FREE</b>{% endif %}</div>{% endfor %}</div></div>{% endfor %}</div>
+    {%- if p.calls %}<div class="h2" style="margin-top: 10pt">Calling cards <span class="small">Cut them out, mix them in a hat and call one at a time. Three in a row wins!</span></div>
+    <div class="calls">{% for k in p.calls %}<div>{{ ic(k.img) }}<span>{{ k.label }}</span></div>{% endfor %}</div>{% endif %}
+{%- elif p.kind == "would-you-rather" %}
+    <div class="lead">Check one answer in each box, then tell a friend <b>why</b>.</div>
+    <div class="wyr" style="margin-top: 10pt">{% for a, b in p.entries %}<div class="card"><div class="k">Would you rather...</div><div class="o">{{ a }}</div><div class="or">or</div><div class="o">{{ b }}</div></div>{% endfor %}</div>
+{%- elif p.kind == "roll-draw" %}
+    <div class="lead">Roll a die four times, once for each column. Then <b>draw the train you rolled!</b></div>
+    <table class="roll" style="margin-top: 8pt"><tr><th>Roll</th>{% for name, _ in p.table %}<th>{{ name }}</th>{% endfor %}</tr>
+      {%- for i in range(6) %}<tr><td>{{ die(i + 1) }}</td>{% for _, opts in p.table %}<td>{{ opts[i] }}</td>{% endfor %}</tr>{% endfor %}</table>
+    <div class="draw" style="margin-top: 12pt"><span class="cap">Draw your train here</span></div>
+{%- elif p.kind == "coloring" %}
+    <div class="card grow"><div class="col" style="height: 100%"><img src="{{ p.img }}" alt=""></div></div>
+{%- elif p.kind == "certificate" %}
+    <div class="cert"><div class="k">ALL ABOARD!</div><h2>Certificate<br>of Adventure</h2><p>This certifies that</p><div class="who">{{ fill(p.child) }}</div>
+      <p>rode the Christmas Train all the way to the North Pole<br>and finished every stop of the adventure book.</p>
+      <div class="seal">{{ ic(p.seal) }}</div>
+      <div class="sig"><div>Date</div><div>Conductor</div></div></div>
+{%- elif p.kind == "favorite-part" %}
+    <div class="draw" style="flex: 1.1 1 0"><span class="cap">Draw your favorite part of the train adventure</span></div>
+    <div style="margin-top: 10pt">{{ rl("My favorite part was", p.fills[0]) }}{{ rl("because", p.fills[1]) }}{{ rl() }}</div>
+    <div class="rate card" style="margin-top: 12pt"><b>Color the stars: how was your trip?</b>{% for i in range(p.stars) %}{{ star("") }}{% endfor %}</div>
+{%- elif p.kind == "answers-1" %}
+    <div class="ans">
+      <div class="card"><div class="h2">Word Search K-1 (page {{ p.ws1.n }})</div>{{ wsgrid(p.ws1.grid, 0.3, 12, p.ws1.hits, "mini") }}</div>
+      <div class="card"><div class="h2">Word Search 2-3 (page {{ p.ws2.n }})</div>{{ wsgrid(p.ws2.grid, 0.22, 9, p.ws2.hits, "mini") }}</div>
+      <div class="card"><div class="h2">Picture Crossword (page {{ p.xw.n }})</div><ol>{% for e in p.xw.entries %}<li value="{{ e.number }}">{{ e.word }} ({{ "across" if e.across else "down" }})</li>{% endfor %}</ol></div>
+      <div class="card"><div class="h2">Word Scramble (page {{ p.scr.n }})</div><ol>{% for w in p.scr.words %}<li>{{ w }}</li>{% endfor %}</ol>
+        <div class="h2" style="margin-top: 8pt">ABC Order (page {{ p.abc.n }})</div>{{ p.abc.words | join(", ") }}</div>
+    </div>
+{%- elif p.kind == "answers-2" %}
+    <div class="ans">
+      <div class="card"><div class="h2">I Spy & Count (page {{ p.spy.n }})</div>{% for k in p.spy.entries %}{{ k.label }}: <b>{{ k.n }}</b>{% if not loop.last %} · {% endif %}{% endfor %}</div>
+      <div class="card"><div class="h2">Graph It! (page {{ p.graph.n }})</div>{% for k in p.graph.entries %}{{ k.label }}: <b>{{ k.n }}</b>{% if not loop.last %} · {% endif %}{% endfor %}</div>
+      <div class="card"><div class="h2">Number Train (page {{ p.ntrain.n }})</div>Missing numbers: <b>{{ p.ntrain.missing | join(", ") }}</b></div>
+      <div class="card"><div class="h2">What Time? (page {{ p.clocks.n }})</div>{{ p.clocks.times | join(" · ") }}</div>
+      <div class="card wide"><div class="h2">Train Car Addition (page {{ p.add.n }})</div>{% for q in p.add.entries %}{{ q.a }} + {{ q.b }} = <b>{{ q.ans }}</b>{% if not loop.last %} · {% endif %}{% endfor %}</div>
+      <div class="card wide"><div class="h2">Add & Subtract (page {{ p.addsub.n }})</div>{% for q in p.addsub.entries %}{{ q.a }} {{ "+" if q.op == "+" else "−" }} {{ q.b }} = <b>{{ q.ans }}</b>{% if not loop.last %} · {% endif %}{% endfor %}</div>
+      <div class="card wide"><div class="h2">Pattern Train (page {{ p.pat.n }})</div>{% for r in p.pat.rows %}{{ loop.index }}. {{ r | join(", ") }}{% if not loop.last %} · {% endif %}{% endfor %}</div>
+      <div class="card wide"><div class="h2">Reading & Writing pages</div>Writing, drawing and game pages have no single right answer: praise every idea!</div>
+    </div>
+{%- elif p.kind == "answers-3" %}
+    <div class="ans">
+      <div class="card"><div class="h2">The Midnight Train (page {{ p.read.n }})</div><ol>{% for a in p.read.answers %}<li>{{ a }}</li>{% endfor %}</ol></div>
+      <div class="card"><div class="h2">Story Sequencing (page {{ p.seq.n }})</div><ol>{% for a in p.seq.order %}<li>{{ a }}</li>{% endfor %}</ol></div>
+      <div class="card wide" style="display: flex; flex-direction: column; align-items: center"><div class="h2" style="align-self: flex-start">Maze to the North Pole (page {{ p.mz.n }})</div>{{ mazesvg(p.mz.maze, True) }}</div>
+    </div>
+{%- endif %}
+  </div>
+  {{ foot(p) }}
+</div></section>
+{%- endif %}
+{%- endfor %}
+<script>
+window.zvCheck = () => {
+  const errors = [];
+  document.querySelectorAll(".page").forEach((pg, i) => {
+    const r = pg.getBoundingClientRect();
+    pg.querySelectorAll(".inner > *, .in, .plate, .owner, .sk, .grid, .tickets, .bank, .lines, .cert, .ans > div").forEach(el => {
+      const b = el.getBoundingClientRect();
+      if (b.bottom > r.bottom + 0.5 || b.right > r.right + 0.5) errors.push(`page ${i + 1}: ${el.className} overflows`);
+      if (el.scrollHeight > el.clientHeight + 1 && getComputedStyle(el).overflow !== "visible")
+        errors.push(`page ${i + 1}: ${el.className} content is cut`);
+    });
+    const body = pg.querySelector(".body");
+    if (body) {
+      const bb = body.getBoundingClientRect();
+      body.querySelectorAll("*").forEach(el => {
+        const b = el.getBoundingClientRect();
+        if (b.bottom > bb.bottom + 1 || b.right > bb.right + 1) { errors.push(`page ${i + 1}: ${el.className || el.tagName} runs past the body`); }
+      });
+    }
+  });
+  return { errors };
+};
+</script>
+</body>
+</html>

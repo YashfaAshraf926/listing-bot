@@ -1,0 +1,22 @@
+{% extends "funeral/_base.html" %}
+{% import "mockups/devices.html" as dev %}{% from "funeral/_icons.html" import icon %}{% from "funeral/_art.html" import sprig %}
+{#- 08: headline top left, a tablet (landscape) with the filled Medical Overview at the right, the filled care
+    preferences zoomed in a card at the bottom left, four chips with colored icons beside it. Cream background. -#}
+{% block style %}
+body { background: linear-gradient(160deg, #F7F1E6 0%, #F2E3DC 100%); }
+.tl { position: absolute; left: 80px; top: 90px; width: 520px; }
+.tl .hl { font-size: 100px; white-space: normal; }
+.tl .kicker { margin-bottom: 18px; font-size: 22px; letter-spacing: 4px; color: var(--c2); }
+.tab { position: absolute; left: 600px; top: 90px; }
+.zoom.care { left: 70px; top: 800px; width: 820px; }
+.chips { position: absolute; left: 930px; top: 880px; display: flex; flex-direction: column; gap: 20px; }
+.chip { display: flex; align-items: center; gap: 18px; font-weight: 700; font-size: 30px; }
+.chip .ci { width: 74px; height: 74px; background: #fff; }
+{% endblock %}
+{% block body %}
+{{ sprig(60, 560, 170, -20) }}
+<div class="tl"><div class="kicker">{{ s.kicker | upper }}</div><h1 class="hl" data-headline data-bg="#F6EEE4">{{ s.headline }}</h1></div>
+<div class="tab">{{ dev.tablet(r[d.tablet_render].src, 830, "front", focus="top center", fit="cover") }}</div>
+<div class="zoom care"><img src="{{ r[d.zoom_render].src }}"></div>
+<div class="chips">{% for ic, t in d.chips %}<div class="chip"><span class="ci c{{ [2, 3, 1, 4][loop.index0] }}">{{ icon(ic) }}</span>{{ t }}</div>{% endfor %}</div>
+{% endblock %}

@@ -1,0 +1,104 @@
+# Listing Bot - configuration (no secrets here; secrets go in .env)
+
+brand:
+  shop_name: Your Shop Name   # set BRAND_NAME in .env instead (it wins)
+  # PRD section 3.4 brand tokens
+  primary: "1F3D2B"      # deep forest green
+  accent: "B7892F"       # gold / bronze
+  background: "F3EBDD"   # cream
+  soft_accent: "F4D9C6"  # peach
+  # Supporting neutrals derived from the brand (used for text, borders, tints)
+  ink: "1E2A23"
+  muted: "6E6A60"
+  border: "E2D8C6"
+  surface: "FFFFFF"
+  canvas: "F8F4EC"       # light cream page background
+  input_fill: "FBEADD"   # light peach = "type here" cells
+  primary_tint: "E6ECE7"
+  accent_tint: "F6EEDC"
+  positive: "2F6B45"
+  negative: "A3472E"
+  muted_series: "A9BBAF"  # secondary series, e.g. "Budget" next to "Actual"
+  # Ordered series colours for charts (brand-led, high contrast first)
+  # 15 doughnut colours in slice order. Validated with the dataviz palette
+  # checker: every neighbouring pair (incl. the last->first wrap) differs by
+  # >= 16.6 OKLab dE under normal, protan and deutan vision.
+  # Lightness/chroma "fails" are deliberate: muted brand tones, and every
+  # chart that uses them also has a legend plus a value table.
+  chart_palette:
+    - "1F3D2B"   # forest
+    - "D68C5E"   # apricot
+    - "41505A"   # slate
+    - "B9714F"   # terracotta
+    - "E8B08E"   # peach
+    - "4F8A8B"   # muted teal
+    - "D9AE4E"   # light gold
+    - "9A4F38"   # brick
+    - "9DBBA5"   # pale sage
+    - "8A6420"   # bronze
+    - "A3AE6A"   # olive sage
+    - "5E6F7A"   # blue slate
+    - "B7892F"   # brand gold
+    - "6B4A2F"   # espresso
+    - "7A8F3E"   # olive
+
+typography:
+  # Web-safe font so the file looks the same in Excel, Google Sheets and LibreOffice
+  font: Arial
+
+spreadsheet:
+  default_currency: "$"
+  currency_choices: ["$", "€", "£", "¥", "₹", "A$", "C$", "CHF", "R", "kr"]
+  # Year shown on the month tabs; null = the year shoppers buy for (next year from September on)
+  default_year: null
+
+hero:
+  # hero.png: Dashboard header + KPI cards + charts, landscape (fits laptop mockups)
+  width_px: 3600          # PRD: >= 3000
+  aspect_ratio: "16:10"
+  # hero_full.png: the whole Dashboard including tables
+  full_width_px: 3600
+
+images:
+  # Listing images (PRD 9.3): 10, or 5 for images 01-05 only
+  count: 10
+  size_px: 3000
+
+video:
+  # Etsy listing video (PRD 9.4): 1920x1440 (4:3), silent, 8-10 s in total
+  width: 1920
+  height: 1440
+  fps: 30
+  shot_s: 1.3            # each shot, including its fade in/out
+  last_shot_s: 1.9       # the closing shot: fades in, then holds still for 1.5 s+
+  transition_s: 0.3      # dip through the brand color (no double exposure)
+  min_duration_s: 8
+  max_duration_s: 10
+  # In play order. image = listing image number (card, never cropped);
+  # detail = the product's close-up shot 1 or 2 (a pan or zoom over a real render,
+  # chosen per product in its listing content).
+  shots:
+    - {image: 1}          # thumbnail
+    - {detail: 1}         # close-up 1 (e.g. pan across the dashboard)
+    - {image: 6}          # feature zoom
+    - {image: 8}          # detail pages
+    - {detail: 2}         # close-up 2 (e.g. zoom into a table)
+    - {image: 7}          # sample + blank
+    - {image: 4}          # styled scene (held at the end)
+
+paths:
+  output_dir: output
+  assets_dir: assets
+  data_dir: data
+  logs_dir: logs
+  cache_dir: .cache     # bot-only LibreOffice profile and temp files
+
+libreoffice:
+  # Leave empty to auto-detect soffice (SOFFICE_PATH in .env, PATH, standard
+  # install folders). Set an absolute path here only if detection fails.
+  soffice_path: ""
+  timeout_seconds: 180
+
+sample_data:
+  # Fixed seed so the Sample file is identical on every run
+  seed: 2027

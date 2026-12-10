@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+{#- Savings Challenge Bundle: every page of one paper size (savings_design.pages). Sage + gold on warm white,
+    Playfair Display ("Serif") headings, Jost body, Playwrite US Trad for the Sample's handwriting.
+    Sizes are in pt times --s (A5 = 0.78), never below the print minimums. Each page has an id (p-N) so the
+    contents page and every footer link work in PDF readers, and a 1 pt invisible marker for the listing
+    renders. zvCheck (bottom) reports any text or block that overflows its box. -#}
+{% from "printables/savings/icons.html" import icon %}
+{% set S = paper.scale %}
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ title }}</title>
+<style>
+@font-face { font-family: "Serif"; src: url("{{ fonts }}/{{ font_files.serif.semibold }}"); font-weight: 600; }
+@font-face { font-family: "Serif"; src: url("{{ fonts }}/{{ font_files.serif.regular }}"); font-weight: 400; }
+@font-face { font-family: "Serif"; src: url("{{ fonts }}/{{ font_files.serif.italic }}"); font-weight: 400; font-style: italic; }
+@font-face { font-family: "Sans"; src: url("{{ fonts }}/{{ font_files.sans.regular }}"); font-weight: 400; }
+@font-face { font-family: "Sans"; src: url("{{ fonts }}/{{ font_files.sans.medium }}"); font-weight: 500; }
+@font-face { font-family: "Sans"; src: url("{{ fonts }}/{{ font_files.sans.semibold }}"); font-weight: 600; }
+@font-face { font-family: "Hand"; src: url("{{ fonts }}/{{ font_files.hand.regular }}"); }
+@page { size: {{ paper.w }}in {{ paper.h }}in; margin: 0; }
+:root { --sage: #{{ c.sage }}; --deep: #{{ c.deep }}; --tint: #{{ c.tint }}; --line: #{{ c.line }}; --gold: #{{ c.gold }};
+  --gtint: #{{ c.gtint }}; --ink: #{{ c.ink }}; --muted: #{{ c.muted }}; --paper: #{{ c.paper }}; --hand: #{{ c.hand }}; --s: {{ S }}; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-family: "Sans"; color: var(--ink);
+  font-variant-numeric: lining-nums tabular-nums; }
+a { color: inherit; text-decoration: none; }
+.page { position: relative; width: {{ paper.w }}in; height: {{ paper.h }}in; padding: {{ paper.margin }}in;
+  overflow: hidden; page-break-after: always; background: var(--paper); }
+.inner { position: relative; height: 100%; display: flex; flex-direction: column; }
+.mk { position: absolute; left: 2pt; top: 2pt; font-size: 1pt; color: var(--paper); opacity: .01; white-space: nowrap; }
+.serif { font-family: "Serif"; font-weight: 600; }
+.hand { font-family: "Hand"; color: var(--hand); font-size: max(7.5pt, calc(9.5pt * var(--s))); line-height: 1; white-space: nowrap; }
+.eyebrow { font-weight: 600; font-size: max(7.5pt, calc(8pt * var(--s))); letter-spacing: .18em; text-transform: uppercase; color: var(--gold); }
+.body { font-size: max(8.5pt, calc(10.5pt * var(--s))); line-height: 1.4; }
+.small { font-size: max(8pt, calc(9pt * var(--s))); line-height: 1.35; color: var(--muted); }
+.rule { height: 1.2pt; background: var(--gold); }
+
+/* page header (all inner pages) */
+.ph { display: flex; align-items: center; gap: calc(12pt * var(--s)); height: calc(84pt * var(--s)); flex: none; }
+.ph .ibox { width: calc(46pt * var(--s)); height: calc(46pt * var(--s)); border-radius: 50%; background: var(--tint);
+  display: flex; align-items: center; justify-content: center; color: var(--deep); flex: none; }
+.ph .tx { flex: 1; min-width: 0; }
+.ph h1 { font-family: "Serif"; font-weight: 600; line-height: 1.1; color: var(--deep); white-space: nowrap; }
+.ph .blurb { margin-top: 2pt; white-space: nowrap; }
+.seal { width: calc(80pt * var(--s)); height: calc(80pt * var(--s)); border-radius: 50%; flex: none; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; background: var(--paper); border: 1.6pt solid var(--gold);
+  box-shadow: inset 0 0 0 2.4pt var(--paper), inset 0 0 0 3.2pt var(--gold); text-align: center; }
+.seal small { font-weight: 600; font-size: max(6.5pt, calc(7pt * var(--s))); letter-spacing: .2em; color: var(--muted); }
+.seal b { font-family: "Serif"; font-weight: 600; color: var(--deep); line-height: 1.05; white-space: nowrap; }
+.fields { display: flex; gap: calc(14pt * var(--s)); margin: calc(6pt * var(--s)) 0 calc(10pt * var(--s)); height: calc(30pt * var(--s)); flex: none; }
+.field { flex: 1; display: flex; flex-direction: column; justify-content: space-between; border-bottom: .8pt solid var(--line); padding-bottom: 2pt; min-width: 0; }
+.field .hand { align-self: flex-start; }
+.owner .field { flex-direction: row; align-items: flex-end; justify-content: flex-start; gap: 5pt; }
+.field label { font-weight: 600; font-size: max(7.5pt, calc(8pt * var(--s))); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+
+/* color-in grid */
+.panel { flex: 1; background: var(--tint); border-radius: calc(10pt * var(--s)); display: flex; align-items: center; justify-content: center; padding: 12pt; min-height: 0; }
+.grid { display: grid; }
+.cell { position: relative; display: flex; align-items: center; justify-content: center; background: #fff; color: var(--deep);
+  border: 1.2pt solid var(--sage); font-weight: 600; white-space: nowrap; }
+.cell.circle { border-radius: 50%; }
+.cell.coin { border-radius: 50%; box-shadow: inset 0 0 0 2pt #fff, inset 0 0 0 2.8pt var(--line); }
+.cell.tile { border-radius: 18%; }
+.cell.envelope { border-radius: 6%; overflow: hidden; }
+.cell.envelope::before { content: ""; position: absolute; left: -1pt; right: -1pt; top: -1pt; height: 52%;
+  background: linear-gradient(to bottom right, transparent calc(50% - .7pt), var(--line) calc(50% - .7pt), var(--line) calc(50% + .5pt), transparent calc(50% + .5pt)) left / 50.5% 100% no-repeat,
+              linear-gradient(to bottom left, transparent calc(50% - .7pt), var(--line) calc(50% - .7pt), var(--line) calc(50% + .5pt), transparent calc(50% + .5pt)) right / 50.5% 100% no-repeat; }
+.cell.envelope span { position: relative; top: 16%; }
+.cell.done { background: var(--deep); border-color: var(--deep); color: #fff; }
+.panel { background-image: radial-gradient(circle at 12% 10%, rgba(255,255,255,.55), rgba(255,255,255,0) 45%); }
+.cell.done.envelope::before { opacity: .35; }
+.cell.done.coin { box-shadow: inset 0 0 0 2pt var(--deep), inset 0 0 0 2.8pt rgba(255,255,255,.45); }
+
+/* progress footer */
+.prog { flex: none; height: calc(58pt * var(--s)); margin-top: calc(10pt * var(--s)); display: flex; align-items: center; gap: calc(14pt * var(--s)); }
+.prog .lbl { white-space: nowrap; }
+.bar { flex: 1; display: grid; grid-template-columns: repeat(10, 1fr); gap: 3pt; }
+.bar i { display: block; height: calc(20pt * var(--s)); border: 1pt solid var(--sage); border-radius: 3pt; background: #fff; position: relative; }
+.bar i.on { background: var(--sage); }
+.bar i em { position: absolute; left: 0; right: 0; top: 100%; margin-top: 2pt; text-align: center; font-style: normal;
+  font-size: max(6.5pt, calc(7pt * var(--s))); color: var(--muted); }
+.total { width: calc(120pt * var(--s)); flex: none; border-bottom: .8pt solid var(--line); padding-bottom: 2pt; display: flex; align-items: flex-end; gap: 4pt; height: calc(30pt * var(--s)); }
+
+/* page footer */
+.pf { flex: none; height: {{ 20 }}pt; display: flex; align-items: flex-end; justify-content: space-between; font-size: max(7pt, calc(7.5pt * var(--s)));
+  color: var(--muted); letter-spacing: .06em; }
+.pf a { color: var(--sage); font-weight: 600; }
+
+/* tables (goals, year, log) */
+table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+th { text-align: left; font-weight: 600; font-size: max(7.5pt, calc(8pt * var(--s))); letter-spacing: .1em; text-transform: uppercase; color: #fff;
+  background: var(--deep); padding: 5pt 6pt; white-space: nowrap; }
+td { border-bottom: .8pt solid var(--line); padding: 0 6pt; white-space: nowrap; overflow: hidden; }
+tr:nth-child(even) td { background: #F7F9F6; }
+.num { text-align: right; }
+
+/* cover */
+.cover { padding: calc(0.32in * var(--s)); }
+.cover .frame { height: 100%; border: 1.4pt solid var(--gold); padding: 4pt; }
+.cover .frame2 { height: 100%; border: .6pt solid var(--gold); background: linear-gradient(180deg, #FFFDF8 0%, #FFFDF8 55%, #FCEDEE 78%, #E8F2FB 100%); display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding: calc(40pt * var(--s)) calc(30pt * var(--s)) calc(26pt * var(--s)); }
+.cover h1 { font-family: "Serif"; font-weight: 600; font-size: calc(46pt * var(--s)); line-height: 1.02; color: var(--deep); margin-top: calc(10pt * var(--s)); }
+.cover .sub { font-size: calc(12.5pt * var(--s)); color: var(--ink); margin-top: calc(12pt * var(--s)); letter-spacing: .02em; }
+.mosaic { margin: calc(26pt * var(--s)) 0 calc(20pt * var(--s)); flex: 1; width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(14pt * var(--s)); min-height: 0; }
+.mini { background: var(--tint); border-radius: calc(8pt * var(--s)); padding: calc(12pt * var(--s)) calc(10pt * var(--s)) calc(10pt * var(--s));
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between; min-height: 0; overflow: hidden; }
+.mini .t { font-family: "Serif"; font-weight: 600; font-size: max(8.5pt, calc(11pt * var(--s))); color: var(--deep); white-space: nowrap; }
+.mini .g { display: grid; gap: calc(3pt * var(--s)); }
+.mini .g i { display: block; width: calc(12pt * var(--s)); height: calc(12pt * var(--s)); border-radius: 50%; border: .9pt solid var(--sage); background: #fff; }
+.mini .g i.on { background: var(--sage); }
+.mini .g.tile i { border-radius: 3pt; height: calc(9pt * var(--s)); }
+.mini .amt { font-size: max(8pt, calc(9pt * var(--s))); color: var(--muted); letter-spacing: .08em; }
+.owner { display: flex; gap: calc(18pt * var(--s)); width: 80%; margin-bottom: calc(14pt * var(--s)); }
+.brand { font-weight: 600; letter-spacing: .4em; font-size: max(7.5pt, calc(8.5pt * var(--s))); color: var(--deep); padding-left: .4em; }
+
+/* guide */
+.steps { display: grid; grid-template-columns: repeat(2, 1fr); gap: calc(12pt * var(--s)); flex: none; }
+.step { border: 1pt solid var(--line); border-radius: calc(8pt * var(--s)); padding: calc(12pt * var(--s)); display: flex; gap: calc(10pt * var(--s)); }
+.step .n { width: calc(26pt * var(--s)); height: calc(26pt * var(--s)); border-radius: 50%; background: var(--deep); color: #fff; flex: none;
+  display: flex; align-items: center; justify-content: center; font-family: "Serif"; font-weight: 600; font-size: calc(13pt * var(--s)); }
+.step h3, .box h3 { font-family: "Serif"; font-weight: 600; font-size: calc(13pt * var(--s)); color: var(--deep); margin-bottom: 3pt; }
+.box { border-radius: calc(8pt * var(--s)); background: var(--tint); padding: calc(12pt * var(--s)) calc(14pt * var(--s)); }
+.box.gold { background: var(--gtint); }
+.box ul { list-style: none; }
+.box li { padding-left: 11pt; position: relative; margin-top: 3pt; }
+.box li::before { content: ""; position: absolute; left: 0; top: .55em; width: 4.5pt; height: 4.5pt; border-radius: 50%; background: var(--gold); }
+h2.sec { font-family: "Serif"; font-weight: 600; font-size: calc(15pt * var(--s)); color: var(--deep); margin: calc(14pt * var(--s)) 0 calc(6pt * var(--s)); flex: none; }
+
+/* contents */
+.toc { flex: 1; min-height: 0; columns: 2; column-gap: calc(22pt * var(--s)); }
+.toc .grp { break-inside: avoid; margin-bottom: calc(14pt * var(--s)); }
+.toc .grp h3 { font-weight: 600; font-size: max(7.5pt, calc(8.5pt * var(--s))); letter-spacing: .14em; text-transform: uppercase; color: var(--gold);
+  border-bottom: 1pt solid var(--gold); padding-bottom: 2pt; margin-bottom: 3pt; }
+.toc a { display: flex; align-items: baseline; gap: 4pt; font-size: max(8.5pt, calc(11.5pt * var(--s))); line-height: 1.8; white-space: nowrap; }
+.toc a .dots { flex: 1; border-bottom: .8pt dotted var(--line); transform: translateY(-3pt); min-width: 8pt; }
+.toc a .goal { color: var(--muted); font-size: max(8pt, calc(10pt * var(--s))); }
+.toc a .pg { font-weight: 600; color: var(--deep); min-width: 14pt; text-align: right; }
+
+/* yearly bars */
+.ybars { display: grid; grid-template-columns: repeat(12, 1fr); gap: calc(7pt * var(--s)); flex: 1; min-height: 0; margin-top: calc(8pt * var(--s)); }
+.ybar { display: flex; flex-direction: column; gap: 2pt; }
+.ybar .seg { flex: 1; border: .9pt solid var(--sage); border-radius: 2.5pt; background: #fff; }
+.ybar .seg.on { background: var(--sage); }
+.ybar b { text-align: center; font-weight: 600; font-size: max(7.5pt, calc(8.5pt * var(--s))); color: var(--deep); margin-top: 2pt; }
+
+/* sinking funds */
+.funds { flex: 1; display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(3, 1fr); gap: calc(12pt * var(--s)); min-height: 0; }
+.fund { border: 1pt solid var(--line); border-radius: calc(8pt * var(--s)); padding: calc(10pt * var(--s)) calc(12pt * var(--s)); display: flex; flex-direction: column; gap: calc(5pt * var(--s)); min-height: 0; overflow: hidden; }
+.fund .row { display: flex; gap: 8pt; align-items: flex-end; border-bottom: .8pt solid var(--line); height: calc(20pt * var(--s)); padding-bottom: 2pt; flex: none; }
+.fund .row label { font-weight: 600; font-size: max(7.5pt, calc(8pt * var(--s))); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.fund .bar { flex: none; margin-bottom: calc(10pt * var(--s)); }
+.fund .bar i { height: calc(14pt * var(--s)); }
+.fund .lines { flex: 1; display: flex; flex-direction: column; justify-content: space-between; min-height: 0; }
+.fund .lines div { border-bottom: .8pt solid var(--line); flex: 1; display: flex; align-items: flex-end; padding-bottom: 1pt; }
+
+/* no-spend */
+.days { display: grid; grid-template-columns: repeat(7, 1fr); gap: calc(8pt * var(--s)); flex: none; }
+.day { aspect-ratio: 1; border-radius: 50%; border: 1.2pt solid var(--sage); background: #fff; display: flex; align-items: center; justify-content: center;
+  font-family: "Serif"; font-weight: 600; font-size: calc(14pt * var(--s)); color: var(--deep); }
+.day.on { background: var(--deep); border-color: var(--deep); color: #fff; }
+.cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: calc(12pt * var(--s)); flex: 1; margin-top: calc(12pt * var(--s)); min-height: 0; }
+.lined { display: flex; flex-direction: column; min-height: 0; }
+.lined .ln { flex: 1; border-bottom: .8pt solid var(--line); display: flex; align-items: flex-end; padding-bottom: 1pt; min-height: calc(17pt * var(--s)); }
+
+/* envelope labels */
+.labels { flex: 1; display: grid; align-content: space-between; justify-content: space-between; }
+.lab { border: .8pt dashed #A9B4AA; padding: 4pt; }
+.lab div { height: 100%; border: 1.2pt solid var(--sage); border-radius: 4pt; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(6pt * var(--s)); }
+.lab .nm { font-family: "Serif"; font-weight: 600; font-size: calc(17pt * var(--s)); color: var(--deep); white-space: nowrap; min-height: 1.1em; }
+.lab .nm.empty { width: 70%; border-bottom: .8pt solid var(--line); }
+.lab .meta { display: flex; gap: 12pt; font-size: max(7.5pt, calc(8pt * var(--s))); color: var(--muted); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+.lab .meta span { border-bottom: .8pt solid var(--line); display: inline-block; width: calc(52pt * var(--s)); }
+</style>
+</head>
+<body>
+{%- macro footer(p) %}
+<div class="pf"><span>{{ product | upper }}</span><a href="#p-3">Contents</a><span>{{ p.number }}</span></div>
+{%- endmacro %}
+{%- macro head(p, icon_name, eyebrow, blurb, goal=None) %}
+<div class="ph">
+  <div class="ibox">{{ icon(icon_name, (22 * S) ~ "pt") }}</div>
+  <div class="tx"><div class="eyebrow">{{ eyebrow }}</div><h1 class="fit" style="font-size: {{ title_pt(p, paper) }}pt">{{ p.title }}</h1>{% if blurb %}<div class="blurb small fit">{{ blurb }}</div>{% endif %}</div>
+  {%- if goal %}<div class="seal"><small>GOAL</small><b style="font-size: {{ goal[1] }}pt">{{ goal[0] }}</b></div>{% endif %}
+</div>
+<div class="rule"></div>
+{%- endmacro %}
+{%- macro fill(label) %}{% if sample %}<span class="hand">{{ words.field(label) }}</span>{% endif %}{% endmacro %}
+
+{% for p in pages %}
+<section class="page{% if p.kind == 'cover' %} cover{% endif %}" id="p-{{ p.number }}" data-key="{{ p.key }}"{% if p.pastel %} style="{{ p.pastel.css }}"{% endif %}>
+<span class="mk">{{ p.marker }}</span>
+{%- if p.kind == "cover" %}
+<div class="frame"><div class="frame2">
+  <div style="color: var(--gold)">{{ icon("jar", (34 * S) ~ "pt", width=1.3) }}</div>
+  <div class="eyebrow" style="margin-top: {{ 10 * S }}pt">The complete printable</div>
+  <h1>Savings Challenge<br>Bundle</h1>
+  <div class="sub">{{ counts.challenges }} savings challenges &nbsp;·&nbsp; trackers &nbsp;·&nbsp; cash envelope labels</div>
+  <div class="mosaic">
+  {%- for m in cover_minis %}
+    <div class="mini" style="{{ pastels[loop.index0].css }}"><div class="t">{{ m.title }}</div>
+      <div class="g{% if m.shape == 'tile' %} tile{% endif %}" style="grid-template-columns: repeat({{ m.cols }}, auto)">{% for on in m.cells %}<i{% if on %} class="on"{% endif %}></i>{% endfor %}</div>
+      <div class="amt">{{ m.goal }}</div></div>
+  {%- endfor %}
+  </div>
+  <div class="owner">
+    <div class="field"><label>Name</label>{% if sample %}<span class="hand">Hannah Brooks</span>{% endif %}</div>
+    <div class="field"><label>Year</label>{% if sample %}<span class="hand">2027</span>{% endif %}</div>
+  </div>
+  <div class="brand">{{ shop_name | upper }}</div>
+</div></div>
+
+{%- elif p.kind == "guide" %}
+<div class="inner">
+{{ head(p, "list", "Start here", "Four steps, then pick the challenge that fits your budget.") }}
+<div class="steps" style="margin-top: {{ 12 * S }}pt">
+{%- for n, t, d in guide.steps %}
+  <div class="step"><div class="n">{{ n }}</div><div><h3>{{ t }}</h3><div class="body">{{ d }}</div></div></div>
+{%- endfor %}
+</div>
+<h2 class="sec">Pick your challenge</h2>
+<table class="fit" style="flex: none">
+  <tr><th style="width: 19%">Budget</th><th>Try</th><th class="num" style="width: 23%">Goal</th><th class="num" style="width: 17%">Per week</th></tr>
+  {%- for b, t, g, w in guide.picks %}
+  <tr style="height: {{ 20 * S }}pt"><td class="body">{{ b }}</td><td class="body" style="white-space: normal; padding-top: 2pt; padding-bottom: 2pt">{{ t }}</td><td class="body num">{{ g }}</td><td class="body num">{{ w }}</td></tr>
+  {%- endfor %}
+</table>
+<div class="cols2" style="flex: none">
+  <div class="box"><h3>Printing</h3><ul class="body">{% for t in guide.printing %}<li>{{ t }}</li>{% endfor %}</ul></div>
+  <div class="box gold"><h3>Make it stick</h3><ul class="body">{% for t in guide.tips %}<li>{{ t }}</li>{% endfor %}</ul></div>
+</div>
+{%- if paper.scale == 1 %}
+<h2 class="sec">My challenge plan</h2>
+<div class="box lined" style="flex: none; background: none; border: 1pt solid var(--line); padding-top: 4pt">
+{%- for f in ("Challenge I am starting", "I save on (day)", "Amount per week") %}
+  <div class="ln"><span class="small" style="width: {{ 120 * S }}pt; flex: none">{{ f }}</span>{% if sample %}<span class="hand">{{ plan_sample[loop.index0] }}</span>{% endif %}</div>
+{%- endfor %}
+</div>
+{%- endif %}
+<div style="flex: 1"></div>
+<div style="height: {{ 10 * S }}pt"></div>
+{{ footer(p) }}
+</div>
+
+{%- elif p.kind == "contents" %}
+<div class="inner">
+{{ head(p, "list", "Find your page", "Click a title to jump to it. Every page links back here.") }}
+<div style="height: {{ 12 * S }}pt"></div>
+<div class="toc">
+{%- for g, items in p.data.groups %}
+  <div class="grp"><h3>{{ g }}</h3>
+  {%- for q in items %}<a href="#p-{{ q.number }}"><span>{{ q.challenge.short if q.challenge else q.title }}</span><span class="dots"></span>{% if q.challenge and not q.challenge.custom %}<span class="goal">{{ goal_label(q.challenge) }}</span>{% endif %}<span class="pg">{{ q.number }}</span></a>{% endfor %}
+  </div>
+{%- endfor %}
+  <div class="grp"><h3>Planning pages</h3>
+  {%- for q in p.data.planning %}<a href="#p-{{ q.number }}"><span>{{ q.title }}</span><span class="dots"></span><span class="pg">{{ q.number }}</span></a>{% endfor %}
+  </div>
+  <div class="grp box gold"><h3 style="color: var(--deep); border: 0; letter-spacing: .1em">On every challenge page</h3><ul class="body">
+    <li>The goal seal shows the total you will save</li><li>Color in each amount as you set it aside</li>
+    <li>Color one progress box for every 10%</li><li>Tap “Contents” at the bottom to come back here</li></ul></div>
+</div>
+{{ footer(p) }}
+</div>
+
+{%- elif p.kind == "challenge" %}
+{%- set ch = p.challenge %}{% set g = p.grid %}
+<div class="inner">
+{%- set blurb = ch.blurb if p.part[1] == 1 else ch.blurb ~ "  ·  Part " ~ p.part[0] ~ " of " ~ p.part[1] %}
+{{ head(p, ch.icon, ch.group, blurb, None if ch.custom else (goal_label(ch), (17 if ch.goal < 1000000 else 15) * S)) }}
+<div class="fields">{% for f in ch.fields %}<div class="field"><label>{{ f }}</label>{{ fill(f) }}</div>{% endfor %}</div>
+<div class="panel">
+  <div class="grid" style="grid-template-columns: repeat({{ g.cols }}, {{ g.cell_w }}pt); grid-auto-rows: {{ g.cell_h }}pt; gap: {{ g.gap }}pt;">
+  {%- for i, cents, on in p.cells %}<div class="cell {{ ch.shape }}{% if on %} done{% endif %}" style="font-size: {{ g.font }}pt"><span>{{ ch.label(cents) }}</span></div>{% endfor %}
+  </div>
+</div>
+<div class="prog">
+  <div class="lbl"><div class="eyebrow">Progress</div><div class="small">Color one box per 10%</div></div>
+  <div class="bar">{% for k in range(10) %}<i{% if sample and not ch.custom and k < sample_fill[ch.key] %} class="on"{% endif %}><em>{{ (k + 1) * 10 }}%</em></i>{% endfor %}</div>
+  <div class="total"><label class="eyebrow" style="color: var(--muted)">Saved</label>{% if sample and not ch.custom %}<span class="hand">{{ money(sample_saved[ch.key], short=False) }}</span>{% endif %}</div>
+</div>
+{{ footer(p) }}
+</div>
+
+{%- elif p.kind == "nospend" %}
+<div class="inner">
+{{ head(p, "ban", "Trackers", "Color in every day you spend nothing beyond your essentials.") }}
+<div class="fields">{% for f in ("Month", "Essentials only", "Money saved") %}<div class="field"><label>{{ f }}</label>{% if sample %}<span class="hand">{{ nospend_sample[f] }}</span>{% endif %}</div>{% endfor %}</div>
+<div class="days">{% for d in range(1, 32) %}<div class="day{% if sample and d in nospend_done %} on{% endif %}">{{ d }}</div>{% endfor %}</div>
+<div class="cols2">
+{%- for title, items in (("Allowed", nospend_allowed), ("Not this month", nospend_skip)) %}
+  <div class="box lined"><h3>{{ title }}</h3>{% for k in range(rows_nospend) %}<div class="ln">{% if sample and k < items | length %}<span class="hand">{{ items[k] }}</span>{% endif %}</div>{% endfor %}</div>
+{%- endfor %}
+</div>
+<div style="height: {{ 10 * S }}pt"></div>
+{{ footer(p) }}
+</div>
+
+{%- elif p.kind == "goals" %}
+<div class="inner">
+{{ head(p, "target", "Plan", "Write each goal, then work out what to set aside every month and week.") }}
+<div style="height: {{ 12 * S }}pt"></div>
+<table class="fit" style="flex: none">
+  <tr><th style="width: 21%">Goal</th><th>Why it matters</th><th class="num" style="width: 14%">Target</th><th style="width: 14%">By</th><th class="num" style="width: 12%">{{ "Month" if paper.scale < 1 else "Per month" }}</th><th class="num" style="width: 11%">{{ "Week" if paper.scale < 1 else "Per week" }}</th></tr>
+  {%- for k in range(rows_goals) %}{% set row = goals[k] if sample and k < goals | length else None %}
+  <tr style="height: {{ 27 * S }}pt">{% if row %}<td><span class="hand">{{ row[0] }}</span></td><td><span class="hand">{{ row[1] }}</span></td><td class="num"><span class="hand">{{ row[2] }}</span></td><td><span class="hand">{{ row[3] }}</span></td><td class="num"><span class="hand">{{ row[4] }}</span></td><td class="num"><span class="hand">{{ row[5] }}</span></td>{% else %}<td></td><td></td><td></td><td></td><td></td><td></td>{% endif %}</tr>
+  {%- endfor %}
+</table>
+<div class="cols2" style="flex: 1">
+  <div class="box"><h3>Goal math</h3><ul class="body">
+    <li>Per month = target ÷ months left</li><li>Per week = target ÷ weeks left</li><li>Per paycheck = per month ÷ paychecks a month</li>
+    <li>Round up to the next $5: small cushions add up</li></ul>
+    <h3 style="margin-top: {{ 12 * S }}pt">Example</h3><div class="body">$1,200 for a new laptop by March, 3 months away:<br>$1,200 ÷ 3 = <b>$400 a month</b>, about <b>$92 a week</b>.</div></div>
+  <div class="box gold lined"><h3>When I reach my goals I will feel</h3>{% for k in range(rows_feel) %}<div class="ln">{% if sample and k == 0 %}<span class="hand">Calm, safe and proud of us</span>{% endif %}</div>{% endfor %}</div>
+</div>
+<div style="height: {{ 10 * S }}pt"></div>
+{{ footer(p) }}
+</div>
+
+{%- elif p.kind == "year" %}
+<div class="inner">
+{{ head(p, "chart", "Plan", "Plan each month, write what you saved, then color the bars.", (money(year_goal), 16 * S) if sample else None) }}
+<div style="height: {{ 10 * S }}pt"></div>
+<table class="fit" style="flex: none">
+  <tr><th style="width: 18%">Month</th><th class="num" style="width: 15%">Planned</th><th class="num" style="width: 15%">Saved</th><th class="num" style="width: 18%">{{ "Total" if paper.scale < 1 else "Total so far" }}</th><th style="padding-left: 12pt">Notes</th></tr>
+  {%- for m in months %}
+  <tr style="height: {{ 19 * S }}pt"><td class="body">{{ m.name }}</td>{% if sample %}<td class="num"><span class="hand">{{ m.planned }}</span></td><td class="num"><span class="hand">{{ m.saved }}</span></td><td class="num"><span class="hand">{{ m.total }}</span></td><td style="padding-left: 12pt"><span class="hand">{{ m.note }}</span></td>{% else %}<td></td><td></td><td></td><td></td>{% endif %}</tr>
+  {%- endfor %}
+</table>
+<h2 class="sec">Color your year: one box = 10% of the month's plan</h2>
+<div class="ybars">{% for m in months %}<div class="ybar" style="{{ pastels[loop.index0].css }}">{% for k in range(10, 0, -1) %}<div class="seg{% if sample and k <= m.fill %} on{% endif %}"></div>{% endfor %}<b>{{ m.short }}</b></div>{% endfor %}</div>
+<div style="height: {{ 10 * S }}pt"></div>
+{{ footer(p) }}
+</div>
+
+{%- elif p.kind == "sinking" %}
+<div class="inner">
+{{ head(p, "jar", "Plan", "Six funds for the bills that come once or twice a year.") }}
+<div style="height: {{ 12 * S }}pt"></div>
+<div class="funds">
+{%- for k in range(6) %}{% set f = sinking[k] if sample else None %}
+  <div class="fund" style="{{ pastels[k].css }}">
+    <div class="row"><label>Fund</label>{% if f %}<span class="hand">{{ f[0] }}</span>{% endif %}</div>
+    <div class="row"><label>Goal</label>{% if f %}<span class="hand">{{ f[1] }}</span>{% endif %}<label style="margin-left: auto">Due</label>{% if f %}<span class="hand">{{ f[3] }}</span>{% endif %}</div>
+    <div class="bar">{% for j in range(10) %}<i{% if f and j < f[2] %} class="on"{% endif %}><em>{{ (j + 1) * 10 }}%</em></i>{% endfor %}</div>
+    <div class="lines">{% for j in range(rows_fund) %}<div>{% if f and j < 2 %}<span class="hand">{{ f[4][j] }}</span>{% endif %}</div>{% endfor %}</div>
+  </div>
+{%- endfor %}
+</div>
+<div style="height: {{ 10 * S }}pt"></div>
+{{ footer(p) }}
+</div>
+
+{%- elif p.kind == "log" %}
+<div class="inner">
+{{ head(p, "list", "Track", "Write every amount you set aside; the running total keeps you going.") }}
+<div style="height: {{ 12 * S }}pt"></div>
+<table class="fit" style="flex: none">
+  <tr><th style="width: 16%">Date</th><th>Challenge or fund</th><th class="num" style="width: 20%">Amount</th><th class="num" style="width: 22%">Running total</th></tr>
+  {%- for k in range(rows_log) %}{% set r = log_rows[k] if sample and k < log_rows | length else None %}
+  <tr style="height: {{ log_row_h }}pt">{% if r %}<td><span class="hand">{{ r[0] }}</span></td><td><span class="hand">{{ r[1] }}</span></td><td class="num"><span class="hand">{{ r[2] }}</span></td><td class="num"><span class="hand">{{ r[3] }}</span></td>{% else %}<td></td><td></td><td></td><td></td>{% endif %}</tr>
+  {%- endfor %}
+</table>
+<div style="flex: 1"></div>
+{{ footer(p) }}
+</div>
+
+{%- elif p.kind == "labels" %}
+<div class="inner">
+{{ head(p, "scissors", "Cash envelopes", "Cut on the dashed lines and glue a label to the front of each cash envelope.") }}
+<div style="height: {{ 12 * S }}pt"></div>
+<div class="labels" style="grid-template-columns: repeat({{ labels.cols }}, {{ labels.w }}pt); grid-auto-rows: {{ labels.h }}pt;">
+{%- for name in p.data.names %}
+  <div class="lab" style="{{ pastels[loop.index0].css }}"><div><span class="nm{% if not name %} empty{% endif %}">{{ name }}</span><span class="meta">Budget <span></span> Month <span></span></span></div></div>
+{%- endfor %}
+</div>
+<div style="height: {{ 10 * S }}pt"></div>
+{{ footer(p) }}
+</div>
+{%- endif %}
+</section>
+{% endfor %}
+<script>
+window.zvCheck = () => {
+  const errors = [];
+  document.querySelectorAll('.page').forEach(page => {
+    const key = page.dataset.key;
+    const inner = page.querySelector('.inner');
+    if (inner && inner.scrollHeight > inner.clientHeight + 1) errors.push(`${key}: content is ${inner.scrollHeight - inner.clientHeight}px too tall`);
+    page.querySelectorAll('.fit, .cell span, .hand, .toc, .toc a, .lab .nm, .mosaic, .panel, .funds, .ybars').forEach(el => {
+      const host = el.matches('.hand') ? el.parentElement : el;
+      if (el.scrollWidth > el.clientWidth + 1 && !el.matches('.hand')) errors.push(`${key}: "${el.textContent.trim().slice(0, 40)}" is too wide`);
+      if (el.matches('.panel, .funds, .ybars, .mosaic') && el.scrollHeight > el.clientHeight + 1) errors.push(`${key}: a ${el.className} block is ${el.scrollHeight - el.clientHeight}px too tall`);
+      if (el.matches('.hand')) {
+        const a = el.getBoundingClientRect(), b = host.getBoundingClientRect();
+        if (a.right > b.right + 1 || a.left < b.left - 1) errors.push(`${key}: "${el.textContent}" overflows its field`);
+      }
+    });
+    page.querySelectorAll('.cell').forEach(cell => {
+      const s = cell.querySelector('span'); if (!s) return;
+      const a = s.getBoundingClientRect(), b = cell.getBoundingClientRect();
+      if (a.width > b.width * (cell.classList.contains('tile') || cell.classList.contains('envelope') ? 0.92 : 0.8)) errors.push(`${key}: "${s.textContent}" is too wide for its cell`);
+    });
+    const r = page.getBoundingClientRect();
+    page.querySelectorAll('.inner > *, .frame2 > *').forEach(el => {
+      const b = el.getBoundingClientRect();
+      if (b.bottom > r.bottom - 20 || b.right > r.right - 20) errors.push(`${key}: a block reaches the page edge`);
+    });
+  });
+  return {errors};
+};
+</script>
+</body>
+</html>

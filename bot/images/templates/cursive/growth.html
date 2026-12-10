@@ -1,0 +1,22 @@
+{% extends "cursive/_base.html" %}
+{% from "cursive/_macros.html" import stickers %}
+{#- 07: lavender wash; the completed before-and-after page large in front of its blank version; two
+    callout cards on the right (Before / After) with arrows, the owner's girl at her desk below them. -#}
+{% block style %}
+body { background: #F0EAFB; }
+.head .hl { font-size: 104px; }
+.notes { position: absolute; left: 960px; width: 470px; top: 400px; display: flex; flex-direction: column; gap: 26px; }
+.note { background: #fff; border-radius: 24px; padding: 24px 28px; box-shadow: 0 14px 26px -16px rgba(80,50,140,.45); position: relative; }
+.note b { display: inline-block; padding: 8px 22px; border-radius: 24px; color: #fff; font-weight: 700; font-size: 30px; letter-spacing: 2px; }
+.note span { display: block; margin-top: 12px; font-size: 31px; font-weight: 700; line-height: 1.25; }
+.note::before { content: ""; position: absolute; left: -46px; top: 50%; width: 36px; height: 6px; border-radius: 3px; background: var(--c); }
+{% endblock %}
+{% block body %}
+<div class="head"><div class="kicker" style="background: var(--violet)">{{ s.kicker }}</div><h1 class="hl" data-headline data-bg="#F0EAFB">{{ s.headline }}</h1></div>
+<div class="sheet" style="left: 120px; top: 340px; width: 640px; transform: rotate(-4deg); opacity: .96"><img src="{{ r[d.back_render].src }}"></div>
+<div class="sheet" style="left: 200px; top: 310px; width: 700px; transform: rotate(1deg)"><img src="{{ r[d.render].src }}"></div>
+<div class="notes">{% for label, text in d.notes %}{% set c = ('var(--orange)', 'var(--green)')[loop.index0] %}
+  <div class="note" style="--c: {{ c }}"><b style="background: {{ c }}">{{ label | upper }}</b><span>{{ text }}</span></div>{% endfor %}</div>
+<img class="art" src="{{ d.girl }}" alt="" style="left: 1010px; top: 880px; height: 460px">
+{{ stickers(d.stickers, ((50, 60, 92, -10), (1360, 60, 96, 12), (40, 1290, 86, 10))) }}
+{% endblock %}

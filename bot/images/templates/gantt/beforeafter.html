@@ -1,0 +1,17 @@
+{% extends "gantt/_base.html" %}
+{% import "mockups/devices.html" as dev %}{% import "gantt/_macros.html" as m %}
+{#- 04: blank sheet above, the filled sample below; labels sit outside the screenshots. -#}
+{% block style %}
+.head { position: absolute; left: 0; right: 0; top: 80px; text-align: center; }
+.row { position: absolute; left: 90px; right: 90px; display: flex; align-items: center; gap: 28px; }
+.row .tag { flex: none; width: 190px; padding: 16px 20px; border-radius: 14px; font-weight: 700; font-size: 26px; text-align: center;
+  box-shadow: 0 10px 20px -12px rgba(30,60,70,.5); }
+.row .shot { flex: 1; }
+.r1 { top: 290px; } .r1 .tag { background: #fff; color: var(--ink); }
+.r2 { top: 780px; } .r2 .tag { background: var(--teal); color: #fff; }
+{% endblock %}
+{% block body %}
+<div class="head">{{ m.headline(s, d, 100, "#E8F3F2") }}</div>
+<div class="row r1"><div class="tag">{{ d.labels[0] }}</div><div class="shot"><img src="{{ r[d.left_render].src }}"></div></div>
+<div class="row r2"><div class="tag">{{ d.labels[1] }}</div><div class="shot"><img src="{{ r[d.right_render].src }}"></div></div>
+{% endblock %}

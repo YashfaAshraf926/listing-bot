@@ -1,0 +1,20 @@
+{% extends "cursive/_base.html" %}
+{#- 04: mint wash; an extreme close-up of three real rows of a letter page (model, trace, trace) in a white card; three facts in colored cards below with the owner's boy beside them. -#}
+{% block style %}
+body { background: #DFF3F1; }
+.head .hl { font-size: 104px; }
+.strip { position: absolute; left: 60px; right: 60px; top: 300px; background: #fff; border-radius: 26px; padding: 24px 30px;
+  box-shadow: 0 30px 50px -26px rgba(15,90,85,.45); }
+.strip img { display: block; width: 100%; }
+.facts { position: absolute; left: 70px; width: 1040px; top: 1015px; display: flex; flex-direction: column; gap: 18px; }
+.fact { display: flex; align-items: center; gap: 22px; background: #fff; border-radius: 22px; padding: 20px 26px;
+  box-shadow: 0 12px 24px -16px rgba(15,90,85,.45); }
+.fact b { display: block; font-weight: 700; font-size: 36px; line-height: 1.1; }
+.fact div > span { display: block; margin-top: 4px; color: var(--muted); font-size: 27px; }
+{% endblock %}
+{% block body %}
+<div class="head"><div class="kicker" style="background: var(--teal)">{{ s.kicker }}</div><h1 class="hl" data-headline data-bg="#DFF3F1">{{ s.headline }}</h1></div>
+<div class="strip"><img src="{{ r[d.render].src }}"></div>
+<div class="facts">{% for title, text in d.points %}{% set c = ('var(--teal)', 'var(--blue)', 'var(--violet)')[loop.index0] %}<div class="fact"><span class="num" style="background: {{ c }}">{{ loop.index }}</span><div><b>{{ title }}</b><span>{{ text }}</span></div></div>{% endfor %}</div>
+<img class="art" src="{{ d.boy }}" alt="" style="left: 1160px; top: 1000px; height: 420px">
+{% endblock %}

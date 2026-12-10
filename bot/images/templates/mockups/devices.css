@@ -1,0 +1,93 @@
+/* Device mockups drawn in CSS. Every size derives from --w (device width),
+   so a device can be placed at any scale. Variants: front, tilt-left,
+   tilt-right, float. */
+.dev { position: relative; width: var(--w); transform-style: preserve-3d; }
+.dev .screen { position: relative; overflow: hidden; background: var(--canvas); }
+.dev .screen img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.dev .glare {
+  position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(118deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,.04) 34%, rgba(255,255,255,0) 35%);
+}
+.dev .floor-shadow {
+  position: absolute; left: 6%; right: 6%; bottom: calc(var(--w) * -0.035); height: calc(var(--w) * 0.06);
+  background: radial-gradient(ellipse at center, rgba(var(--shadow), .42) 0%, rgba(var(--shadow), 0) 70%);
+  filter: blur(calc(var(--w) * 0.012)); z-index: -1;
+}
+.dev--front { filter: drop-shadow(0 calc(var(--w) * 0.035) calc(var(--w) * 0.04) rgba(var(--shadow), .30)); }
+.dev--tilt-left { transform: perspective(calc(var(--w) * 3)) rotateY(14deg) rotateX(3deg);
+  filter: drop-shadow(calc(var(--w) * -0.03) calc(var(--w) * 0.04) calc(var(--w) * 0.04) rgba(var(--shadow), .32)); }
+.dev--tilt-right { transform: perspective(calc(var(--w) * 3)) rotateY(-14deg) rotateX(3deg);
+  filter: drop-shadow(calc(var(--w) * 0.03) calc(var(--w) * 0.04) calc(var(--w) * 0.04) rgba(var(--shadow), .32)); }
+.dev--float { transform: perspective(calc(var(--w) * 3)) rotateX(12deg) rotateZ(-2deg);
+  filter: drop-shadow(0 calc(var(--w) * 0.06) calc(var(--w) * 0.05) rgba(var(--shadow), .35)); }
+
+/* Tilted devices placed as pre-rendered sprites (same shadows as the CSS variants) */
+.dev-sprite-box { position: relative; }
+.dev-sprite { position: absolute; display: block; }
+.dev-sprite.tilt-left { filter: drop-shadow(calc(var(--w) * -0.03) calc(var(--w) * 0.04) calc(var(--w) * 0.04) rgba(var(--shadow), .32)); }
+.dev-sprite.tilt-right { filter: drop-shadow(calc(var(--w) * 0.03) calc(var(--w) * 0.04) calc(var(--w) * 0.04) rgba(var(--shadow), .32)); }
+.dev-sprite.float { filter: drop-shadow(0 calc(var(--w) * 0.06) calc(var(--w) * 0.05) rgba(var(--shadow), .35)); }
+
+/* Laptop: dark lid with thin bezel, aluminum base with a finger notch */
+.laptop .lid {
+  position: relative; padding: calc(var(--w) * 0.024) calc(var(--w) * 0.024) calc(var(--w) * 0.032);
+  border-radius: calc(var(--w) * 0.028) calc(var(--w) * 0.028) calc(var(--w) * 0.008) calc(var(--w) * 0.008);
+  background: linear-gradient(180deg, #2E3134 0%, #17191B 100%);
+  box-shadow: inset 0 0 0 calc(var(--w) * 0.002) #4A4E52, 0 0 0 calc(var(--w) * 0.0015) #0C0D0E;
+}
+.laptop .camera {
+  position: absolute; top: calc(var(--w) * 0.009); left: 50%; width: calc(var(--w) * 0.007); height: calc(var(--w) * 0.007);
+  margin-left: calc(var(--w) * -0.0035); border-radius: 50%; background: #3D4246;
+}
+.laptop .screen { aspect-ratio: 16 / 10; border-radius: calc(var(--w) * 0.004); }
+.laptop .base {
+  position: relative; width: 112%; margin-left: -6%; height: calc(var(--w) * 0.038);
+  border-radius: 0 0 calc(var(--w) * 0.05) calc(var(--w) * 0.05) / 0 0 calc(var(--w) * 0.03) calc(var(--w) * 0.03);
+  background: linear-gradient(180deg, #F2F3F5 0%, #D6D8DC 38%, #B4B7BC 78%, #8E9196 100%);
+  box-shadow: inset 0 calc(var(--w) * 0.002) 0 rgba(255,255,255,.9);
+}
+.laptop .notch {
+  position: absolute; top: 0; left: 50%; width: 15%; height: 38%; margin-left: -7.5%;
+  border-radius: 0 0 calc(var(--w) * 0.012) calc(var(--w) * 0.012);
+  background: linear-gradient(180deg, #A9ACB1, #C9CBCF);
+}
+
+/* Tablet: even bezel, rounded corners, side camera */
+.tablet {
+  padding: calc(var(--w) * 0.032); border-radius: calc(var(--w) * 0.055);
+  background: linear-gradient(145deg, #34383C 0%, #15171A 100%);
+  box-shadow: inset 0 0 0 calc(var(--w) * 0.003) #50555A, 0 0 0 calc(var(--w) * 0.002) #0B0C0D;
+}
+.tablet .screen { aspect-ratio: 4 / 3; border-radius: calc(var(--w) * 0.018); }
+.tablet.portrait .screen { aspect-ratio: 3 / 4; }
+.tablet .camera {
+  position: absolute; top: 50%; left: calc(var(--w) * 0.013); width: calc(var(--w) * 0.009); height: calc(var(--w) * 0.009);
+  margin-top: calc(var(--w) * -0.0045); border-radius: 50%; background: #3A3F43;
+}
+.tablet.portrait .camera { top: calc(var(--w) * 0.013); left: 50%; margin-top: 0; margin-left: calc(var(--w) * -0.0045); }
+
+/* Phone: slim bezel, deep corner radius, island */
+.phone {
+  padding: calc(var(--w) * 0.045); border-radius: calc(var(--w) * 0.17);
+  background: linear-gradient(145deg, #3A3E42 0%, #141618 100%);
+  box-shadow: inset 0 0 0 calc(var(--w) * 0.012) #22252808, inset 0 0 0 calc(var(--w) * 0.008) #5A5F64, 0 0 0 calc(var(--w) * 0.006) #0B0C0D;
+}
+/* Content starts below the island, so nothing hides under it */
+.phone .screen { aspect-ratio: 9 / 19.5; border-radius: calc(var(--w) * 0.125); padding-top: calc(var(--w) * 0.15); }
+.phone .island {
+  position: absolute; z-index: 2; top: calc(var(--w) * 0.085); left: 50%; width: 30%; height: calc(var(--w) * 0.075);
+  margin-left: -15%; border-radius: 999px; background: #0D0E0F;
+}
+
+/* Printed paper pages (2D only, so text stays crisp) */
+.paper-box { display: flex; align-items: center; justify-content: center; isolation: isolate; }
+.paper { position: relative; background: #fff;
+  box-shadow: 0 34px 50px -26px rgba(var(--shadow), .45), 0 8px 16px -8px rgba(var(--shadow), .28); }
+.paper img { display: block; width: 100%; }
+.paper--tilt-left { transform: rotate(-3deg); }
+.paper--tilt-right { transform: rotate(3deg); }
+.paper--float { transform: rotate(-1.5deg) translateY(-1%); }
+.paper.stack::before, .paper.stack::after { content: ""; position: absolute; inset: 0; background: #fff; z-index: -1;
+  box-shadow: 0 20px 34px -22px rgba(var(--shadow), .40), 0 0 0 1px rgba(var(--shadow), .05); }
+.paper.stack::before { transform: rotate(-5deg) translate(-3%, 1.5%); }
+.paper.stack::after { transform: rotate(4deg) translate(3.5%, 2%); }

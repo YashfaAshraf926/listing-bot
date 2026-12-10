@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+{#- Funeral Planner ("Sage Ledger" design system). Calm and premium: sage green, warm gray rules, cream only on
+    the cover, dividers and note boxes; Cormorant Garamond titles + Figtree labels; thin line icons.
+    Sizes are in rem (1 rem = 10 pt x k) so A5 scales as one piece. Rows marked .r inside a .fill box are
+    trimmed in the browser (zvPrepare) so every page fills to its footer without overflow; .fx elements become
+    typeable fields / checkboxes in the digital PDF. -#}
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ product }}</title>
+<style>
+@font-face { font-family: "Serif"; src: url("{{ fonts }}/CormorantGaramond-Medium.ttf"); font-weight: 500; }
+@font-face { font-family: "Serif"; src: url("{{ fonts }}/CormorantGaramond-SemiBold.ttf"); font-weight: 600; }
+@font-face { font-family: "Serif"; src: url("{{ fonts }}/CormorantGaramond-MediumItalic.ttf"); font-weight: 500; font-style: italic; }
+@font-face { font-family: "Sans"; src: url("{{ fonts }}/Figtree-Regular.ttf"); font-weight: 400; }
+@font-face { font-family: "Sans"; src: url("{{ fonts }}/Figtree-SemiBold.ttf"); font-weight: 600; }
+@font-face { font-family: "Sans"; src: url("{{ fonts }}/Figtree-ExtraBold.ttf"); font-weight: 800; }
+@page { size: {{ page_w }}in {{ page_h }}in; margin: 0; }
+:root { --sage: #56755F; --sage-mid: #8FA996; --tint: #E8EEE6; --cream: #F5F1E7; --rule: #B3ABA0; --soft: #D9D3C9;
+  --ink: #2C3430; --muted: #555B56; --label: #48504A; --pen: #234A7A;
+  --row: {{ row_rem }}rem; --side: {{ side }}in; --top: {{ top }}in; --bottom: {{ bottom }}in; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: {{ 10 * k }}pt; }
+body { font-variant-numeric: lining-nums; font-family: "Sans"; color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+a { color: inherit; text-decoration: none; }
+svg { display: block; }
+.page { position: relative; width: {{ page_w }}in; height: {{ page_h }}in; overflow: hidden; page-break-after: always; background: #fff; }
+.frame { position: absolute; left: var(--side); top: var(--top); width: {{ paper_w - 2 * side }}in; height: {{ page_h - top - bottom }}in;
+  display: flex; flex-direction: column; }
+
+/* header */
+.hd { flex: none; display: flex; align-items: center; gap: 1.1rem; padding-bottom: 0.75rem; border-bottom: 1.2pt solid var(--sage); }
+.ic { flex: none; width: 4.2rem; height: 4.2rem; border-radius: 50%; border: 1pt solid var(--sage-mid); background: var(--tint);
+  display: flex; align-items: center; justify-content: center; color: var(--sage); }
+.ic svg { width: 2.3rem; height: 2.3rem; }
+.hd .t { flex: 1; min-width: 0; }
+.kick { font-weight: 800; font-size: 0.8rem; letter-spacing: 0.16rem; text-transform: uppercase; color: var(--sage); }
+.hd h1 { font-family: "Serif"; font-weight: 600; font-size: 2.55rem; line-height: 1.0; color: var(--ink); margin-top: 0.15rem; }
+.hd p { font-size: 1.0rem; color: var(--muted); margin-top: 0.22rem; line-height: 1.3; }
+.hd .copy { flex: none; align-self: flex-end; font-size: 0.85rem; font-weight: 600; color: var(--sage); border: 1pt solid var(--sage-mid);
+  border-radius: 1rem; padding: 0.15rem 0.7rem; white-space: nowrap; }
+.legal { flex: none; margin-top: 0.7rem; font-size: 0.86rem; line-height: 1.35; color: var(--label); background: var(--cream);
+  border-left: 2.4pt solid var(--sage); padding: 0.45rem 0.8rem; }
+.legal b { color: var(--sage); }
+
+/* body */
+.body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 0.85rem; padding-top: 0.9rem; overflow: hidden; }
+.body > * { flex: none; }
+.body > .grow { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+.sh { display: flex; align-items: center; gap: 0.6rem; font-weight: 800; font-size: 0.82rem; letter-spacing: 0.12rem; text-transform: uppercase;
+  color: var(--sage); margin-bottom: -0.35rem; }
+.sh::after { content: ""; flex: 1; border-bottom: 0.6pt solid var(--soft); }
+.lab { font-weight: 600; font-size: 0.95rem; color: var(--label); }
+
+.fields { display: grid; column-gap: 1.3rem; row-gap: 0.5rem; }
+.fd { min-width: 0; }
+.fd .ln { position: relative; height: 1.85rem; border-bottom: 0.8pt solid var(--rule); }
+.val { position: absolute; left: 0.1rem; right: 0; bottom: 0.18rem; font-size: 1.0rem; color: var(--pen); white-space: nowrap; overflow: hidden; }
+
+.tb { display: flex; flex-direction: column; border-top: 0.8pt solid var(--sage-mid); }
+.r { position: relative; }
+.tb .r { display: flex; flex: none; height: var(--row); border-bottom: 0.7pt solid var(--rule); }
+.tb .hr { display: flex; flex: none; background: var(--tint); border-bottom: 0.8pt solid var(--sage-mid); }
+.tb .hr > div { padding: 0.35rem 0.4rem; font-weight: 600; font-size: 0.9rem; line-height: 1.15; color: var(--ink); display: flex; align-items: flex-end; }
+.tb .c { position: relative; min-width: 0; border-left: 0.6pt solid var(--soft); padding: 0 0.4rem; display: flex; align-items: flex-end; }
+.tb .r .c:first-child, .tb .hr > div:first-child { border-left: none; }
+.tb .c .pre { font-size: 0.95rem; color: var(--ink); padding-bottom: 0.3rem; white-space: nowrap; overflow: hidden; text-overflow: clip; }
+.tb .c .v { font-size: 0.95rem; color: var(--pen); padding-bottom: 0.3rem; white-space: nowrap; overflow: hidden; }
+.tb .c.ck { justify-content: center; align-items: center; }
+.tb .hr .hk { justify-content: center; text-align: center; }
+.box { position: relative; flex: none; width: 1.05rem; height: 1.05rem; border: 0.9pt solid var(--sage); border-radius: 0.18rem; background: #fff; }
+.box.on::after { content: ""; position: absolute; left: 0.3rem; top: 0.05rem; width: 0.3rem; height: 0.6rem; border: solid var(--pen);
+  border-width: 0 1.6pt 1.6pt 0; transform: rotate(40deg); }
+
+.cards { display: flex; flex-direction: column; gap: 0.8rem; }
+.card { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 0.5rem; border: 0.8pt solid var(--sage-mid); border-radius: 0.5rem;
+  padding: 0.7rem 0.95rem 0.6rem; overflow: hidden; }
+.card .ctl { flex: none; font-family: "Serif"; font-weight: 600; font-size: 1.45rem; line-height: 1; color: var(--sage); }
+.card .fields { flex: none; }
+.card .lines { flex: 1 1 0; min-height: 0; }
+.cards.wallet { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; column-gap: 1.2rem; }
+.cards.wallet .card { border-style: dashed; justify-content: center; padding-top: 0.5rem; padding-bottom: 0.5rem; gap: 0.3rem; }
+.cards.wallet .ctl { font-size: 1.2rem; }
+.cards.wallet .fields { row-gap: 0.25rem; column-gap: 0.9rem; }
+.cards.wallet .fd .ln { height: 1.6rem; }
+
+.choice { display: flex; flex-wrap: wrap; align-items: center; column-gap: 1.25rem; row-gap: 0.35rem; }
+.choice .lab { margin-right: 0.2rem; min-width: 11.5rem; }
+.opt { display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.98rem; white-space: nowrap; }
+.checks { display: grid; column-gap: 1.4rem; row-gap: 0.5rem; }
+.checks .opt { white-space: normal; line-height: 1.2; }
+
+.lines { display: flex; flex-direction: column; }
+.lines .fill, .lines .fixed { position: relative; display: flex; flex-direction: column; }
+.lines .fill { flex: 1 1 0; min-height: 0; }
+.lines .r { flex: none; height: var(--row); border-bottom: 0.7pt solid var(--rule); }
+.ink { position: absolute; left: 0.1rem; right: 0.1rem; top: 0; font-size: 1.0rem; line-height: var(--row); color: var(--pen);
+  padding-top: calc(var(--row) * 0.2); }
+.fill { overflow: hidden; }
+.tb.grow .fill { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+.grid { flex: 1 1 0; min-height: 0; border: 0.7pt solid var(--soft); border-radius: 0.3rem;
+  background-image: radial-gradient(circle, #9E978C 0.07rem, transparent 0.08rem); background-size: 1.6rem 1.6rem; background-position: 0.8rem 0.8rem; }
+.note { display: flex; gap: 0.7rem; align-items: flex-start; background: var(--cream); border-radius: 0.4rem; padding: 0.6rem 0.9rem;
+  font-size: 0.95rem; line-height: 1.35; color: var(--label); }
+.note svg { flex: none; width: 1.3rem; height: 1.3rem; color: var(--sage); margin-top: 0.05rem; }
+
+/* footer */
+.ft { flex: none; display: flex; align-items: center; justify-content: space-between; margin-top: 0.55rem; padding-top: 0.45rem;
+  border-top: 0.6pt solid var(--soft); font-size: 0.85rem; color: var(--muted); }
+.ft .home { display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 600; color: var(--sage); }
+.ft .home svg { width: 0.95rem; height: 0.95rem; }
+.ft .no { font-weight: 800; color: var(--ink); font-size: 0.95rem; }
+.ft .sec { width: 45%; text-align: right; white-space: nowrap; overflow: hidden; }
+.ft .home-w { width: 45%; }
+
+/* cover, welcome, contents, dividers */
+.panel { flex: 1; min-height: 0; background: var(--cream); border-radius: 0.6rem; position: relative; display: flex; flex-direction: column; }
+.cover .panel { border: 1.2pt solid var(--sage); outline: 0.6pt solid var(--sage-mid); outline-offset: -0.55rem; align-items: center;
+  text-align: center; padding: 3.2rem 3.4rem 2.6rem; }
+.cover .lily { margin-top: auto; width: 7rem; height: 7rem; border-radius: 50%; border: 1pt solid var(--sage-mid); background: #fff; color: var(--sage);
+  display: flex; align-items: center; justify-content: center; }
+.cover .lily svg { width: 3.4rem; height: 3.4rem; }
+.cover .kick { margin-top: 2.0rem; font-size: 1.0rem; letter-spacing: 0.3rem; }
+.cover h1 { font-family: "Serif"; font-weight: 600; font-size: 7.2rem; line-height: 0.95; margin-top: 1.2rem; color: var(--ink); }
+.cover .sub { font-family: "Serif"; font-style: italic; font-weight: 500; font-size: 2.0rem; color: var(--sage); margin-top: 1.1rem; }
+.cover .orn { width: 9rem; border-top: 1pt solid var(--sage-mid); margin: 1.9rem auto 0; }
+.cover .meta { font-size: 1.05rem; color: var(--muted); margin-top: 1.6rem; letter-spacing: 0.05rem; }
+.cover .who { width: 100%; margin-top: auto; text-align: left; background: #fff; border-radius: 0.5rem; padding: 1.3rem 1.6rem 1.4rem;
+  border: 0.6pt solid var(--soft); }
+.cover .who .fields { row-gap: 0.85rem; }
+.cover .panel.sage { background: var(--sage); border-color: var(--sage); outline-color: #CFE0D2; }
+.cover .panel.sage h1, .cover .panel.sage .kick, .cover .panel.sage .sub, .cover .panel.sage .meta { color: #fff; }
+.cover .panel.sage .orn { border-top-color: #CFE0D2; }
+.cover .panel.sage .lily { background: transparent; border-color: #CFE0D2; color: #fff; }
+.cover .panel.white { background: #fff; border-width: 0.8pt; outline: 2.4pt solid var(--tint); outline-offset: -0.7rem; }
+.cover .panel.white .who { background: var(--cream); border-color: var(--cream); }
+.cover .stamp { position: absolute; right: 2.2rem; top: 2.2rem; transform: rotate(6deg); border: 1.4pt solid var(--pen); color: var(--pen);
+  font-weight: 800; letter-spacing: 0.14rem; font-size: 0.95rem; padding: 0.35rem 0.8rem; border-radius: 0.3rem; }
+
+.welcome .lead { font-family: "Serif"; font-weight: 500; font-size: 1.6rem; line-height: 1.3; color: var(--ink); }
+.steps { display: flex; flex-direction: column; gap: 0.65rem; }
+.step { display: flex; gap: 0.9rem; align-items: flex-start; }
+.step .n { flex: none; width: 2.1rem; height: 2.1rem; border-radius: 50%; background: var(--sage); color: #fff; font-weight: 800; font-size: 1.0rem;
+  display: flex; align-items: center; justify-content: center; }
+.step b { display: block; font-weight: 600; font-size: 1.08rem; }
+.step span { font-size: 1.0rem; color: var(--muted); line-height: 1.3; }
+.stats { display: flex; gap: 0.9rem; }
+.stat { flex: 1; background: var(--tint); border-radius: 0.5rem; padding: 0.7rem 0.9rem; text-align: center; }
+.stat b { display: block; font-family: "Serif"; font-weight: 600; font-size: 2.6rem; line-height: 1; color: var(--sage); }
+.stat span { font-size: 0.92rem; font-weight: 600; color: var(--label); }
+
+.toc { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+.toc a { flex: 1 1 0; min-height: 0; display: flex; align-items: center; gap: 1.0rem; border-bottom: 0.6pt solid var(--soft); }
+.toc .ic { width: 3.3rem; height: 3.3rem; }
+.toc .ic svg { width: 1.8rem; height: 1.8rem; }
+.toc .num { flex: none; width: 2.2rem; font-family: "Serif"; font-weight: 600; font-size: 1.9rem; color: var(--sage-mid); }
+.toc .tx { flex: 1; min-width: 0; }
+.toc .tx b { display: block; font-family: "Serif"; font-weight: 600; font-size: 1.75rem; line-height: 1.05; }
+.toc .tx span { font-size: 0.95rem; color: var(--muted); }
+.toc .pg { flex: none; text-align: right; font-size: 0.9rem; color: var(--muted); }
+.toc .pg b { display: block; font-weight: 800; font-size: 1.15rem; color: var(--ink); }
+
+.divider .panel { padding: 2.6rem 2.8rem 2.2rem; }
+.divider .ic { width: 6rem; height: 6rem; background: #fff; }
+.divider .ic svg { width: 3.2rem; height: 3.2rem; }
+.divider .dn { font-family: "Serif"; font-weight: 600; font-size: 1.5rem; color: var(--sage); letter-spacing: 0.2rem; margin-top: 1.6rem; }
+.divider h1 { font-family: "Serif"; font-weight: 600; font-size: 4.2rem; line-height: 1.0; margin-top: 0.4rem; }
+.divider .di { font-size: 1.2rem; color: var(--muted); margin-top: 0.8rem; max-width: 36rem; line-height: 1.35; }
+.divider .inside { margin-top: 2.0rem; background: #fff; border-radius: 0.5rem; padding: 1.0rem 1.4rem; flex: 1 1 0; min-height: 0;
+  display: flex; flex-direction: column; }
+.divider .inside .sh { margin-bottom: 0.4rem; }
+.divider .inside .r { border-bottom: 0.7pt solid var(--rule); }
+.divider .notes { flex: 1 1 0; min-height: 0; margin-top: 0.9rem; display: flex; flex-direction: column; }
+.divider .notes .fill { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+.divider .notes .r { flex: none; height: var(--row); }
+.divider .list.two { column-count: 2; column-gap: 1.8rem; }
+.divider .list a { break-inside: avoid; }
+.divider .inside a { display: flex; align-items: baseline; gap: 0.5rem; font-size: 1.05rem; padding: 0.42rem 0; border-bottom: 0.5pt dotted var(--rule); }
+.divider .inside a b { font-weight: 600; white-space: nowrap; }
+.divider .inside a i { flex: 1; }
+.divider .inside a span { font-weight: 800; color: var(--sage); }
+.divider .count { position: absolute; right: 2.8rem; top: 2.8rem; text-align: right; }
+.divider .count b { display: block; font-family: "Serif"; font-weight: 600; font-size: 3.4rem; line-height: 1; color: var(--sage); }
+.divider .count span { font-size: 0.9rem; font-weight: 800; letter-spacing: 0.14rem; color: var(--label); }
+
+/* digital side tabs */
+.rail { position: absolute; left: {{ paper_w }}in; top: var(--top); bottom: var(--bottom); width: {{ rail_w - 0.35 }}in; display: flex; flex-direction: column; gap: 2pt; }
+.rail a { flex: 1 1 0; display: flex; align-items: center; padding-left: 0.75rem; border-radius: 0 0.5rem 0.5rem 0; background: var(--tint);
+  font-weight: 600; font-size: 0.86rem; color: var(--sage); border-left: 2.4pt solid var(--sage-mid); }
+.rail a.on { background: var(--sage); color: #fff; border-left-color: var(--sage); }
+.rail a.home { background: var(--cream); color: var(--ink); border-left-color: var(--rule); }
+</style>
+</head>
+<body>
+{% macro icon(name) -%}
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+{%- if name == "user" %}<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/>
+{%- elif name == "book" %}<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/><circle cx="12" cy="8.5" r="2"/><path d="M8.5 14c.6-1.7 1.9-2.6 3.5-2.6s2.9.9 3.5 2.6"/>
+{%- elif name == "heart" %}<path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.2a4.2 4.2 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/><path d="M7 12h2.6l1.4-2.2 2 4.2 1.4-2H17"/>
+{%- elif name == "hand" %}<path d="M12 11.6s-3.2-2-3.2-4.4a1.8 1.8 0 0 1 3.2-1.2 1.8 1.8 0 0 1 3.2 1.2c0 2.4-3.2 4.4-3.2 4.4z"/><path d="M3 14.5h3.2l3.6 1.8h3.4a1.5 1.5 0 0 1 0 3H9.6"/><path d="M13.6 18.6l4.9-2.5a1.5 1.5 0 0 1 1.6 2.4L15 21.5H6.2"/>
+{%- elif name == "shield" %}<path d="M12 3l7.5 3v5.4c0 4.6-3.2 8.2-7.5 9.6-4.3-1.4-7.5-5-7.5-9.6V6z"/><path d="M8.8 12.2l2.2 2.2 4.3-4.4"/>
+{%- elif name == "coins" %}<path d="M3 9.2L12 4l9 5.2"/><path d="M4 9.5h16"/><path d="M6.5 10v7M10.2 10v7M13.8 10v7M17.5 10v7"/><path d="M3.5 20h17"/>
+{%- elif name == "house" %}<path d="M3.5 11.2L12 4.5l8.5 6.7"/><path d="M5.8 10v10h12.4V10"/><path d="M10 20v-5.5h4V20"/>
+{%- elif name == "key" %}<circle cx="8" cy="15" r="4"/><path d="M10.9 12.1L19 4M15.5 7.5l2.2 2.2M13.3 9.7l2 2"/>
+{%- elif name == "car" %}<path d="M4 16.5v-4.3L6.3 7h11.4l2.3 5.2v4.3z"/><path d="M4 12.2h16"/><circle cx="7.6" cy="16.8" r="1.7"/><circle cx="16.4" cy="16.8" r="1.7"/>
+{%- elif name == "briefcase" %}<rect x="3" y="7.5" width="18" height="12.5" rx="2"/><path d="M9 7.5V5.5h6v2"/><path d="M3 13h18"/>
+{%- elif name == "badge" %}<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10.6" r="2.2"/><path d="M5.9 16c.6-1.6 1.7-2.4 3.1-2.4s2.5.8 3.1 2.4"/><path d="M14.5 10h4M14.5 13.4h4"/>
+{%- elif name == "folder" %}<path d="M3 7.2A2 2 0 0 1 5 5.2h4.2l2 2.2H19a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 10.6h18"/>
+{%- elif name == "lock" %}<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5"/><path d="M12 14.6v2.4"/>
+{%- elif name == "cloud" %}<path d="M7.2 18.5a4.2 4.2 0 0 1-.5-8.4 5.6 5.6 0 0 1 10.8-1.2 3.8 3.8 0 0 1-.2 9.6z"/>
+{%- elif name == "paw" %}<circle cx="8.4" cy="6.6" r="1.7"/><circle cx="15.6" cy="6.6" r="1.7"/><circle cx="5" cy="11" r="1.6"/><circle cx="19" cy="11" r="1.6"/><path d="M12 11.6c-2.6 0-5 3.1-5 5.2 0 1.6 1.4 2.5 3 2.1.8-.2 1.3-.5 2-.5s1.2.3 2 .5c1.6.4 3-.5 3-2.1 0-2.1-2.4-5.2-5-5.2z"/>
+{%- elif name == "alert" %}<path d="M12 3.5l9 15.5H3z"/><path d="M12 9.6v4.6"/><path d="M12 16.8v.2"/>
+{%- elif name == "lily" %}<path d="M12 21v-8.2"/><path d="M12 12.8c-3.2 0-5.2-2.6-5.2-6.2 1.7.4 3 1.2 3.7 2.5L12 4.6l1.5 4.5c.7-1.3 2-2.1 3.7-2.5 0 3.6-2 6.2-5.2 6.2z"/><path d="M12 18.4c-1.9-2.2-4.4-2.6-6-2.1.7 2 2.7 3.1 6 2.1zM12 18.4c1.9-2.2 4.4-2.6 6-2.1-.7 2-2.7 3.1-6 2.1z"/>
+{%- elif name == "envelope" %}<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 7.5l8.5 6 8.5-6"/>
+{%- elif name == "clipboard" %}<rect x="5" y="4.5" width="14" height="16.5" rx="2"/><path d="M9 3h6v3H9z"/><path d="M8.6 11.8l2 2 4-4"/><path d="M8.6 17h6.8"/>
+{%- elif name == "pencil" %}<path d="M4 20l4.2-1L19.5 7.7a2.1 2.1 0 0 0-3-3L5.2 16z"/><path d="M14.8 6.4l2.8 2.8"/>
+{%- elif name == "list" %}<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.6" cy="6" r=".9"/><circle cx="4.6" cy="12" r=".9"/><circle cx="4.6" cy="18" r=".9"/>
+{%- elif name == "info" %}<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><path d="M12 7.6v.2"/>
+{%- elif name == "back" %}<path d="M10 6l-6 6 6 6"/><path d="M4 12h16"/>
+{%- endif %}</svg>
+{%- endmacro %}
+
+{% macro fx_attr(kind) %}{% if fields %} class="fx" data-k="{{ kind }}"{% endif %}{% endmacro %}
+
+{% macro block(b) -%}
+{%- if b.k == "fields" %}
+<div class="fields" style="grid-template-columns: repeat({{ b.cols }}, 1fr)">
+{%- for it in b['items'] %}<div class="fd" style="grid-column: span {{ it.span }}"><div class="lab">{{ it.label }}</div><div class="ln"><span{{ fx_attr('text') }} style="position:absolute;inset:0"></span>{% if it.value %}<span class="val">{{ it.value }}</span>{% endif %}</div></div>{% endfor %}
+</div>
+{%- elif b.k == "table" %}
+<div class="tb{% if b.grow %} grow{% endif %}">
+<div class="hr">{% for c in b.cols %}<div class="{% if c.check %}hk{% endif %}" style="flex: {{ c.w }} 1 0">{{ c.label }}</div>{% endfor %}</div>
+{%- if b.grow %}<div class="fill">{% endif %}
+{%- for row in b.rows %}<div class="r{% if row.keep %} keep{% endif %}">{% for cell in row.cells %}<div class="c{% if cell.check %} ck{% endif %}" style="flex: {{ b.cols[loop.index0].w }} 1 0">
+{%- if cell.check %}<span class="box{% if cell.value %} on{% endif %}"><span{{ fx_attr('check') }} style="position:absolute;inset:0"></span></span>
+{%- elif cell.pre %}<span class="pre">{{ cell.pre }}</span>
+{%- else %}<span{{ fx_attr('text') }} style="position:absolute;inset:0"></span>{% if cell.value %}<span class="v">{{ cell.value }}</span>{% endif %}{% endif %}</div>{% endfor %}</div>{% endfor %}
+{%- if b.grow %}</div>{% endif %}
+</div>
+{%- elif b.k == "cards" %}
+<div class="cards grow{% if b.n > 3 %} wallet{% endif %}">
+{%- for card in b.cards %}<div class="card"><div class="ctl">{{ b.title }} {{ loop.index }}</div>
+<div class="fields" style="grid-template-columns: repeat({{ b.cols }}, 1fr)">{% for it in card['items'] %}<div class="fd" style="grid-column: span {{ it.span }}"><div class="lab">{{ it.label }}</div><div class="ln"><span{{ fx_attr('text') }} style="position:absolute;inset:0"></span>{% if it.value %}<span class="val">{{ it.value }}</span>{% endif %}</div></div>{% endfor %}</div>
+{%- if b.n <= 3 %}<div class="lines"><div class="lab">Notes</div><div class="fill" data-min="1">{% for _ in range(max_rows) %}<div class="r"><span{{ fx_attr('text') }} style="position:absolute;inset:0"></span></div>{% endfor %}</div></div>{% endif %}
+</div>{% endfor %}
+</div>
+{%- elif b.k == "choice" %}
+<div class="choice"><span class="lab">{{ b.label }}</span>{% for o in b.options %}<span class="opt"><span class="box{% if o.on %} on{% endif %}"><span{{ fx_attr('check') }} style="position:absolute;inset:0"></span></span>{{ o.text }}</span>{% endfor %}</div>
+{%- elif b.k == "checks" %}
+<div class="checks" style="grid-template-columns: repeat({{ b.cols }}, 1fr)">{% for o in b['items'] %}<span class="opt"><span class="box{% if o.on %} on{% endif %}"><span{{ fx_attr('check') }} style="position:absolute;inset:0"></span></span>{{ o.text }}</span>{% endfor %}</div>
+{%- elif b.k == "lines" %}
+<div class="lines{% if b.grow %} grow{% endif %}">{% if b.label %}<div class="lab">{{ b.label }}</div>{% endif %}
+<div class="{% if b.grow %}fill{% else %}fixed{% endif %}">{% for _ in range(b.n) %}<div class="r" style="position:relative"><span{{ fx_attr('text') }} style="position:absolute;inset:0"></span></div>{% endfor %}
+{%- if b.value %}<div class="ink">{{ b.value }}</div>{% endif %}</div></div>
+{%- elif b.k == "grid" %}
+<div class="grid grow"><span{{ fx_attr('area') }} style="display:block;width:100%;height:100%"></span></div>
+{%- elif b.k == "head" %}
+<div class="sh">{{ b.text }}</div>
+{%- elif b.k == "note" %}
+<div class="note">{{ icon("info") }}<span>{{ b.text }}</span></div>
+{%- endif %}
+{%- endmacro %}
+
+{% macro footer(s) -%}
+<div class="ft"><span class="home-w">{% if not sample %}<a class="home" href="#contents-1">{{ icon("back") }}Contents</a>{% else %}<span class="home">Filled example</span>{% endif %}</span>
+<span class="no">{{ s.number }}</span><span class="sec">{{ s.section.title if s.section else product }}</span></div>
+{%- endmacro %}
+
+{% macro rail(s) -%}
+{% if digital %}<nav class="rail"><a class="home" href="#contents-1">Contents</a>{% for sec in sections %}<a class="{% if s.section and s.section.key == sec.key %}on{% endif %}" href="#s-{{ sec.key }}">{{ sec.tab }}</a>{% endfor %}</nav>{% endif %}
+{%- endmacro %}
+
+{% for s in sheets %}
+<section class="page {{ s.kind }}" id="{{ s.anchor }}">
+{{ rail(s) }}
+<div class="frame">
+{%- if s.kind == "cover" %}
+<div class="panel {{ s.style }}">
+{% if sample %}<div class="stamp">FILLED EXAMPLE</div>{% endif %}
+<div class="lily">{{ icon("lily") }}</div>
+<div class="kick">Funeral &amp; Final Wishes Planner</div>
+<h1>{% set w = s.title.rsplit(" ", 1) %}{{ w[0] }}<br>{{ w[1] }}</h1>
+<div class="sub">{{ s.intro }}</div>
+<div class="orn"></div>
+<div class="meta">{% if s.copy %}{{ s.copy }}{% else %}{{ page_total }} pages &nbsp;·&nbsp; {{ sections | length }} sections &nbsp;·&nbsp; {{ edition }}{% endif %}</div>
+<div class="who">{{ block(s.blocks[0]) }}</div>
+</div>
+{%- elif s.kind == "welcome" %}
+<div class="hd"><div class="ic">{{ icon("lily") }}</div><div class="t"><div class="kick">Start here</div><h1>Welcome</h1><p>Why this planner exists, and how to use it.</p></div></div>
+<div class="legal"><b>Please note:</b> {{ legal_note }}</div>
+<div class="body">
+<p class="lead">This planner gathers your wishes, accounts, contacts and instructions in one calm place, so the people you love are not left guessing at a hard time.</p>
+<div class="sh">How to use it</div>
+<div class="steps">{% for title, text in how_to %}<div class="step"><span class="n">{{ loop.index }}</span><div><b>{{ title }}</b><span>{{ text }}</span></div></div>{% endfor %}</div>
+<div class="sh">What's inside</div>
+<div class="stats"><div class="stat"><b>{{ page_total }}</b><span>pages</span></div><div class="stat"><b>{{ sections | length }}</b><span>sections</span></div><div class="stat"><b>{{ checklist_pages }}</b><span>ready-made checklists</span></div></div>
+{{ block(s.blocks[0]) }}
+{{ block(s.blocks[1]) }}
+</div>
+{{ footer(s) }}
+{%- elif s.kind == "contents" %}
+<div class="hd"><div class="ic">{{ icon("list") }}</div><div class="t"><div class="kick">Contents · {{ s.copy }}</div><h1>What's Inside</h1><p>{% if digital %}Tap a section, or use the tabs on the right.{% else %}Tap a section to jump to it in the PDF.{% endif %}</p></div></div>
+<div class="body"><div class="toc grow">
+{%- for sec in s.toc %}<a href="#s-{{ sec.key }}"><span class="num">{{ '%02d' % sec.index }}</span><span class="ic">{{ icon(sec.icon) }}</span><span class="tx"><b>{{ sec.title }}</b><span>{{ sec.intro }}</span></span><span class="pg"><b>{{ sec.first }}</b>{{ sec.count }} pages</span></a>{% endfor %}
+{%- if s.anchor == "contents-2" %}<a href="#cover-option-1"><span class="num">+</span><span class="ic">{{ icon("book") }}</span><span class="tx"><b>Cover Options</b><span>{{ cover_options }} more cover designs to print for your binder.</span></span><span class="pg"><b>{{ cover_options_page }}</b>{{ cover_options }} pages</span></a>{% endif %}
+</div></div>
+{{ footer(s) }}
+{%- elif s.kind == "divider" %}
+<div class="panel">
+<div class="count"><b>{{ s.section_pages }}</b><span>PAGES</span></div>
+<div class="ic">{{ icon(s.section.icon) }}</div>
+<div class="dn">SECTION {{ '%02d' % s.index }}</div>
+<h1>{{ s.section.title }}</h1>
+<p class="di">{{ s.section.intro }}</p>
+<div class="inside"><div class="sh">In this section</div>
+<div class="list{% if s.toc | length > 10 %} two{% endif %}">{%- for title, number, anchor in s.toc %}<a href="#{{ anchor }}"><b>{{ title }}</b><i></i><span>{{ number }}</span></a>{% endfor %}</div>
+<div class="notes"><div class="sh">Section notes</div><div class="fill" data-min="0">{% for _ in range(max_rows) %}<div class="r"><span{{ fx_attr('text') }} style="position:absolute;inset:0"></span></div>{% endfor %}</div></div>
+</div>
+</div>
+{{ footer(s) }}
+{%- else %}
+<div class="hd"><div class="ic">{{ icon(s.section.icon) }}</div><div class="t"><div class="kick">{{ s.kicker }}</div><h1>{{ s.title }}</h1>{% if s.intro %}<p>{{ s.intro }}</p>{% endif %}</div>
+{%- if s.copy %}<span class="copy">{{ s.copy }}</span>{% endif %}</div>
+{%- if s.legal %}<div class="legal"><b>Please note:</b> {{ legal_note }}</div>{% endif %}
+<div class="body">
+{%- for b in s.blocks %}{{ block(b) }}{% endfor %}
+</div>
+{{ footer(s) }}
+{%- endif %}
+</div>
+</section>
+{% endfor %}
+<script>
+// Fit every page: drop rows that run past their box, then report problems and the typeable fields.
+window.zvPrepare = () => {
+  const errors = [];
+  for (const box of document.querySelectorAll('.fill')) {
+    const limit = box.getBoundingClientRect().bottom + 0.5;
+    for (const row of Array.from(box.querySelectorAll(':scope > .r'))) {
+      if (row.getBoundingClientRect().bottom > limit) {
+        if (row.classList.contains('keep')) errors.push(box.closest('.page').id + ': a listed row does not fit');
+        row.remove();
+      }
+    }
+    if (box.querySelectorAll(':scope > .r').length < (box.dataset.min === undefined ? 2 : +box.dataset.min)) errors.push(box.closest('.page').id + ': under 2 rows left');
+  }
+  for (const el of document.querySelectorAll('.body, .card, .panel, .who')) {
+    if (el.scrollHeight > el.clientHeight + 1) errors.push(el.closest('.page').id + ': content overflows (' + el.className + ')');
+  }
+  for (const ink of document.querySelectorAll('.ink')) {
+    if (ink.getBoundingClientRect().bottom > ink.parentElement.getBoundingClientRect().bottom + 1) errors.push(ink.closest('.page').id + ': sample text too long');
+  }
+  for (const v of document.querySelectorAll('.val, .v, .pre')) {
+    if (v.scrollWidth > v.clientWidth + 1) errors.push(v.closest('.page').id + ': text cut: ' + v.textContent);
+  }
+  const fields = [];
+  document.querySelectorAll('.page').forEach((page, i) => {
+    const p = page.getBoundingClientRect();
+    for (const el of page.querySelectorAll('.fx')) {
+      const r = el.getBoundingClientRect();
+      if (r.height < 1) continue;
+      fields.push({p: i, k: el.dataset.k, x: r.left - p.left, y: r.top - p.top, w: r.width, h: r.height});
+    }
+  });
+  return {errors, fields};
+};
+</script>
+</body>
+</html>

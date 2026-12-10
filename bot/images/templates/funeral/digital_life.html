@@ -1,0 +1,26 @@
+{% extends "funeral/_base.html" %}
+{% from "funeral/_icons.html" import icon %}
+{#- 07: headline at the bottom; two filled pages side by side as equal cards: the whole Social Media Wishes table
+    (Platform, Username, Memorialize, Delete, Legacy contact) and the password hints page, each with a colored
+    label above it; a note card with a lock icon below. Dusty blue-gray background. -#}
+{% block style %}
+body { background: linear-gradient(200deg, #E3E8EE 0%, #EEEDEA 100%); }
+.col { position: absolute; top: 70px; width: 665px; }
+.col .lab { display: flex; align-items: center; gap: 16px; font-family: "Display"; font-weight: 700; font-size: 46px; margin: 0 0 20px 6px; }
+.col .lab .ci { width: 72px; height: 72px; }
+.col .zoom { position: relative; }
+.note { position: absolute; left: 70px; right: 70px; top: 880px; background: var(--t3); border-radius: 18px; padding: 22px 30px; display: flex;
+  align-items: center; justify-content: center; gap: 22px; font-size: 31px; line-height: 1.3; font-weight: 600; }
+.note .ci { width: 76px; height: 76px; background: #fff; }
+.foot { position: absolute; left: 70px; right: 70px; top: 1110px; text-align: center; }
+.foot .hl { font-size: 112px; }
+.foot .kicker { margin-bottom: 14px; color: var(--c3); }
+{% endblock %}
+{% block body %}
+{% for (ic, t), rk, x, c in [(d.labels[0], d.social_render, 70, 1), (d.labels[1], d.zoom_render, 765, 3)] %}
+<div class="col" style="left: {{ x }}px"><div class="lab"><span class="ci c{{ c }}">{{ icon(ic) }}</span>{{ t }}</div>
+<div class="zoom"><img src="{{ r[rk].src }}"></div></div>
+{% endfor %}
+<div class="note"><span class="ci c3">{{ icon("lock") }}</span><span>{{ d.note }}</span></div>
+<div class="foot"><div class="kicker">{{ s.kicker | upper }}</div><h1 class="hl" data-headline data-bg="#E9EBEC">{{ s.headline }}</h1></div>
+{% endblock %}

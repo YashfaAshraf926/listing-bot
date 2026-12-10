@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+{#- Printable Calendar: "Seasonal Garden" design system (unique to this product).
+    Listing Serif (display, derived from Playfair Display) + Jost (labels, numbers). Every month
+    has its own palette and the owner's full-page watercolor frame (assets/frames) behind a frosted
+    white panel; inner pages borrow a month's frame (page_frames), the cover keeps the floral
+    wreath. Bold, print-readable text; print-safe margins; clickable month bar. -#}
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+@font-face { font-family: "CalDisplay"; src: url("{{ fonts }}/ListingSerif-Regular.ttf"); font-weight: 400; }
+@font-face { font-family: "CalDisplay"; src: url("{{ fonts }}/ListingSerif-SemiBold.ttf"); font-weight: 600; }
+@font-face { font-family: "CalDisplay"; src: url("{{ fonts }}/ListingSerif-Italic.ttf"); font-weight: 400; font-style: italic; }
+@font-face { font-family: "CalDisplay"; src: url("{{ fonts }}/ListingSerif-MediumItalic.ttf"); font-weight: 500; font-style: italic; }
+@font-face { font-family: "CalSans"; src: url("{{ fonts }}/Jost-Regular.ttf"); font-weight: 400; }
+@font-face { font-family: "CalSans"; src: url("{{ fonts }}/Jost-Medium.ttf"); font-weight: 500; }
+@font-face { font-family: "CalSans"; src: url("{{ fonts }}/Jost-SemiBold.ttf"); font-weight: 600; }
+@page { size: {{ page_w }}in {{ page_h }}in; margin: 0; }
+:root { --ink: #2E2926; --muted: #7D736C; --line: #E4DCD5; --hair: #EEE8E2; --out: #C8C0B9; }
+* { box-sizing: border-box; margin: 0; padding: 0; font-variant-numeric: lining-nums; }
+html, body { width: {{ page_w }}in; }
+body { font-family: "CalSans", sans-serif; font-weight: 400; color: var(--ink);
+  -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+a { color: inherit; text-decoration: none; }
+svg { display: block; overflow: visible; }
+.page { width: {{ page_w }}in; height: {{ page_h }}in; padding: 0.42in 0.5in 0.64in; position: relative; overflow: hidden;
+  page-break-after: always; display: flex; flex-direction: column; background: var(--tint, #fff); }
+.page:last-child { page-break-after: auto; }
+/* Framed page: the month's full-page watercolor frame; a frosted white panel holds the content */
+.page.framed { background: var(--tint) var(--frame) center / cover no-repeat; padding: 0.7in 0.98in 0.96in; }
+.page.framed::before { content: ""; position: absolute; left: 0.7in; right: 0.7in; top: 0.46in; bottom: 0.46in; z-index: 0;
+  background: rgba(255, 255, 255, 0.95); border-radius: 16pt; box-shadow: 0 0 0 1.5pt rgba(255, 255, 255, 0.6), 0 3pt 12pt rgba(60, 40, 30, 0.14); }
+.page.framed > *:not(.bar) { position: relative; z-index: 1; }
+.page.framed .bar { z-index: 1; left: 0.98in; right: 0.98in; bottom: 0.6in; }
+.page.framed .hdr { height: auto; margin: -0.04in 0 0.1in; justify-content: center; text-align: center; }
+.page.framed .hdr .txt { padding-left: 0; }
+.page.framed .hdr .name { font-size: 32pt; }
+.page.framed .hdr .rule, .page.framed .hdr .sub { margin-top: 4pt; }
+.page.framed .hdr .rule { justify-content: center; }
+.content { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.kick { font-weight: 600; font-size: 8.5pt; letter-spacing: 2.6pt; text-transform: uppercase; color: var(--deep); }
+.write { font-family: "CalDisplay"; font-style: italic; font-weight: 400; font-size: 12pt; color: #4A3F39; }
+
+/* Small header: title on the left, the page's watercolor art on the right */
+.hdr { position: relative; flex: none; height: 1.22in; margin: -0.1in 0 0.1in; display: flex; align-items: center; justify-content: space-between; gap: 0.3in; }
+.hdr .txt { flex: 1; min-width: 0; padding-left: 0.08in; }
+.hdr .name { font-family: "CalDisplay"; font-style: italic; font-weight: 500; font-size: 31pt; line-height: 1.05; color: var(--accent); }
+.hdr .name b { font-style: normal; font-weight: 600; color: var(--ink); }
+.hdr .sub { margin-top: 7pt; }
+.hdr .rule { display: flex; align-items: center; gap: 7pt; margin-top: 7pt; }
+.hdr .rule i { width: 0.7in; height: 0.8pt; background: var(--accent); opacity: .7; }
+.hdr .rule s { width: 4.5pt; height: 4.5pt; transform: rotate(45deg); background: var(--accent); }
+.hdr img { flex: none; height: 1.22in; display: block; }
+.dot { display: inline-block; flex: none; width: 7.5pt; height: 7.5pt; border-radius: 50%; background: var(--dot); }
+
+/* Month header: the full garland across the top, then the month name */
+.mhead { flex: none; display: flex; flex-direction: column; align-items: center; margin-top: -0.16in; }
+.mhead img { display: block; height: 2.16in; max-width: 9.4in; object-fit: contain; }
+.mtitle { width: 100%; flex: none; display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; margin: 0 0 0.12in; }
+.mtitle .kick { padding: 0 0 8pt 2pt; font-size: 9.5pt; }
+.mtitle .yr { text-align: right; font-weight: 600; font-size: 22pt; letter-spacing: 6pt; color: var(--ink); padding-bottom: 4pt; }
+.mtitle .side { display: flex; align-items: flex-end; gap: 14pt; }
+.mtitle .side.right { justify-content: flex-end; }
+.mtitle .side .kick, .mtitle .side .yr { padding-bottom: 8pt; }
+/* Mini previous / next month in the panel's top corners */
+.cm { display: block; flex: none; width: 1.12in; }
+.cm .t { font-family: "CalDisplay"; font-style: italic; font-weight: 500; font-size: 10pt; line-height: 1; color: var(--accent); text-align: center; margin-bottom: 2pt; }
+.cm table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.cm th, .cm td { height: 8pt; padding: 0; text-align: center; line-height: 8pt; font-size: 7pt; font-weight: 500; color: var(--ink); }
+.cm th { font-weight: 600; color: var(--deep); }
+.cm td.h { font-weight: 600; color: var(--deep); }
+.mtitle .name { font-family: "CalDisplay"; font-style: italic; font-weight: 500; font-size: 50pt; line-height: 0.95; color: var(--accent); text-align: center; }
+
+/* Bottom bar: page label, clickable month tabs, brand */
+.bar { position: absolute; left: 0.5in; right: 0.5in; bottom: 0.3in; height: 14pt; display: grid; grid-template-columns: 1fr auto 1fr; column-gap: 8pt; align-items: center;
+  justify-content: space-between; font-size: 8pt; color: #5E554F; }
+.bar .where { white-space: nowrap; letter-spacing: 0.3pt; }
+.bar .tabs { display: flex; gap: 2pt; }
+.bar .tabs a { min-width: 17pt; padding: 2.5pt 3.5pt; text-align: center; border-radius: 7pt; letter-spacing: 0.8pt; font-weight: 500; }
+.bar .tabs a.on { background: var(--bar); color: #fff; }
+.bar .brand { white-space: nowrap; text-align: right; font-weight: 600; letter-spacing: 3pt; color: var(--deep); }
+
+/* Cover: the owner's floral frame, title inside */
+.cover { align-items: center; justify-content: center; padding: 0.3in; }
+.cover .ring { position: relative; height: 7.75in; width: 7.75in; }
+.cover .ring img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.cover .inside { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.cover .year { font-family: "CalDisplay"; font-weight: 600; font-size: 100pt; line-height: 0.9; color: var(--ink); margin-top: 8pt; }
+.cover .sub { font-family: "CalDisplay"; font-style: italic; font-weight: 500; font-size: 19pt; color: var(--accent); margin-top: 8pt; }
+.cover .meta { font-size: 8pt; letter-spacing: 1.6pt; color: var(--muted); text-transform: uppercase; margin-top: 12pt; }
+.cover .dots { display: flex; gap: 5pt; margin-top: 14pt; }
+.cover .dots i { width: 7pt; height: 7pt; border-radius: 50%; }
+.cover .mark { position: absolute; bottom: 0.32in; right: 0.5in; font-size: 8pt; font-weight: 600; letter-spacing: 4pt; color: var(--deep); }
+
+/* Contents + how to use */
+.toc { display: flex; gap: 0.4in; flex: 1; min-height: 0; }
+.toc .list { flex: 1.3; display: flex; flex-direction: column; }
+.toc .list > .row, .toc .months { flex: 1; }
+.toc .row { display: flex; align-items: center; gap: 7pt; border-bottom: 0.5pt solid var(--hair); }
+.toc .row .n { width: 18pt; font-size: 9pt; color: var(--deep); font-weight: 600; }
+.toc .row .t { font-family: "CalDisplay"; font-size: 14pt; }
+.toc .row .dots { flex: 1; border-bottom: 0.6pt dotted var(--out); transform: translateY(3pt); }
+.toc .row .p { font-size: 9.5pt; color: #5E554F; white-space: nowrap; }
+.toc .months { flex: 6; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; column-gap: 0.3in; }
+.howto { flex: 1; background: color-mix(in srgb, var(--wash) 45%, #fff); border-radius: 10pt; padding: 0.26in 0.3in; display: flex; flex-direction: column; justify-content: space-between; }
+.howto h3 { font-family: "CalDisplay"; font-style: italic; font-weight: 500; font-size: 21pt; color: var(--accent); }
+.howto .step { display: flex; gap: 10pt; font-size: 10pt; line-height: 1.45; }
+.howto .step i { flex: none; width: 17pt; height: 17pt; border-radius: 50%; background: var(--bar); color: #fff;
+  font-style: normal; font-weight: 600; font-size: 8pt; display: flex; align-items: center; justify-content: center; }
+.howto .tip { font-size: 9.5pt; color: #5E554F; line-height: 1.45; border-top: 0.5pt solid var(--line); padding-top: 8pt; }
+
+/* Year at a glance */
+.yeargrid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(3, 1fr);
+  column-gap: 0.2in; row-gap: 0.12in; }
+.mm { display: flex; flex-direction: column; min-height: 0; border-radius: 8pt; background: color-mix(in srgb, var(--mwash) 40%, #fff); border-top: 3pt solid var(--maccent); padding: 4pt 12pt 3pt; }
+.mm h4 { display: flex; align-items: center; gap: 5pt; font-family: "CalDisplay"; font-style: italic; font-weight: 500; font-size: 12.5pt;
+  color: var(--maccent); padding-bottom: 1pt; }
+.mm table { width: 100%; border-collapse: collapse; flex: 1; }
+.mm table { table-layout: fixed; }
+.mm th { font-size: 8pt; font-weight: 600; color: var(--mdeep); padding: 1pt 0; }
+.mm td { font-size: 9pt; font-weight: 500; line-height: 1.15; text-align: center; color: var(--ink); }
+.mm td.h span { display: inline-block; width: 13pt; height: 13pt; line-height: 13pt; border-radius: 50%; background: var(--mbar); color: #fff; font-weight: 600; }
+.hollist { margin-top: 9pt; display: grid; grid-template-columns: repeat(4, 1fr); column-gap: 0.2in; font-size: 9pt;
+  line-height: 1.6; color: #4E4540; }
+.hollist b { color: var(--deep); font-weight: 600; }
+
+/* Holidays & important dates */
+.dates { display: flex; gap: 0.3in; flex: 1; min-height: 0; }
+.dates .hol { width: 3.6in; background: color-mix(in srgb, var(--wash) 40%, #fff); border-radius: 10pt; padding: 6pt 14pt 4pt; display: flex; flex-direction: column; }
+.dates .hol h3 { font-weight: 600; font-size: 8.5pt; letter-spacing: 2.4pt; text-transform: uppercase; color: var(--deep); margin: 2pt 0 2pt; }
+.dates .hol h3.second { margin-top: 7pt; }
+.dates .hol .r { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 6pt; font-size: 9pt; line-height: 1.1;
+  border-bottom: 0.5pt solid var(--hair); }
+.dates .hol .r.o span:first-child { font-style: normal; color: #5C524C; }
+.dates .hol .r span:last-child { color: #5E554F; white-space: nowrap; }
+.dates .boxes { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(4, 1fr); gap: 0.12in; }
+.box { background: #fff; border: 0.7pt solid var(--line); border-top: 2pt solid var(--maccent); border-radius: 3pt 3pt 6pt 6pt; padding: 5pt 9pt 3pt; display: flex; flex-direction: column; }
+.box h5 { display: flex; align-items: center; gap: 5pt; font-family: "CalDisplay"; font-style: italic; font-weight: 500; font-size: 12pt; color: var(--maccent); }
+.box .write { font-size: 11pt; }
+.box .ln { flex: 1; border-bottom: 0.5pt solid var(--hair); display: flex; align-items: flex-end; padding-bottom: 1.5pt; }
+
+/* Goals */
+.goals { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: auto 1fr 1fr; gap: 0.16in; flex: 1; min-height: 0; }
+.word { grid-column: 1 / -1; display: flex; align-items: center; gap: 14pt; background: #fff; border-radius: 30pt; padding: 8pt 20pt; }
+.word .write { font-size: 16pt; flex: 1; border-bottom: 0.5pt solid var(--line); min-height: 20pt; }
+.area { background: #fff; border: 0.7pt solid var(--line); border-radius: 8pt; padding: 7pt 12pt 6pt; display: flex; flex-direction: column; }
+.area h5 { display: flex; align-items: center; gap: 6pt; font-family: "CalDisplay"; font-style: italic; font-weight: 500; font-size: 15pt; color: var(--accent); }
+.area .ln { flex: 1; border-bottom: 0.5pt solid var(--hair); display: flex; align-items: flex-end; padding-bottom: 2pt; }
+
+/* Month calendar */
+.grid { flex: 1; min-height: 0; display: flex; flex-direction: column; background: #fff; border: 1pt solid var(--soft); border-radius: 8pt; overflow: hidden; }
+.dow { display: grid; grid-template-columns: repeat(7, 1fr); background: var(--bar); }
+.dow div { font-size: 9.5pt; font-weight: 600; letter-spacing: 2.6pt; text-transform: uppercase; color: #fff; padding: 5pt 0 4.5pt; text-align: center; }
+.weeks { flex: 1; display: grid; min-height: 0; }
+.week { display: grid; grid-template-columns: repeat(7, 1fr); border-top: 0.8pt solid var(--soft); min-height: 0; }
+.week:first-child { border-top: none; }
+.day { border-left: 0.8pt solid var(--soft); padding: 4pt 6pt; overflow: hidden; }
+.day:first-child { border-left: none; }
+.day.weekend { background: color-mix(in srgb, var(--wash) 70%, #fff); }
+.day .n { font-size: 16pt; font-weight: 600; line-height: 1.1; color: var(--deep); }
+.day.out .n { color: #B5ACA4; font-weight: 500; font-size: 11pt; }
+.day .hol, .day .obs { display: flex; align-items: flex-start; gap: 2.5pt; }
+.day .ic { flex: none; width: 8.4pt; height: 8.4pt; margin-top: 0.6pt; }
+.day .hol { margin-top: 1.5pt; font-size: 8.6pt; font-weight: 600; color: var(--deep); line-height: 1.15; }
+.day .obs { margin-top: 1.5pt; font-size: 8.2pt; font-weight: 500; color: #5C524C; line-height: 1.15; }
+.day .event { margin-top: 2pt; font-family: "CalDisplay"; font-style: italic; font-size: 11.5pt; color: #4A3F39; line-height: 1.1; }
+
+/* Monthly plan */
+.plan { background: transparent; border-radius: 0; padding: 0.02in 0.04in 0; display: grid; grid-template-columns: 1fr 1.15fr 1.15fr; grid-template-rows: 1fr auto; column-gap: 0.28in; row-gap: 0.14in; flex: 1; min-height: 0; }
+.col { display: flex; flex-direction: column; min-height: 0; }
+.col h5 { font-size: 8.5pt; font-weight: 600; letter-spacing: 2.2pt; text-transform: uppercase; color: #fff; background: var(--bar);
+  border-radius: 4pt; padding: 3.5pt 8pt; margin-bottom: 2pt; }
+.col .ln { flex: 1; min-height: 14pt; border-bottom: 0.5pt solid var(--hair); display: flex; align-items: flex-end; gap: 7pt; padding-bottom: 2pt; }
+.col .ln .no { font-family: "CalDisplay"; font-weight: 600; font-size: 12.5pt; color: var(--accent); width: 11pt; }
+.col .ln .tick { width: 8.5pt; height: 8.5pt; border: 0.8pt solid var(--accent); border-radius: 2pt; flex: none; margin-bottom: 2pt;
+  display: flex; align-items: center; justify-content: center; font-size: 7pt; color: #fff; }
+.col .ln .tick.done { background: var(--accent); }
+.col .ln .write.done { text-decoration: line-through; color: var(--muted); }
+.col .gap { height: 16pt; flex: none; }
+.habits { grid-column: 1 / -1; }
+.habits table { width: 100%; border-collapse: collapse; }
+.habits td { height: 14.5pt; text-align: center; border-bottom: 0.5pt solid var(--hair); }
+.habits td.h { text-align: left; width: 1.45in; padding-right: 6pt; }
+.habits th { font-size: 7.5pt; font-weight: 500; color: #5E554F; padding: 3pt 0 2pt; }
+.habits .dot { display: inline-block; width: 8pt; height: 8pt; border-radius: 50%; border: 0.6pt solid var(--out); }
+.habits .dot.on { background: var(--accent); border-color: var(--accent); }
+
+/* Notes */
+.lines { background: #fff; flex: 1; display: flex; flex-direction: column; border: 0.7pt solid var(--line); border-radius: 8pt; padding: 0 14pt 10pt; }
+.lines div { flex: 1; border-bottom: 0.5pt solid var(--hair); }
+</style>
+</head>
+<body>
+
+{%- macro bar(where, active="") -%}
+<div class="bar">
+  <div class="where">{{ where }}</div>
+  <div class="tabs">
+    <a href="#contents" class="{{ 'on' if active == 'contents' else '' }}">Index</a>
+    <a href="#year" class="{{ 'on' if active == 'year' else '' }}">{{ year }}</a>
+    {% for m in months %}<a href="#{{ m.anchor }}" class="{{ 'on' if active == m.anchor else '' }}">{{ m.name[:3] }}</a>{% endfor %}
+    <a href="#notes" class="{{ 'on' if active == 'notes' else '' }}">Notes</a>
+  </div>
+  <div class="brand">{{ brand.shop_name | upper }}</div>
+</div>
+{%- endmacro -%}
+
+{%- macro small_header(img, title, sub) -%}
+<div class="hdr">
+  <div class="txt">
+    <div class="name">{{ title | safe }}</div>
+    <div class="rule"><i></i><s></s></div>
+    <div class="kick sub">{{ sub }}</div>
+  </div>
+  {% if img %}<img src="{{ img }}" alt="">{% endif %}
+</div>
+{%- endmacro -%}
+
+{%- macro mini_table(mini, link=True) -%}
+{% set a = month_art[mini.number - 1] %}
+<div class="mm" style="--mwash:#{{ a.wash }};--maccent:#{{ a.accent }};--mdeep:#{{ a.deep }};--mbar:#{{ a.bar }}">
+  <h4><i class="dot" style="--dot:#{{ a.accent }}"></i>{% if link %}<a href="#m{{ '%02d' % mini.number }}">{{ mini.name }}</a>{% else %}{{ mini.name }}{% endif %}</h4>
+  <table>
+    <tr>{% for d in weekdays %}<th>{{ d[0] }}</th>{% endfor %}</tr>
+    {% for week in mini.weeks %}<tr>{% for d in week %}<td class="{{ 'h' if d in mini.holidays else '' }}">{% if d %}{% if d in mini.holidays %}<span>{{ d }}</span>{% else %}{{ d }}{% endif %}{% endif %}</td>{% endfor %}</tr>{% endfor %}
+    {% for _ in range(6 - mini.weeks | length) %}<tr><td colspan="7">&nbsp;</td></tr>{% endfor %}
+  </table>
+</div>
+{%- endmacro -%}
+
+{%- macro corner_mini(mini, page_year) -%}
+{#- same-year minis link to their month; the other year's month is not in this file -#}
+{% set tag = 'a' if mini.year == page_year else 'div' %}
+<{{ tag }} class="cm"{% if tag == 'a' %} href="#m{{ '%02d' % mini.number }}"{% endif %}>
+  <div class="t">{{ mini.name }}{% if mini.year != page_year %} {{ mini.year }}{% endif %}</div>
+  <table>
+    <tr>{% for d in weekdays %}<th>{{ d[0] }}</th>{% endfor %}</tr>
+    {% for week in mini.weeks %}<tr>{% for d in week %}<td class="{{ 'h' if d in mini.holidays else '' }}">{{ d if d else '' }}</td>{% endfor %}</tr>{% endfor %}
+    {% for _ in range(6 - mini.weeks | length) %}<tr><td colspan="7"></td></tr>{% endfor %}
+  </table>
+</{{ tag }}>
+{%- endmacro -%}
+
+<!-- 1. Cover -->
+<section class="page cover" id="cover" style="{{ year_art.css }}">
+  <div class="ring"><img src="{{ year_art.frame }}" alt="">
+    <div class="inside">
+      <div class="kick">Printable Calendar</div>
+      <div class="year">{{ year }}</div>
+      <div class="sub">Seasonal Calendar &amp; Planner</div>
+      <div class="dots">{% for a in month_art %}<i style="background:#{{ a.accent }}"></i>{% endfor %}</div>
+      <div class="meta">{{ paper.label }} &middot; {{ week_start }} &middot; {{ page_total }} pages</div>
+    </div>
+  </div>
+  <div class="mark">{{ brand.shop_name | upper }}</div>
+</section>
+
+<!-- 2. Contents + how to use -->
+<section class="page framed" id="contents" style="{{ year_art.css }};--frame:url('{{ page_frames.contents }}')">
+  {{ small_header("", "Contents <b>&amp;</b> How to Use", year ~ " · " ~ week_start) }}
+  <div class="content"><div class="toc">
+    <div class="list">
+      {% for name, key, anchor in (("Year at a Glance", "Year at a Glance", "year"), ("Holidays & Important Dates", "Holidays & Important Dates", "dates"), (year ~ " Goals", "Goals", "goals")) %}
+      <a class="row" href="#{{ anchor }}"><span class="n">{{ '%02d' % page_numbers[key] }}</span><span class="t">{{ name }}</span><span class="dots"></span><span class="p">page {{ page_numbers[key] }}</span></a>
+      {% endfor %}
+      <div class="months">
+        {% for m in months %}
+        <a class="row" href="#{{ m.anchor }}"><span class="n">{{ '%02d' % page_numbers[m.anchor] }}</span><i class="dot" style="--dot:#{{ month_art[loop.index0].accent }}"></i><span class="t">{{ m.name }}</span><span class="dots"></span><span class="p">p. {{ page_numbers[m.anchor] }}&ndash;{{ page_numbers[m.anchor] + 1 }}</span></a>
+        {% endfor %}
+      </div>
+      <a class="row" href="#notes"><span class="n">{{ page_numbers['Notes'] }}</span><span class="t">Notes</span><span class="dots"></span><span class="p">page {{ page_numbers['Notes'] }}</span></a>
+      <a class="row" href="#nextyear"><span class="n">{{ page_numbers['Next Year at a Glance'] }}</span><span class="t">{{ next_year }} at a Glance</span><span class="dots"></span><span class="p">page {{ page_numbers['Next Year at a Glance'] }}</span></a>
+    </div>
+    <div class="howto">
+      <h3>How to use</h3>
+      <div class="step"><i>1</i><div>Print the whole year, or only the months you need. Choose <b>Actual size</b> (or Fit) and landscape.</div></div>
+      <div class="step"><i>2</i><div>Every month has its own seasonal colors and art, a calendar page and a planning page.</div></div>
+      <div class="step"><i>3</i><div>Start with the goals page and the important dates page, then plan month by month.</div></div>
+      <div class="step"><i>4</i><div>On a tablet, tap any month in this list or in the bar at the bottom of every page to jump there.</div></div>
+      <div class="tip">US federal holidays (bold) and popular observances are already marked. Print as many copies as you need for your household.</div>
+    </div>
+  </div></div>
+  {{ bar("Contents", "contents") }}
+</section>
+
+<!-- 3. Year at a glance -->
+<section class="page framed" id="year" style="{{ year_art.css }};--frame:url('{{ page_frames.year }}')">
+  {{ small_header("", "<b>" ~ year ~ "</b> " ~ overview_title, "Tap a month to open it") }}
+  <div class="content">
+    <div class="yeargrid">{% for mini in minis %}{{ mini_table(mini) }}{% endfor %}</div>
+    <div class="hollist">{% for date, name in holidays %}<div><b>{{ date.strftime('%b') }} {{ date.day }}</b>&nbsp; {{ name }}</div>{% endfor %}</div>
+  </div>
+  {{ bar(year ~ " " ~ overview_title, "year") }}
+</section>
+
+<!-- 4. Holidays & important dates -->
+<section class="page framed" id="dates" style="{{ year_art.css }};--frame:url('{{ page_frames.dates }}')">
+  {{ small_header("", "Holidays <b>&amp;</b> Important Dates", "Birthdays · anniversaries · events") }}
+  <div class="content"><div class="dates">
+    <div class="hol">
+      <h3>US federal holidays {{ year }}</h3>
+      {% for date, name in holidays %}<div class="r"><span>{{ name }}</span><span>{{ date.strftime('%a, %b') }} {{ date.day }}</span></div>{% endfor %}
+      <h3 class="second">Observances &amp; seasons</h3>
+      {% for date, name in observances %}<div class="r o"><span>{{ name }}</span><span>{{ date.strftime('%a, %b') }} {{ date.day }}</span></div>{% endfor %}
+    </div>
+    <div class="boxes">
+      {% for m in months %}{% set a = month_art[loop.index0] %}<div class="box" style="--maccent:#{{ a.accent }}"><h5><i class="dot" style="--dot:#{{ a.accent }}"></i><a href="#{{ m.anchor }}">{{ m.name }}</a></h5>
+        {% set entries = birthdays.get(m.number, ()) %}
+        {% for i in range(3) %}<div class="ln">{% if i < entries | length %}<span class="write">{{ entries[i] }}</span>{% endif %}</div>{% endfor %}
+      </div>{% endfor %}
+    </div>
+  </div></div>
+  {{ bar("Holidays & important dates") }}
+</section>
+
+<!-- 5. Goals -->
+<section class="page framed" id="goals" style="{{ year_art.css }};--frame:url('{{ page_frames.goals }}')">
+  {{ small_header("", "<b>" ~ year ~ "</b> Goals", "Big plans, small steps") }}
+  <div class="content"><div class="goals">
+    <div class="word"><span class="kick">Word of the year</span><span class="write">{{ word_of_the_year }}</span></div>
+    {% for area in goal_areas %}{% set items = goals.get(area, ()) %}
+    <div class="area"><h5><i class="dot" style="--dot:#{{ month_art[(loop.index0 * 2 + 1) % 12].accent }}"></i>{{ area }}</h5>{% for i in range(4) %}<div class="ln">{% if i < items | length %}<span class="write">{{ items[i] }}</span>{% endif %}</div>{% endfor %}</div>
+    {% endfor %}
+  </div></div>
+  {{ bar(year ~ " goals") }}
+</section>
+
+{% for m in months %}{% set a = month_art[loop.index0] %}
+<!-- Month {{ m.number }}: calendar -->
+<section class="page framed" id="{{ m.anchor }}" style="{{ a.css }};--frame:url('{{ a.frame }}')">
+  <div class="mtitle">
+    <div class="side">{{ corner_mini(m.prev, m.year) }}<div class="kick">{{ a.season }} &middot; {{ '%02d' % m.number }}</div></div>
+    <div class="name">{{ m.name }}</div>
+    <div class="side right"><div class="yr">{{ m.year }}</div>{{ corner_mini(m.next, m.year) }}</div>
+  </div>
+  <div class="content"><div class="grid">
+    <div class="dow">{% for d in weekdays %}<div>{{ d }}</div>{% endfor %}</div>
+    <div class="weeks" style="grid-template-rows: repeat({{ m.weeks | length }}, 1fr)">
+      {% for week in m.weeks %}<div class="week">
+        {% for day in week %}<div class="day{{ ' weekend' if day.weekend else '' }}{{ ' out' if not day.in_month else '' }}">
+          <div class="n">{{ day.number }}</div>
+          {% if day.holiday %}<div class="hol">{{ holiday_icon(day.holiday) | safe }}<span>{{ day.holiday }}</span></div>{% endif %}
+          {% if day.observance %}<div class="obs">{{ holiday_icon(day.observance) | safe }}<span>{{ day.observance }}</span></div>{% endif %}
+          {% for plan in day.plans %}<div class="event">{{ plan }}</div>{% endfor %}
+        </div>{% endfor %}
+      </div>{% endfor %}
+    </div>
+  </div></div>
+  {{ bar(m.name ~ " " ~ m.year ~ " · " ~ calendar_label, m.anchor) }}
+</section>
+
+<!-- Month {{ m.number }}: plan -->
+<section class="page framed" id="{{ m.anchor }}plan" style="{{ a.css }};--frame:url('{{ a.frame }}')">
+  {{ small_header("", "<b>" ~ m.name ~ "</b> Plan", m.year ~ " · goals · to do · habits") }}
+  <div class="content"><div class="plan">
+    <div class="col">
+      <h5>Top 3 goals</h5>
+      {% for g in m.plan.goals %}<div class="ln"><span class="no">{{ loop.index }}</span><span class="write">{{ g }}</span></div>{% endfor %}
+      <div class="gap"></div>
+      <h5>Important dates</h5>
+      {% for i in range(4) %}<div class="ln"><span class="write">{{ m.plan.dates[i] if i < m.plan.dates | length else '' }}</span></div>{% endfor %}
+    </div>
+    <div class="col">
+      <h5>To do</h5>
+      {% for text, done in m.plan.todos %}<div class="ln"><span class="tick{{ ' done' if done else '' }}">{{ '&#10003;' | safe if done else '' }}</span><span class="write{{ ' done' if done else '' }}">{{ text }}</span></div>{% endfor %}
+    </div>
+    <div class="col">
+      <h5>Notes</h5>
+      <div class="ln"><span class="write">{{ m.plan.notes }}</span></div>
+      {% for i in range(8) %}<div class="ln"></div>{% endfor %}
+    </div>
+    <div class="habits col">
+      <h5>Habit tracker</h5>
+      <table>
+        <tr><th></th>{% for d in range(1, m.days_in_month + 1) %}<th>{{ d }}</th>{% endfor %}</tr>
+        {% for habit, done in m.plan.habits %}<tr><td class="h"><span class="write">{{ habit }}</span></td>
+          {% for d in range(1, m.days_in_month + 1) %}<td><span class="dot{{ ' on' if d in done else '' }}"></span></td>{% endfor %}</tr>{% endfor %}
+      </table>
+    </div>
+  </div></div>
+  {{ bar(m.name ~ " " ~ m.year ~ " · " ~ plan_label, m.anchor) }}
+</section>
+{% endfor %}
+
+<!-- Notes -->
+<section class="page framed" id="notes" style="{{ year_art.css }};--frame:url('{{ page_frames.notes }}')">
+  {{ small_header("", "Notes", "Ideas · lists · reminders") }}
+  <div class="content"><div class="lines">{% for i in range(18) %}<div></div>{% endfor %}</div></div>
+  {{ bar(notes_label, "notes") }}
+</section>
+
+<!-- Next year at a glance -->
+<section class="page framed" id="nextyear" style="{{ year_art.css }};--frame:url('{{ page_frames.nextyear }}')">
+  {{ small_header("", "<b>" ~ next_year ~ "</b> at a Glance", "Plan ahead") }}
+  <div class="content"><div class="yeargrid">{% for mini in next_minis %}{{ mini_table(mini, link=False) }}{% endfor %}</div></div>
+  {{ bar(next_year ~ " at a glance") }}
+</section>
+
+</body>
+</html>

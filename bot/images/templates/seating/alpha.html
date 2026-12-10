@@ -1,0 +1,29 @@
+{% extends "seating/_base.html" %}
+{#- 05: the A-Z arch chart on burgundy velvet (left) with a round loupe magnifying its first column (the real
+    render, cropped by d.zoom = page fractions x0, y0, x1, y1), and three points on the right. -#}
+{% block style %}
+.head { position: absolute; left: 0; right: 0; top: 62px; text-align: center; }
+.head .hl { font-size: 128px; color: var(--ivory); }
+.head .kicker { display: block; margin-top: 20px; color: #E9CFA0; font-size: 24px; letter-spacing: 4px; }
+.sheet { position: absolute; left: 80px; top: 340px; width: 690px; height: 920px; background: #fff; }
+.sheet img { width: 100%; height: 100%; }
+.loupe { position: absolute; left: 800px; top: 560px; width: 620px; height: 620px; border-radius: 50%; overflow: hidden; background: #FBF7F1;
+  box-shadow: 0 0 0 12px var(--ivory), 0 0 0 16px var(--gold), 0 40px 60px -20px rgba(0,0,0,.7); }
+.loupe img { position: absolute; }
+.pts { position: absolute; left: 960px; top: 345px; width: 470px; color: var(--ivory); }
+.pts div { margin-bottom: 0; }
+.pts b { display: block; font-weight: 800; font-size: 31px; line-height: 1.15; }
+.pts small { display: block; font-size: 24px; opacity: .85; margin-top: 4px; }
+.pts .p2 { position: absolute; top: 0; }
+.brandmark { color: #E9CFA0; }
+{% endblock %}
+{% block body %}
+<div class="velvet"></div>
+<div class="head"><h1 class="hl" data-headline data-bg="#5A1726">{{ s.headline }}</h1><span class="kicker">{{ s.kicker }}</span></div>
+<div class="sheet lift"><img src="{{ r[d.render].src }}"></div>
+{% set z = d.zoom %}{% set scale = 620 / (z[2] - z[0]) %}
+<div class="loupe"><img src="{{ r[d.render].src }}" style="width: {{ scale }}px; left: {{ -z[0] * scale }}px; top: {{ -z[1] * scale * r[d.render].aspect ** -1 * 1 }}px;"></div>
+<div class="pts" style="top: 380px; left: 840px; width: 560px"><b>{{ d.points[0][0] }}</b><small>{{ d.points[0][1] }}</small></div>
+<div class="pts" style="top: 1240px; left: 840px; width: 600px"><b>{{ d.points[1][0] }}</b><small>{{ d.points[1][1] }}</small></div>
+<div class="pts" style="top: 1350px; left: 840px; width: 600px"><b>{{ d.points[2][0] }}</b><small>{{ d.points[2][1] }}</small></div>
+{% endblock %}

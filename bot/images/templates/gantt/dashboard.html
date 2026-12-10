@@ -1,0 +1,18 @@
+{% extends "gantt/_base.html" %}
+{% import "mockups/devices.html" as dev %}{% import "gantt/_macros.html" as m %}
+{#- 05: the whole chart area of the dashboard on a laptop (nothing cropped), headline + three cards on the left. -#}
+{% block style %}
+.head { position: absolute; left: 80px; top: 100px; width: 520px; }
+.head .sub { margin-top: 18px; }
+.laptop-pos { position: absolute; left: 520px; top: 330px; }
+.cards { position: absolute; left: 80px; top: 640px; display: flex; flex-direction: column; gap: 24px; }
+.card { width: 400px; padding: 22px 26px; background: #fff; border-radius: 16px; border-left: 10px solid var(--teal);
+  box-shadow: 0 20px 40px -22px rgba(30,60,70,.55); font-size: 29px; font-weight: 700; color: var(--ink); }
+.card small { display: block; margin-top: 6px; font-size: 21px; font-weight: 500; color: var(--muted); }
+.card:nth-child(2) { border-color: var(--gold); } .card:nth-child(3) { border-color: var(--slate); }
+{% endblock %}
+{% block body %}
+<div class="head">{{ m.headline(s, d, 100, "#E8F3F2") }}<div class="sub">{{ s.kicker }}</div></div>
+<div class="laptop-pos">{{ dev.laptop(r[d.render].src, 960, "front", focus="top left", fit="cover") }}</div>
+<div class="cards">{% for t, sub in d.cards %}<div class="card">{{ t }}<small>{{ sub }}</small></div>{% endfor %}</div>
+{% endblock %}

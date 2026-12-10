@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+{#- A generic spreadsheet editor screen (no third-party logos) showing our real tracker tab, for a tablet in the
+    owner's photo (portrait). d.sheet_render = the tab render; d.title = file name; d.tabs = sheet tab names
+    (d.active = the shown tab); d.accent = the product's deep accent. Large type: the screen is shown small. -#}
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+@font-face { font-family: "Sans"; src: url("{{ fonts }}/Jost-Regular.ttf"); font-weight: 400; }
+@font-face { font-family: "Sans"; src: url("{{ fonts }}/Jost-SemiBold.ttf"); font-weight: 700; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: {{ d.width }}px; height: {{ d.height }}px; overflow: hidden; font-family: "Sans"; background: #fff; }
+.bar { position: absolute; left: 0; right: 0; top: 0; height: 96px; background: #fff; display: flex; align-items: center; gap: 20px;
+  padding: 0 30px; border-bottom: 2px solid #E3E5E8; }
+.doc { width: 40px; height: 52px; border-radius: 6px; background: #{{ d.accent }}; }
+.name { font-size: 32px; color: #202124; white-space: nowrap; }
+.share { margin-left: auto; padding: 12px 28px; border-radius: 30px; background: #{{ d.accent }}; color: #fff; font-weight: 700; font-size: 24px; }
+.tools { position: absolute; left: 0; right: 0; top: 96px; height: 56px; background: #F6F7F8; border-bottom: 2px solid #E3E5E8;
+  display: flex; align-items: center; gap: 22px; padding: 0 30px; }
+.tools span { height: 18px; border-radius: 9px; background: #D7DADD; }
+.fx { position: absolute; left: 0; right: 0; top: 152px; height: 52px; border-bottom: 2px solid #E3E5E8; display: flex; align-items: center;
+  padding: 0 30px; gap: 18px; font-size: 22px; color: #5F6368; }
+.fx b { font-weight: 700; color: #3C4043; }
+.grid { position: absolute; left: 0; right: 0; top: 204px; bottom: 84px; overflow: hidden; padding: 28px 26px;
+  background-image: linear-gradient(#EEF0F2 1px, transparent 1px), linear-gradient(90deg, #EEF0F2 1px, transparent 1px);
+  background-size: 100% 46px, 140px 100%; }
+.grid img { width: 100%; display: block; background: #fff; }
+.tabs { position: absolute; left: 0; right: 0; bottom: 0; height: 84px; background: #F6F7F8; border-top: 2px solid #E3E5E8;
+  display: flex; align-items: center; gap: 6px; padding: 0 20px; overflow: hidden; white-space: nowrap; }
+.tab { padding: 14px 22px; font-size: 22px; color: #5F6368; border-radius: 8px 8px 0 0; }
+.tab.on { background: #fff; color: #{{ d.accent }}; font-weight: 700; box-shadow: inset 0 -4px 0 #{{ d.accent }}; }
+</style>
+</head>
+<body>
+<div class="bar"><span class="doc"></span><span class="name">{{ d.title }}</span><span class="share">Share</span></div>
+<div class="tools"><span style="width: 90px"></span><span style="width: 60px"></span><span style="width: 130px"></span><span style="width: 70px"></span><span style="width: 110px"></span></div>
+<div class="fx"><b>fx</b><span>✓</span></div>
+<div class="grid"><img src="{{ r[d.sheet_render].src }}"></div>
+<div class="tabs">{% for t in d.tabs %}<span class="tab{% if t == d.active %} on{% endif %}">{{ t }}</span>{% endfor %}</div>
+</body>
+</html>

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% import "partials/icons.html" as ic %}
+{% block style %}
+.head { position: absolute; top: 100px; left: 0; right: 0; }
+.head .kicker { margin-bottom: 22px; }
+.head .headline { font-size: 108px; }
+.list { position: absolute; left: 96px; top: 372px; width: 600px; display: flex; flex-direction: column; gap: 26px; }
+.list .row { display: flex; align-items: center; gap: 22px; font-size: 30px; font-weight: 700; color: var(--primary); }
+.list .tick { flex: none; width: 54px; height: 54px; border-radius: 50%; background: var(--accent); color: var(--white);
+  display: flex; align-items: center; justify-content: center; }
+.list .tick svg { width: 32px; height: 32px; }
+.settings { position: absolute; right: 90px; top: 380px; width: 680px; }
+.settings .card { padding: 16px; background: var(--white); }
+.settings .note { margin-top: 22px; display: flex; gap: 16px; align-items: center; font-size: 25px; color: var(--muted); }
+.settings .swatch { width: 54px; height: 34px; border-radius: 8px; background: #{{ brand.input_fill }}; box-shadow: inset 0 0 0 2px #E8C9B0; }
+.settings .note-icon { flex: none; width: 54px; height: 54px; border-radius: 50%; background: var(--accent);
+  color: var(--white); display: flex; align-items: center; justify-content: center; }
+.settings .note-icon svg { width: 30px; height: 30px; }
+.flow { position: absolute; left: 70px; right: 70px; top: 1010px; display: flex; align-items: center; justify-content: space-between; }
+.box { width: 380px; height: 270px; border-radius: 26px; background: var(--primary); color: var(--white);
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 34px; gap: 18px; text-align: center;
+  box-shadow: 0 30px 46px -24px rgba(var(--shadow), .7); }
+.box svg { width: 72px; height: 72px; color: var(--accent); }
+.box .t { font-size: 31px; font-weight: 700; line-height: 1.25; padding: 0 26px; }
+.box .s { font-size: 19px; letter-spacing: 5px; color: var(--accent); font-weight: 700; }
+.arrow { width: 70px; height: 24px; flex: none; }
+{% endblock %}
+{% block body %}
+<div class="head center">
+  <div class="kicker">{{ c.edit_kicker }}</div>
+  <h1 class="headline" data-headline data-bg="#{{ brand.canvas }}">{{ c.edit_headline }}</h1>
+</div>
+<div class="list">
+  {% for item in c.editable %}<div class="row"><span class="tick">{{ ic.icon("check", 2.4) }}</span>{{ item }}</div>{% endfor %}
+</div>
+<div class="settings">
+  <div class="card"><img src="{{ r[c.edit_render].src }}" style="width: 100%; display: block"></div>
+  <div class="note">{% if c.edit_note_icon %}<span class="note-icon">{{ ic.icon(c.edit_note_icon, 2) }}</span>{% else %}<span class="swatch"></span>{% endif %}{{ c.edit_render_note }}</div>
+</div>
+<div class="flow">
+  {% for step in c.edit_flow %}
+  <div class="box"><span class="s">STEP {{ loop.index }}</span>{{ ic.icon(flow_icons[loop.index0], 1.5) }}<span class="t">{{ step }}</span></div>
+  {% if not loop.last %}<svg class="arrow" viewBox="0 0 70 24"><path d="M2 12h56" stroke="#{{ brand.accent }}" stroke-width="4" stroke-linecap="round"/><path d="M52 4l12 8-12 8" fill="none" stroke="#{{ brand.accent }}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>{% endif %}
+  {% endfor %}
+</div>
+{% endblock %}

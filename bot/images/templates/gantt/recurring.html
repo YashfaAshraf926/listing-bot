@@ -1,0 +1,19 @@
+{% extends "gantt/_base.html" %}
+{% import "mockups/devices.html" as dev %}{% import "gantt/_macros.html" as m %}
+{#- 08: the recurring-tasks list as a big screenshot with three frequency cards above it. -#}
+{% block style %}
+.head { position: absolute; left: 0; right: 0; top: 80px; text-align: center; }
+.freq { position: absolute; left: 70px; right: 70px; top: 320px; display: flex; gap: 24px; }
+.freq div { flex: 1; padding: 22px 26px; background: #fff; border-radius: 16px; border-top: 8px solid var(--teal);
+  box-shadow: 0 16px 30px -18px rgba(30,60,70,.5); font-size: 30px; font-weight: 700; }
+.freq div:nth-child(2) { border-color: var(--gold); } .freq div:nth-child(3) { border-color: var(--slate); }
+.freq small { display: block; margin-top: 6px; font-size: 21px; font-weight: 500; color: var(--muted); }
+.shot.list { position: absolute; left: 70px; right: 70px; top: 530px; }
+.note { position: absolute; left: 80px; right: 80px; top: 1300px; text-align: center; font-size: 28px; font-weight: 600; color: var(--slate); }
+{% endblock %}
+{% block body %}
+<div class="head">{{ m.headline(s, d, 100, "#E8F3F2") }}</div>
+<div class="freq">{% for t, sub in d.kinds %}<div>{{ t }}<small>{{ sub }}</small></div>{% endfor %}</div>
+<div class="shot list"><img src="{{ r[d.render].src }}"></div>
+<div class="note">{{ d.note }}</div>
+{% endblock %}

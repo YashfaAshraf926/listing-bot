@@ -1,0 +1,16 @@
+{% extends "seating/_base.html" %}
+{#- 08: the owner's garden photo (m2) full bleed with our welcome sign (the owner's full floral arch) on the arch
+    board; a slim burgundy banner across the top carries the headline. -#}
+{% block style %}
+.photo { position: absolute; left: 0; top: 0; width: 1500px; height: 1500px; }
+.banner { position: absolute; left: 0; right: 0; top: 0; height: 250px; background: linear-gradient(180deg, rgba(74,18,32,.96) 0%, rgba(74,18,32,.92) 78%, rgba(74,18,32,0) 100%); }
+.head { position: absolute; left: 0; right: 0; top: 44px; text-align: center; }
+.head .hl { font-size: 104px; color: var(--ivory); }
+.head .kicker { display: block; margin-top: 16px; color: #F3DDB4; font-size: 24px; letter-spacing: 5px; }
+{% endblock %}
+{% block body %}
+<img class="photo art" src="{{ r[d.photo_render].src }}">
+<div class="banner"></div>
+<div class="head"><h1 class="hl" data-headline data-bg="#4A1220">{{ s.headline }}</h1><span class="kicker">{{ s.kicker }}</span></div>
+{% endblock %}
+{% block footer %}{% endblock %}

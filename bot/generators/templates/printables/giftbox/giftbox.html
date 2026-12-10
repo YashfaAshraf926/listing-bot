@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+{#- Printable Gift Box Templates: every page of one paper size (giftbox_suite.pages). Figtree labels, Pinyon
+    Script gift labels, forest + gold on the info pages; each template page holds one true-size dieline
+    (giftbox_dielines.svg, positioned in inches) and, where the page has room, matching gift tags.
+    Each page has an id (p-N) for the contents links and an invisible marker for the listing renders.
+    zvCheck reports any block or text that overflows. -#}
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ title }}</title>
+<style>
+@font-face { font-family: "Sans"; src: url("{{ fonts }}/{{ font_files.sans.regular }}"); font-weight: 400; }
+@font-face { font-family: "Sans"; src: url("{{ fonts }}/{{ font_files.sans.semibold }}"); font-weight: 600; }
+@font-face { font-family: "Sans"; src: url("{{ fonts }}/{{ font_files.sans.bold }}"); font-weight: 800; }
+@font-face { font-family: "Script"; src: url("{{ fonts }}/{{ font_files.script.regular }}"); }
+@font-face { font-family: "Hand"; src: url("{{ fonts }}/{{ font_files.hand.regular }}"); }
+@page { size: {{ paper.w }}in {{ paper.h }}in; margin: 0; }
+:root { --forest: #{{ c.forest }}; --deep: #{{ c.deep }}; --gold: #{{ c.gold }}; --ink: #{{ c.ink }}; --muted: #{{ c.muted }};
+  --cream: #{{ c.cream }}; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-family: "Sans"; color: var(--ink); }
+a { color: inherit; text-decoration: none; }
+.page { position: relative; width: {{ paper.w }}in; height: {{ paper.h }}in; overflow: hidden; page-break-after: always; background: #fff; }
+.page.info { background: var(--cream); padding: 0.55in; }
+.mk { position: absolute; left: 2pt; top: 2pt; font-size: 1pt; color: #fff; opacity: .01; white-space: nowrap; }
+svg { display: block; overflow: visible; }
+
+/* template pages */
+.head { position: absolute; left: {{ paper.margin }}in; right: {{ paper.margin }}in; top: 0.3in; height: 0.36in; display: flex;
+  align-items: center; justify-content: space-between; border-bottom: .8pt solid #E4DED2; white-space: nowrap; }
+.head .nm { font-weight: 800; font-size: 13pt; color: var(--deep); }
+.head .nm span { font-weight: 400; color: var(--muted); }
+.head .sw { display: inline-block; width: 10pt; height: 10pt; border-radius: 50%; vertical-align: -1pt; margin-right: 6pt;
+  border: .6pt solid rgba(0,0,0,.2); }
+.head .rt { font-size: 8.5pt; color: var(--muted); letter-spacing: .04em; }
+.head .rt b { color: var(--forest); font-weight: 600; }
+.legend { position: absolute; left: {{ paper.margin }}in; right: {{ paper.margin }}in; bottom: 0.2in; height: 0.2in; display: flex;
+  align-items: center; justify-content: space-between; font-size: 8pt; color: var(--muted); white-space: nowrap; }
+.legend .k { display: flex; gap: 14pt; align-items: center; }
+.legend i { display: inline-block; width: 18pt; vertical-align: middle; margin-right: 4pt; }
+.legend .cut { border-top: 1pt solid #2B2B2B; }
+.legend .fold { border-top: 1pt dashed #6F6F6F; }
+.legend .glue { height: 8pt; width: 12pt; background: #fff; border: .6pt solid #BDBDBD; }
+.die, .tags { position: absolute; }
+.tags { display: grid; gap: 0.25in 0.25in; }
+
+/* info pages */
+.inner { position: relative; height: 100%; display: flex; flex-direction: column; }
+.eyebrow { font-size: 8pt; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: var(--gold); }
+h1 { font-weight: 800; color: var(--deep); line-height: 1.02; letter-spacing: -.01em; }
+h2 { font-weight: 800; color: var(--deep); font-size: 14pt; }
+.script { font-family: "Script"; color: var(--forest); }
+.body { font-size: 10pt; line-height: 1.45; }
+.small { font-size: 9pt; line-height: 1.4; color: var(--muted); }
+.cover-head { text-align: center; flex: none; }
+.cover-head h1 { font-size: 40pt; margin-top: 6pt; }
+.cover-head .script { font-size: 30pt; line-height: 1; margin-top: 2pt; }
+.cover-head .sub { font-size: 10.5pt; color: var(--muted); margin-top: 8pt; }
+.hero { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; }
+.hero .boxes, .hero .ctags { display: flex; align-items: center; justify-content: center; gap: 0.25in; }
+.hero .ctags svg { width: 1.95in; height: auto; }
+.tips { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8pt 10pt; align-content: stretch; margin-top: 2pt; }
+.tip { background: #fff; border: .8pt solid #E4DED2; padding: 8pt 11pt; display: flex; flex-direction: column; justify-content: center; }
+.tip b { font-weight: 800; font-size: 10.5pt; color: var(--deep); }
+.tip span { font-size: 9pt; line-height: 1.4; color: var(--ink); margin-top: 2pt; }
+.stats { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10pt; }
+.stats div { background: #fff; border: .8pt solid #E4DED2; padding: 10pt 8pt; text-align: center; }
+.stats b { display: block; font-weight: 800; font-size: 24pt; line-height: 1; color: var(--forest); }
+.stats span { display: block; font-size: 8.5pt; margin-top: 4pt; color: var(--ink); line-height: 1.3; }
+.foot { flex: none; display: flex; justify-content: space-between; font-size: 7.5pt; letter-spacing: .2em; color: var(--muted); padding-top: 10pt; }
+.foot b { color: var(--deep); }
+.rows { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; margin-top: 10pt; }
+.row { display: flex; align-items: center; gap: 12pt; background: #fff; border: .8pt solid #E4DED2; padding: 7pt 10pt; }
+.row .th { width: 0.95in; height: 0.95in; flex: none; display: flex; align-items: center; justify-content: center; }
+.row .th svg { max-width: 0.95in; max-height: 0.95in; width: auto; height: auto; }
+.row .tx { flex: 1; min-width: 0; }
+.row .tx b { display: block; font-weight: 800; font-size: 12pt; color: var(--deep); white-space: nowrap; }
+.row .tx span { font-size: 8.5pt; color: var(--muted); white-space: nowrap; }
+.sws { display: grid; grid-template-columns: repeat(7, 0.36in); gap: 4pt; margin-top: 5pt; }
+.sws a { display: block; width: 0.36in; height: 0.36in; border-radius: 3pt; overflow: hidden; border: .6pt solid rgba(0,0,0,.18); }
+.steps { display: grid; grid-template-columns: 1fr 1fr; gap: 10pt; flex: none; margin-top: 12pt; }
+.step { background: #fff; border: .8pt solid #E4DED2; padding: 9pt 11pt; display: flex; gap: 9pt; }
+.step .num { font-weight: 800; font-size: 22pt; line-height: .95; color: var(--gold); flex: none; }
+.step b { display: block; font-weight: 800; font-size: 11.5pt; color: var(--deep); margin-bottom: 2pt; }
+table.spec { width: 100%; border-collapse: collapse; font-size: 9.5pt; flex: none; background: #fff; }
+table.spec th { text-align: left; font-weight: 600; letter-spacing: .08em; font-size: 7.5pt; color: var(--deep); text-transform: uppercase;
+  border-bottom: .9pt solid var(--forest); padding: 4pt 6pt; white-space: nowrap; }
+table.spec td { border-bottom: .6pt solid #ECE6DA; padding: 5pt 6pt; vertical-align: top; }
+table.spec td:first-child { font-weight: 600; white-space: nowrap; }
+.tagsheet { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: repeat(3, 2.3in); justify-content: space-between;
+  align-content: space-evenly; margin-top: 10pt; }
+</style>
+</head>
+<body>
+{%- for pg in pages %}
+<div class="page{{ ' info' if pg.kind in ('cover', 'contents', 'guide', 'tagsheet') else '' }}" id="p-{{ loop.index }}" data-key="{{ pg.key }}">
+<span class="mk">{{ pg.marker }}</span>
+{%- if pg.kind == 'cover' %}
+<div class="inner">
+  <div class="cover-head">
+    <div class="eyebrow">Printable PDF &middot; {{ paper.label }} &middot; SVG cut files</div>
+    <h1>Gift Box Templates</h1>
+    <div class="script">print, fold &amp; give</div>
+    <div class="sub">{{ counts.templates }} templates &middot; {{ counts.styles }} box styles &middot; {{ counts.patterns }} patterns + a plain outline &middot; matching gift tags</div>
+  </div>
+  <div class="hero"><div class="boxes">{% for s in cover_svgs %}{{ s | safe }}{% endfor %}</div>
+    <div class="ctags">{% for t in cover_tags %}{{ t | safe }}{% endfor %}</div></div>
+  <div class="stats">
+  {%- for big, text in stats %}<div><b>{{ big }}</b><span>{{ text }}</span></div>{% endfor %}
+  </div>
+  <div class="foot"><b>{{ shop_name | upper }}</b><span><a href="#p-2">CONTENTS &rarr;</a></span><span>PRINT AT 100% &middot; PERSONAL USE</span></div>
+</div>
+{%- elif pg.kind == 'contents' %}
+<div class="inner">
+  <div class="eyebrow">Contents &middot; tap a swatch to jump to that template</div>
+  <h1 style="font-size: 26pt; margin-top: 4pt">Choose a Box, Then a Pattern</h1>
+  <div class="rows">
+  {%- for r in contents %}
+    <div class="row"><div class="th">{{ r.thumb | safe }}</div>
+      <div class="tx"><b>{{ r.style.name }}</b><span>{{ r.style.size }} &middot; {{ r.style.use }} &middot; pages {{ r.first }}-{{ r.last }}</span>
+        <div class="sws">{% for sw in r.swatches %}<a href="#p-{{ sw.page }}" title="{{ sw.name }}">{{ sw.svg | safe }}</a>{% endfor %}</div></div></div>
+  {%- endfor %}
+  </div>
+  <div class="foot"><a href="#p-3"><b>HOW TO MAKE THEM &rarr;</b></a><span>GIFT TAGS: PAGE {{ tag_page }}</span><span>{{ shop_name | upper }}</span></div>
+</div>
+{%- elif pg.kind == 'guide' %}
+<div class="inner">
+  <div class="eyebrow">How to print, cut &amp; fold</div>
+  <h1 style="font-size: 26pt; margin-top: 4pt">Make a Box in Minutes</h1>
+  <div class="steps">
+  {%- for n, head, text in guide.steps %}<div class="step"><div class="num">{{ n }}</div><div class="body"><b>{{ head }}</b>{{ text }}</div></div>{% endfor %}
+  </div>
+  <h2 style="margin: 14pt 0 5pt">Box styles &amp; sizes</h2>
+  <table class="spec"><tr><th>Style</th><th>Finished size</th><th>Holds</th><th>Pages</th></tr>
+  {%- for r in contents %}<tr><td>{{ r.style.name }}</td><td>{{ r.style.size }}</td><td>{{ r.style.use }}</td><td>{{ r.first }}-{{ r.last }}</td></tr>{% endfor %}
+  </table>
+  <h2 style="margin: 14pt 0 5pt">Paper, printer &amp; tools</h2>
+  <table class="spec">
+  {%- for k, v in guide.printing %}<tr><td>{{ k }}</td><td>{{ v }}</td></tr>{% endfor %}
+  </table>
+  <h2 style="margin: 14pt 0 5pt">Tips for crisp, sturdy boxes</h2>
+  <div class="tips">{% for head, text in guide.tips %}<div class="tip"><b>{{ head }}</b><span>{{ text }}</span></div>{% endfor %}</div>
+  <div class="foot"><a href="#p-2"><b>&larr; CONTENTS</b></a><span>{{ shop_name | upper }} &middot; GIFT BOX TEMPLATES</span></div>
+</div>
+{%- elif pg.kind == 'tagsheet' %}
+<div class="inner">
+  <div class="eyebrow">Matching gift tags &middot; cut on the outline, punch the circle</div>
+  <h1 style="font-size: 26pt; margin-top: 4pt">Gift Tags for Every Pattern</h1>
+  <div class="tagsheet">{% for t in tag_svgs %}{{ t | safe }}{% endfor %}</div>
+  <div class="foot"><a href="#p-2"><b>&larr; CONTENTS</b></a><span>{{ shop_name | upper }} &middot; GIFT BOX TEMPLATES</span></div>
+</div>
+{%- else %}
+<div class="head"><div class="nm"><span class="sw" style="background: #{{ pg.pattern.base }}"></span>{{ pg.style.name }} <span>&middot; {{ pg.pattern.name }}</span></div>
+  <div class="rt">{{ pg.style.size }} &middot; <a href="#p-2"><b>Contents</b></a></div></div>
+<div class="die" style="left: {{ pg.x }}in; top: {{ pg.y }}in;">{{ pg.svg | safe }}</div>
+{%- if pg.tags %}
+<div class="tags" style="left: {{ pg.tags_x }}in; top: {{ pg.tags_y }}in; grid-template-columns: repeat(3, {{ tag_w }}in);">{% for t in pg.tags %}{{ t | safe }}{% endfor %}</div>
+{%- endif %}
+<div class="legend"><div class="k"><span><i class="cut"></i>Cut</span><span><i class="fold"></i>Fold</span><span><i class="glue"></i>Glue</span></div>
+  <span>Print at 100% (Actual size) on cardstock</span><span>{{ shop_name | upper }}</span></div>
+{%- endif %}
+</div>
+{%- endfor %}
+<script>
+window.zvCheck = () => {
+  const errors = [];
+  document.querySelectorAll('.page').forEach(page => {
+    const key = page.dataset.key;
+    const inner = page.querySelector('.inner');
+    if (inner && inner.scrollHeight > inner.clientHeight + 1) errors.push(`${key}: content is ${inner.scrollHeight - inner.clientHeight}px too tall`);
+    page.querySelectorAll('.head, .legend, .row .tx, .stats div').forEach(el => {
+      if (el.scrollWidth > el.clientWidth + 1) errors.push(`${key}: "${el.textContent.trim().slice(0, 40)}" is too wide`);
+    });
+    const pr = page.getBoundingClientRect();
+    page.querySelectorAll('.die, .tags').forEach(el => {
+      const r = el.getBoundingClientRect();
+      const head = page.querySelector('.head'), legend = page.querySelector('.legend');
+      if (r.left < pr.left - 1 || r.right > pr.right + 1) errors.push(`${key}: the dieline runs off the page`);
+      if (head && r.top < head.getBoundingClientRect().bottom - 1) errors.push(`${key}: the dieline overlaps the header`);
+      if (legend && r.bottom > legend.getBoundingClientRect().top + 1) errors.push(`${key}: the dieline overlaps the legend`);
+    });
+    page.querySelectorAll('.tags svg, .tagsheet svg, .ctags svg').forEach(tag => {
+      const b = tag.getBoundingClientRect();
+      tag.querySelectorAll('text').forEach(t => { const r = t.getBoundingClientRect();
+        if (r.right > b.right - 2) errors.push(`${key}: tag text "${t.textContent}" runs off the tag`); });
+    });
+    page.querySelectorAll('.label text:not(.zm)').forEach(t => {
+      const box = t.closest('.label').querySelector('rect').getBoundingClientRect(), r = t.getBoundingClientRect();
+      if (r.width && (r.left < box.left - 1 || r.right > box.right + 1)) errors.push(`${key}: label text "${t.textContent}" is wider than its label`);
+    });
+  });
+  return { errors };
+};
+</script>
+</body>
+</html>

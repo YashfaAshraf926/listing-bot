@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+{#- Curiosity Shop Illusion Pockets: every page of one paper size (pockets.pages) in blank (print) or sample mode
+    (typed notes on the journaling cards, for the listing images). Vintage curiosity-shop look: one soft color band
+    per section, Linux Libertine titles + IBM Plex Mono labels. Pieces print at real size (pockets.pocket_rows
+    scales a pocket only when it would not fit); cut lines (dashed), window cut lines and the glue band (hatched)
+    are vector paths traced from the art (pockets_art). zvCheck (bottom) reports text that overflows its box. -#}
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ title }}</title>
+<style>
+@font-face { font-family: "Serif"; src: url("{{ fonts }}/{{ font_files.serif.regular }}"); font-weight: 400; }
+@font-face { font-family: "Serif"; src: url("{{ fonts }}/{{ font_files.serif.bold }}"); font-weight: 700; }
+@font-face { font-family: "Serif"; src: url("{{ fonts }}/{{ font_files.serif.italic }}"); font-style: italic; }
+@font-face { font-family: "Mono"; src: url("{{ fonts }}/{{ font_files.mono.regular }}"); font-weight: 400; }
+@font-face { font-family: "Mono"; src: url("{{ fonts }}/{{ font_files.mono.medium }}"); font-weight: 500; }
+@page { size: {{ paper.w }}in {{ paper.h }}in; margin: 0; }
+:root { --ink: #{{ c.ink }}; --muted: #{{ c.muted }}; --line: #{{ c.line }}; --cream: #{{ c.cream }}; --m: {{ m }}in; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-family: "Mono"; color: var(--ink); font-size: 10pt; }
+.page { position: relative; width: {{ paper.w }}in; height: {{ paper.h }}in; overflow: hidden; page-break-after: always; background: #FFFFFF; }
+.mk { position: absolute; left: 2pt; top: 2pt; font-size: 1pt; color: transparent; white-space: nowrap; }
+.band { position: absolute; left: 0; right: 0; top: 0; height: {{ head }}in; background: var(--tint); }
+.band .k { position: absolute; left: var(--m); top: 0.2in; font-size: 7.6pt; font-weight: 500; letter-spacing: 0.22em; text-transform: uppercase; color: var(--deep); white-space: nowrap; }
+.band h1 { position: absolute; left: var(--m); right: var(--m); top: 0.38in; font-family: "Serif"; font-weight: 700; font-size: 22pt; line-height: 1.2; color: var(--deep); white-space: nowrap; overflow: hidden; }
+.band .r { position: absolute; right: var(--m); top: 0.45in; font-size: 8pt; color: var(--deep); white-space: nowrap; }
+.foot { position: absolute; left: var(--m); right: var(--m); bottom: 0.22in; display: flex; justify-content: space-between; font-size: 7.6pt; color: var(--muted); white-space: nowrap; }
+.foot .legend { display: flex; gap: 14pt; align-items: center; }
+.foot svg { width: 0.32in; height: 0.12in; vertical-align: middle; }
+img.pc { position: absolute; }
+svg.over { position: absolute; left: 0; top: 0; width: {{ paper.w }}in; height: {{ paper.h }}in; }
+.cut { fill: none; stroke: #6E665E; stroke-width: 0.009; stroke-dasharray: 0.055 0.035; }
+.win { fill: none; stroke: #9C4A3A; stroke-width: 0.009; stroke-dasharray: 0.055 0.035; }
+.glue { fill: url(#hatch); stroke: none; }
+.fold { stroke: #9C4A3A; stroke-width: 0.009; stroke-dasharray: 0.03 0.03; }
+.lab { position: absolute; font-size: 8pt; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--deep); white-space: nowrap; }
+.sub { position: absolute; font-size: 7.6pt; color: var(--muted); white-space: nowrap; }
+.paperbg { position: absolute; overflow: hidden; }
+.paperbg img { width: 100%; height: 100%; object-fit: cover; }
+.note { position: absolute; font-size: 8.5pt; line-height: 1.35; color: var(--ink); overflow: hidden; }
+</style>
+</head>
+<body>
+{%- macro path(polys, s, ox, oy) -%}{% for p in polys %}M{% for x, y in p %}{{ (ox + x * s) | round(4) }} {{ (oy + y * s) | round(4) }}{% if not loop.last %} L{% endif %}{% endfor %}Z {% endfor %}{%- endmacro -%}
+{%- macro defs() -%}
+<defs><pattern id="hatch" width="0.07" height="0.07" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+<rect width="0.07" height="0.07" fill="#E9C9B8" fill-opacity="0.55"/><line x1="0" y1="0" x2="0" y2="0.07" stroke="#9C4A3A" stroke-width="0.01" stroke-opacity="0.55"/></pattern></defs>
+{%- endmacro -%}
+{%- macro band(kicker, title, right='') -%}
+<div class="band"><span class="k">{{ kicker }}</span><h1>{{ title }}</h1>{% if right %}<span class="r">{{ right }}</span>{% endif %}</div>
+{%- endmacro -%}
+{%- macro foot(p, legend=False) -%}
+<div class="foot">
+  {%- if legend %}<span class="legend">
+    <span><svg viewBox="0 0 0.32 0.12"><line x1="0" y1="0.06" x2="0.32" y2="0.06" class="cut"/></svg> cut</span>
+    <span><svg viewBox="0 0 0.32 0.12"><line x1="0" y1="0.06" x2="0.32" y2="0.06" class="win"/></svg> cut the window</span>
+    <span><svg viewBox="0 0 0.32 0.12">{{ defs() }}<rect width="0.32" height="0.12" class="glue"/></svg> glue</span>
+    <span>print at 100%</span></span>{% else %}<span>{{ kit }}</span>{% endif %}
+  <span>page {{ p.n }}</span>
+</div>
+{%- endmacro -%}
+{%- macro piece_img(pc, s, x, y, which) -%}
+<img class="pc" src="{{ uri(pc[which]) }}" style="left: {{ (x + pc.pad * s) | round(4) }}in; top: {{ (y + pc.pad * s) | round(4) }}in; width: {{ ((pc.w - 2 * pc.pad) * s) | round(4) }}in; height: {{ ((pc.h - 2 * pc.pad) * s) | round(4) }}in;">
+{%- endmacro -%}
+{%- macro card_lines(x, y, w, h, style) -%}
+{%- if style == 'lines' %}{% for k in range(1, ((h - 0.55) / 0.26) | int) %}<line x1="{{ x + 0.2 }}" x2="{{ x + w - 0.2 }}" y1="{{ y + 0.4 + k * 0.26 }}" y2="{{ y + 0.4 + k * 0.26 }}" stroke="#8C7E6E" stroke-width="0.007" stroke-opacity="0.7"/>{% endfor %}
+{%- elif style == 'grid' %}{% for k in range(0, ((w - 0.4) / 0.2) | int + 1) %}<line x1="{{ x + 0.2 + k * 0.2 }}" x2="{{ x + 0.2 + k * 0.2 }}" y1="{{ y + 0.45 }}" y2="{{ y + h - 0.2 }}" stroke="#8C7E6E" stroke-width="0.005" stroke-opacity="0.45"/>{% endfor %}{% for k in range(0, ((h - 0.65) / 0.2) | int + 1) %}<line x1="{{ x + 0.2 }}" x2="{{ x + w - 0.2 }}" y1="{{ y + 0.45 + k * 0.2 }}" y2="{{ y + 0.45 + k * 0.2 }}" stroke="#8C7E6E" stroke-width="0.005" stroke-opacity="0.45"/>{% endfor %}
+{%- else %}{% for i in range(0, ((w - 0.4) / 0.2) | int + 1) %}{% for j in range(0, ((h - 0.65) / 0.2) | int + 1) %}<circle cx="{{ x + 0.2 + i * 0.2 }}" cy="{{ y + 0.45 + j * 0.2 }}" r="0.011" fill="#8C7E6E" fill-opacity="0.6"/>{% endfor %}{% endfor %}{% endif %}
+{%- endmacro -%}
+
+{%- for p in pages %}
+{%- set sec = sections[p.kind] if p.kind in sections else (sections.cards if p.kind in ('cards', 'tags') else sections.cover) %}
+<section class="page" id="p-{{ p.n }}" data-key="{{ p.key }}" style="--tint: #{{ sec[0] }}; --deep: #{{ sec[1] }};">
+<span class="mk">{{ p.marker }}</span>
+
+{%- if p.kind == 'cover' %}
+<div style="position: absolute; inset: 0; background: var(--cream);"></div>
+<div style="position: absolute; left: var(--m); right: var(--m); top: 0.55in; text-align: center;">
+  <div style="font-size: 9pt; font-weight: 500; letter-spacing: 0.34em; text-transform: uppercase; color: var(--deep);">Junk journal printable kit</div>
+  <div style="font-family: Serif; font-weight: 700; font-size: 40pt; line-height: 1.15; color: var(--deep); margin-top: 8pt;">Curiosity Shop</div>
+  <div style="font-family: Serif; font-style: italic; font-size: 26pt; line-height: 1.2; color: var(--ink);">Illusion Pockets</div>
+  <div style="width: 1.6in; height: 1pt; background: var(--deep); margin: 12pt auto;"></div>
+  <div style="font-size: 9.5pt; letter-spacing: 0.08em; color: var(--ink);">{{ n.pockets }} two-piece pockets &nbsp;·&nbsp; {{ n.inserts }} ephemera inserts &nbsp;·&nbsp; {{ n.cards }} cards + tags</div>
+</div>
+{%- set cols = 2 if pockets | length <= 4 else 4 %}
+{%- set cw = (paper.w - 2 * m) / cols %}
+{%- set top = 3.15 %}
+{%- set rows = ((pockets | length) / cols) | round(0, 'ceil') | int %}
+{%- set ch = (paper.h - top - 0.75) / rows %}
+{%- for pc in pockets %}
+{%- set s = [ (cw - 0.3) / pc.w, (ch - 0.25) / pc.h ] | min %}
+<img class="pc" src="{{ uri(pc.assembled.with_suffix('.jpg')) }}" style="mix-blend-mode: multiply; left: {{ (m + (loop.index0 % cols) * cw + (cw - pc.w * s) / 2 + pc.pad * s) | round(3) }}in; top: {{ (top + (loop.index0 // cols) * ch + (ch - pc.h * s) / 2 + pc.pad * s) | round(3) }}in; width: {{ ((pc.w - 2 * pc.pad) * s) | round(3) }}in; height: {{ ((pc.h - 2 * pc.pad) * s) | round(3) }}in;">
+{%- endfor %}
+<div class="foot" style="justify-content: center;"><span>US Letter + A4 &nbsp;·&nbsp; print at home &nbsp;·&nbsp; page {{ p.n }}</span></div>
+
+{%- elif p.kind == 'howto' %}
+{{ band('How to make them', 'Cut, glue, slide in', 'Takes about 10 minutes a pocket') }}
+{%- set rh = body_h / 5 %}
+{%- set pc = howto_piece %}
+{%- set s = (rh - 0.3) / pc.h %}
+
+{%- for st in how %}{% set y = body_top + loop.index0 * rh + 0.15 %}
+  {%- if loop.index0 == 0 %}{{ piece_img(pc, s, m + 0.1, y, 'front') }}
+  {%- elif loop.index0 == 1 %}{{ piece_img(pc, s, m + 0.1, y, 'front') }}{{ piece_img(pc, s, m + 0.25 + pc.w * s, y, 'back') }}
+  {%- elif loop.index0 == 2 %}{{ piece_img(pc, s, m + 0.1, y, 'front') }}
+  {%- elif loop.index0 == 3 %}{{ piece_img(pc, s, m + 0.1, y, 'back') }}
+  {%- else %}<img class="pc" src="{{ uri(pc.assembled.with_suffix('.jpg')) }}" style="left: {{ (m + 0.1 + pc.pad * s) | round(3) }}in; top: {{ (y + pc.pad * s) | round(3) }}in; width: {{ ((pc.w - 2 * pc.pad) * s) | round(3) }}in; height: {{ ((pc.h - 2 * pc.pad) * s) | round(3) }}in;">{% endif %}
+  <div style="position: absolute; left: {{ m + 0.5 + 2 * pc.w * s }}in; right: var(--m); top: {{ y + 0.1 }}in;">
+    <div style="font-size: 8pt; font-weight: 500; letter-spacing: 0.2em; color: var(--deep);">STEP {{ loop.index }}</div>
+    <div style="font-family: Serif; font-weight: 700; font-size: 16pt; line-height: 1.3; color: var(--ink);">{{ st[0] }}</div>
+    <div style="font-size: 10pt; line-height: 1.45; color: var(--ink); margin-top: 3pt;">{{ st[1] }}</div>
+  </div>
+{%- endfor %}
+<svg class="over" viewBox="0 0 {{ paper.w }} {{ paper.h }}">{{ defs() }}
+{%- for st in how %}{% set y = body_top + loop.index0 * rh + 0.15 %}
+  {%- if loop.index0 == 1 %}<path class="cut" d="{{ path(pc.outer, s, m + 0.1, y) }}"/><path class="cut" d="{{ path(pc.outer, s, m + 0.25 + pc.w * s, y) }}"/>{% endif %}
+  {%- if loop.index0 == 2 %}<path class="win" d="{{ path(pc.windows, s, m + 0.1, y) }}"/>{% endif %}
+  {%- if loop.index0 == 3 %}<path class="glue" d="{{ path(pc.glue, s, m + 0.1, y) }}"/>{% endif %}
+  <line x1="{{ m }}" x2="{{ paper.w - m }}" y1="{{ y + rh - 0.15 }}" y2="{{ y + rh - 0.15 }}" stroke="#{{ c.line }}" stroke-width="0.008"/>
+{%- endfor %}
+</svg>
+{{ foot(p) }}
+
+{%- elif p.kind == 'pockets' %}
+{%- set names = p.rows | map(attribute='name') | unique | list %}
+{{ band('Two-piece illusion pockets', ('Pockets ' ~ p.first ~ ' and ' ~ (p.first + 1)) if names | length > 1 else ('Pocket ' ~ p.first), 'Front + back, real size') }}
+{%- for r in p.rows %}{% set pc = r.piece %}
+  {%- if r.mode in ('both', 'front') %}{{ piece_img(pc, r.s, r.fx, r.py, 'front') }}{% endif %}
+  {%- if r.mode in ('both', 'back') %}{{ piece_img(pc, r.s, r.bx, r.py, 'back') }}{% endif %}
+  {%- set num = p.first + names.index(r.name) %}
+  {%- if r.mode == 'both' %}
+  <div class="lab" style="left: {{ r.fx }}in; top: {{ r.label_y }}in;">{{ num }} · {{ r.name }} · front</div>
+  <div class="lab" style="left: {{ r.bx }}in; top: {{ r.label_y }}in;">back</div>
+  {%- else %}
+  <div class="lab" style="left: {{ r.fx }}in; top: {{ r.label_y }}in;">{{ num }} · {{ r.name }} · {{ r.mode }}</div>
+  {%- endif %}
+{%- endfor %}
+<svg class="over" viewBox="0 0 {{ paper.w }} {{ paper.h }}">{{ defs() }}
+{%- for r in p.rows %}{% set pc = r.piece %}
+  {%- if r.mode in ('both', 'back') %}<path class="glue" d="{{ path(pc.glue, r.s, r.bx, r.py) }}"/><path class="cut" d="{{ path(pc.outer, r.s, r.bx, r.py) }}"/>{% endif %}
+  {%- if r.mode in ('both', 'front') %}<path class="cut" d="{{ path(pc.outer, r.s, r.fx, r.py) }}"/><path class="win" d="{{ path(pc.windows, r.s, r.fx, r.py) }}"/>{% endif %}
+{%- endfor %}
+</svg>
+{{ foot(p, legend=True) }}
+
+{%- elif p.kind == 'ephemera' %}
+{{ band('Inserts for your pockets', 'Ephemera ' ~ p.first ~ ' to ' ~ (p.first + p.inserts | length - 1), 'Cut on the dashed line') }}
+{%- for cell in p.cells %}<img class="pc" src="{{ uri(cell.item.path) }}" style="left: {{ cell.x }}in; top: {{ cell.y }}in; width: {{ cell.item.w }}in; height: {{ cell.item.h }}in;">{% endfor %}
+<svg class="over" viewBox="0 0 {{ paper.w }} {{ paper.h }}">
+{%- for cell in p.cells %}<path class="cut" d="{{ path(cell.item.outline, 1, cell.x, cell.y) }}"/>{% endfor %}
+</svg>
+{{ foot(p, legend=True) }}
+
+{%- elif p.kind == 'cards' %}
+{{ band('Journaling cards', 'Cards for your pockets', 'Lined, grid and dot') }}
+{%- for cd in cards.cards %}
+<div class="paperbg" style="left: {{ cd.x }}in; top: {{ cd.y }}in; width: {{ card.w }}in; height: {{ card.h }}in;"><img src="{{ papers[cd.paper] }}"></div>
+<div class="lab" style="left: {{ cd.x + 0.2 }}in; top: {{ cd.y + 0.15 }}in; color: #{{ c.deep }};">No. {{ loop.index }}</div>
+{%- if sample %}<div class="note" style="left: {{ cd.x + 0.2 }}in; top: {{ cd.y + 0.5 }}in; width: {{ card.w - 0.4 }}in; height: {{ card.h - 0.8 }}in;">{{ cd.note }}</div>{% endif %}
+{%- endfor %}
+<svg class="over" viewBox="0 0 {{ paper.w }} {{ paper.h }}">
+{%- for cd in cards.cards %}{{ card_lines(cd.x, cd.y, card.w, card.h, cd.style) }}<rect class="cut" x="{{ cd.x }}" y="{{ cd.y }}" width="{{ card.w }}" height="{{ card.h }}"/>{% endfor %}
+</svg>
+{{ foot(p, legend=True) }}
+
+{%- elif p.kind == 'tags' %}
+{{ band('Tags and fold cards', 'Tags + fold-out cards', 'Fold on the red dotted line') }}
+{%- for tg in cards.tags %}
+<div class="paperbg" style="left: {{ tg.x }}in; top: {{ tg.y }}in; width: {{ tag.w }}in; height: {{ tag.h }}in; clip-path: polygon(18% 0, 82% 0, 100% 12%, 100% 100%, 0 100%, 0 12%);"><img src="{{ papers[tg.paper] }}"></div>
+{%- if sample %}<div class="note" style="left: {{ tg.x + 0.2 }}in; top: {{ tg.y + 0.9 }}in; width: {{ tag.w - 0.4 }}in; height: {{ tag.h - 1.2 }}in; text-align: center;">{{ tg.note }}</div>{% endif %}
+{%- endfor %}
+{%- for fd in cards.folds %}
+<div class="paperbg" style="left: {{ fd.x }}in; top: {{ fd.y }}in; width: {{ fold.w / 2 }}in; height: {{ fold.h }}in;"><img src="{{ papers['paper-2'] }}"></div>
+<div class="paperbg" style="left: {{ fd.x + fold.w / 2 }}in; top: {{ fd.y }}in; width: {{ fold.w / 2 }}in; height: {{ fold.h }}in;"><img src="{{ papers['paper-1'] }}"></div>
+{%- if sample %}<div class="note" style="left: {{ fd.x + fold.w / 2 + 0.2 }}in; top: {{ fd.y + 0.3 }}in; width: {{ fold.w / 2 - 0.4 }}in; height: {{ fold.h - 0.6 }}in;">{{ fd.note }}</div>{% endif %}
+{%- endfor %}
+<svg class="over" viewBox="0 0 {{ paper.w }} {{ paper.h }}">
+{%- for tg in cards.tags %}
+  <path class="cut" d="M{{ tg.x + tag.w * 0.18 }} {{ tg.y }} L{{ tg.x + tag.w * 0.82 }} {{ tg.y }} L{{ tg.x + tag.w }} {{ tg.y + tag.h * 0.12 }} L{{ tg.x + tag.w }} {{ tg.y + tag.h }} L{{ tg.x }} {{ tg.y + tag.h }} L{{ tg.x }} {{ tg.y + tag.h * 0.12 }} Z"/>
+  <circle cx="{{ tg.x + tag.w / 2 }}" cy="{{ tg.y + 0.38 }}" r="0.11" fill="#FFFFFF" stroke="#6E665E" stroke-width="0.009" stroke-dasharray="0.03 0.025"/>
+  {%- for k in range(4) %}<line x1="{{ tg.x + 0.25 }}" x2="{{ tg.x + tag.w - 0.25 }}" y1="{{ tg.y + 1.4 + k * 0.4 }}" y2="{{ tg.y + 1.4 + k * 0.4 }}" stroke="#8C7E6E" stroke-width="0.007" stroke-opacity="0.7"/>{% endfor %}
+{%- endfor %}
+{%- for fd in cards.folds %}
+  <rect class="cut" x="{{ fd.x }}" y="{{ fd.y }}" width="{{ fold.w }}" height="{{ fold.h }}"/>
+  <line class="fold" x1="{{ fd.x + fold.w / 2 }}" x2="{{ fd.x + fold.w / 2 }}" y1="{{ fd.y }}" y2="{{ fd.y + fold.h }}"/>
+  {{ card_lines(fd.x + fold.w / 2, fd.y - 0.1, fold.w / 2, fold.h, 'lines') }}
+{%- endfor %}
+</svg>
+{%- for fd in cards.folds %}<div class="sub" style="left: {{ fd.x + fold.w / 2 - 0.14 }}in; top: {{ fd.y + fold.h + 0.04 }}in; color: #9C4A3A;">fold</div>{% endfor %}
+{{ foot(p, legend=True) }}
+{%- elif p.kind == 'demo' %}
+{%- set dl = demo[p.side] %}
+{%- for pc, x, y, hh in dl.pockets %}{% set s = hh / pc.h %}
+<img class="pc" src="{{ uri(pc.assembled.with_suffix('.jpg')) }}" style="mix-blend-mode: multiply; left: {{ (x + pc.pad * s) | round(3) }}in; top: {{ (y + pc.pad * s) | round(3) }}in; width: {{ ((pc.w - 2 * pc.pad) * s) | round(3) }}in; height: {{ ((pc.h - 2 * pc.pad) * s) | round(3) }}in;">
+{%- endfor %}
+{%- for it, x, y, rot in dl.inserts %}
+<img class="pc" src="{{ uri(it.path) }}" style="mix-blend-mode: multiply; left: {{ x }}in; top: {{ y }}in; width: {{ it.w }}in; height: {{ it.h }}in; transform: rotate({{ rot }}deg);">
+{%- endfor %}
+{%- if dl.card %}{% set cx, cy, rot = dl.card %}
+<div class="paperbg" style="left: {{ cx }}in; top: {{ cy }}in; width: {{ card.w }}in; height: {{ card.h }}in; transform: rotate({{ rot }}deg); box-shadow: 0 2pt 5pt rgba(60,40,20,.25);"><img src="{{ papers['paper-1'] }}">
+  <div class="lab" style="left: 0.2in; top: 0.15in; color: #{{ c.deep }};">No. 1</div>
+  <div class="note" style="left: 0.2in; top: 0.5in; width: {{ card.w - 0.4 }}in; height: {{ card.h - 0.8 }}in;">{{ cards.cards[0].note }}</div></div>
+{%- endif %}
+{%- endif %}
+</section>
+{%- endfor %}
+<script>
+window.zvCheck = () => {
+  const errors = [];
+  document.querySelectorAll('.page').forEach(page => {
+    const key = page.dataset.key;
+    page.querySelectorAll('.note, .band h1').forEach(el => {
+      if (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1) errors.push(`${key}: "${el.textContent.trim().slice(0, 30)}" overflows`);
+    });
+    const pr = page.getBoundingClientRect(), m = 0.3 * 96;
+    page.querySelectorAll('img.pc, .paperbg, .lab, .foot').forEach(b => {
+      const r = b.getBoundingClientRect();
+      if (r.left < pr.left + m - 1 || r.right > pr.right - m + 1 || r.bottom > pr.bottom - 0.15 * 96)
+        errors.push(`${key}: a piece is too close to the page edge (${b.className})`);
+    });
+    const imgs = key.startsWith('demo') ? [] : [...page.querySelectorAll('img.pc, .paperbg')].map(e => e.getBoundingClientRect());
+    imgs.forEach((a, i) => imgs.slice(i + 1).forEach(b => {
+      if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1)
+        errors.push(`${key}: two pieces overlap`);
+    }));
+  });
+  return { errors };
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+{% extends "seating/_base.html" %}
+{#- 01 (thumbnail): the owner's venue photo (m1), cropped tight on the easel, our burgundy arch chart printed
+    onto the blank board. Ivory band on top: big title + script kicker. Badges sit on the photo beside the
+    board (left: "30 Tables" seal, right: "3 Colors" seal), the ivory ribbon below the board: none covers the chart. -#}
+{% block style %}
+.photo { position: absolute; left: 0; top: 0; width: 1500px; height: 1500px; }
+.band { position: absolute; left: 0; right: 0; top: 0; height: 330px;
+  background: linear-gradient(180deg, rgba(251,247,241,.98) 0%, rgba(251,247,241,.96) 70%, rgba(251,247,241,0) 100%); }
+.title { position: absolute; left: 0; right: 0; top: 40px; text-align: center; }
+.title .hl { font-size: 122px; color: var(--deep); letter-spacing: -2px; }
+.title .script { display: block; font-size: 66px; line-height: 1; color: var(--accent); margin-top: 8px; }
+.seal { position: absolute; top: 640px; width: 270px; height: 270px; border-radius: 50%; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; text-align: center; }
+.seal.left { left: 62px; background: var(--accent); color: #fff;
+  box-shadow: 0 0 0 8px rgba(251,247,241,.95), 0 0 0 11px var(--gold), 0 24px 36px -14px rgba(0,0,0,.7); }
+.seal.left b { font-family: "Display"; font-weight: 700; font-size: 132px; line-height: .82; }
+.seal.left span { font-weight: 800; font-size: 31px; letter-spacing: 6px; margin-top: 12px; }
+.seal.right { right: 62px; background: var(--ivory); color: var(--deep);
+  box-shadow: 0 0 0 8px var(--accent), 0 0 0 11px var(--gold), 0 24px 36px -14px rgba(0,0,0,.7); }
+.seal.right .dots { display: flex; gap: 12px; }
+.seal.right .dots i { width: 52px; height: 52px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.3); }
+.seal.right span { font-weight: 800; font-size: 31px; letter-spacing: 5px; margin-top: 18px; }
+.pill { position: absolute; left: 50%; transform: translateX(-50%); top: 1334px; text-align: center; white-space: nowrap;
+  padding: 14px 64px 16px; background: var(--ivory); color: var(--deep); border-radius: 3px;
+  box-shadow: inset 0 0 0 3px var(--accent), inset 0 0 0 8px var(--ivory), inset 0 0 0 9.5px var(--gold), 0 20px 34px -12px rgba(0,0,0,.75); }
+.pill::before, .pill::after { content: ""; position: absolute; top: 50%; width: 22px; height: 22px; background: var(--accent);
+  transform: translateY(-50%) rotate(45deg); }
+.pill::before { left: -11px; } .pill::after { right: -11px; }
+.pill b { display: block; font-family: "Display"; font-weight: 700; font-size: 46px; line-height: 1.05; }
+.pill small { display: block; font-weight: 800; font-size: 21px; letter-spacing: 4px; text-transform: uppercase; color: var(--accent); margin-top: 4px; }
+{% endblock %}
+{% block body %}
+<img class="photo art" src="{{ r[d.photo_render].src }}">
+<div class="band"></div>
+<div class="title"><h1 class="hl" data-headline data-bg="#FBF7F1">{{ s.headline }}</h1><span class="script">{{ s.kicker }}</span></div>
+<div class="seal left"><b>{{ d.seal[0] }}</b><span>{{ d.seal[1] | upper }}</span></div>
+<div class="seal right"><div class="dots">{% for c in d.colors %}<i style="background: {{ c }}"></i>{% endfor %}</div><span>{{ d.colors_label | upper }}</span></div>
+<div class="pill"><b>{{ d.pill }}</b><small>{{ d.pill_sub }}</small></div>
+{% endblock %}
+{% block footer %}{% endblock %}

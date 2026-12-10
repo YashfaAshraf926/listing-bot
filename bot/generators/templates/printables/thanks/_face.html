@@ -1,0 +1,51 @@
+{#- Thank You Suite: draws one card face from the layout model (thanks_design.Face), in inches.
+    Every text line is its own nowrap box, so the browser check (zvCheck) can find any line wider than
+    its card. -#}
+
+{% macro font_faces(fonts, files) -%}
+{% for key, (family, variants) in files.items() %}{% for variant, file in variants.items() %}
+@font-face { font-family: "F-{{ key }}-{{ variant }}"; src: url("{{ fonts }}/{{ file }}"); }
+{% endfor %}{% endfor %}
+{%- endmacro %}
+
+{% macro face_css() -%}
+.face { position: absolute; overflow: hidden; }
+.face .el { position: absolute; }
+.face .t { text-align: center; }
+.face .ln { white-space: nowrap; overflow: visible; }
+.face .fr { position: absolute; pointer-events: none; }
+.face .art svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.face .lbl { position: absolute; left: 0; right: 0; display: flex; align-items: center; justify-content: center; }
+{%- endmacro %}
+
+{% macro text(t, x, y, w, h) -%}
+<div class="el t" data-role="{{ t.role }}" style="left: {{ x }}in; top: {{ y }}in; width: {{ w }}in; height: {{ h }}in;
+  font-family: 'F-{{ t.font }}-{{ t.variant }}'; font-size: {{ t.size }}pt; line-height: {{ (t.size * t.leading) | round(3) }}pt;
+  color: #{{ t.color }}; letter-spacing: {{ t.tracking }}em; padding-left: {{ t.tracking }}em;">
+{%- for line in t.lines %}<div class="ln">{{ line }}</div>{% endfor -%}
+</div>
+{%- endmacro %}
+
+{% macro face(f, x, y, rotate=False, svgs={}) -%}
+<div class="face" data-face="{{ f.key }}" style="left: {{ x }}in; top: {{ y }}in; width: {{ f.w }}in; height: {{ f.h }}in;
+  background: #{{ f.style.bg }};{% if rotate %} transform: rotate(180deg);{% endif %}">
+{%- if f.frame %}{% set fr = f.frame %}
+<div class="fr" style="left: {{ fr.inset }}in; top: {{ fr.inset }}in; right: {{ fr.inset }}in; bottom: {{ fr.inset }}in;
+  border: {{ fr.weight }}pt solid #{{ fr.color }};"></div>
+{%- if fr.double %}<div class="fr" style="left: {{ fr.inset + 0.05 }}in; top: {{ fr.inset + 0.05 }}in; right: {{ fr.inset + 0.05 }}in;
+  bottom: {{ fr.inset + 0.05 }}in; border: {{ fr.weight * 0.6 }}pt solid #{{ fr.color }};"></div>{% endif %}
+{%- endif %}
+{%- for p in f.placed %}{% set e = p.el %}
+{%- if e.lines is defined %}{{ text(e, p.x, p.y, p.w, p.h) }}
+{%- elif e.name is defined %}
+<div class="el art" style="left: {{ p.x }}in; top: {{ p.y }}in; width: {{ p.w }}in; height: {{ p.h }}in;">{{ svgs[(e.name, e.color, e.color2)] | safe }}
+{%- if e.label %}{% set t = e.label %}<div class="lbl" style="top: 0; height: {{ (p.h * 0.9) | round(3) }}in;">
+<div class="t" data-role="{{ t.role }}" style="font-family: 'F-{{ t.font }}-{{ t.variant }}'; font-size: {{ t.size }}pt;
+  line-height: {{ (t.size * t.leading) | round(3) }}pt; color: #{{ t.color }};">{% for line in t.lines %}<div class="ln">{{ line }}</div>{% endfor %}</div></div>{% endif %}</div>
+{%- else %}
+<div class="el" style="left: {{ p.x }}in; top: {{ p.y }}in; width: {{ p.w }}in; height: 0; border-top: {{ e.weight }}pt solid #{{ e.color }};
+  {%- if e.double %} border-bottom: {{ e.weight }}pt solid #{{ e.color }}; height: {{ e.weight * 2 }}pt;{% endif %}"></div>
+{%- endif %}
+{%- endfor %}
+</div>
+{%- endmacro %}

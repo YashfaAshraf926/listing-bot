@@ -1,0 +1,22 @@
+{% extends "funeral/_base.html" %}
+{% from "funeral/_icons.html" import icon %}{% from "funeral/_art.html" import sprig %}
+{#- 10: a file list (five cards: colored icon, what it is, file name, details) on the left, the real front cover at
+    the right, the not-legal-advice line under it. Sage to cream background. -#}
+{% block style %}
+body { background: linear-gradient(180deg, #E2EBDF 0%, #F5F0E6 100%); }
+.list { position: absolute; left: 70px; top: 290px; width: 840px; display: flex; flex-direction: column; gap: 26px; }
+.f { display: flex; align-items: center; gap: 24px; background: #fff; border-radius: 18px; padding: 28px 28px; box-shadow: 0 14px 26px -20px rgba(30,50,35,.5);
+  border-left: 8px solid; }
+.f .ci { width: 96px; height: 96px; }
+.f b { display: block; font-weight: 700; font-size: 34px; }
+.f code { display: block; font-family: "Sans"; font-weight: 600; font-size: 25px; margin-top: 4px; }
+.f span.x { display: block; font-size: 26px; color: var(--muted); margin-top: 4px; }
+.legal { position: absolute; left: 960px; width: 460px; top: 1020px; text-align: center; font-size: 26px; font-weight: 600; color: var(--muted); line-height: 1.3; }
+{% endblock %}
+{% block body %}
+{{ sprig(1280, 1150, 170, 20) }}
+<div class="head"><div class="kicker">{{ s.kicker | upper }}</div><h1 class="hl" data-headline data-bg="#E4ECE1">{{ s.headline }}</h1></div>
+<div class="list">{% for kind, name, what in d.files %}{% set c = [1, 3, 4, 2, 5][loop.index0] %}<div class="f" style="border-left-color: var(--c{{ c }})"><span class="ci c{{ c }}">{{ icon("pencil" if kind == "Fillable PDF" else ("clipboard" if kind == "Filled example" else "folder")) }}</span><div><b>{{ kind }}</b><code style="color: var(--c{{ c }})">{{ name }}</code><span class="x">{{ what }}</span></div></div>{% endfor %}</div>
+<div class="sheet" style="left: 960px; top: 320px; width: 460px; transform: rotate(2deg)"><img src="{{ r[d.render].src }}"></div>
+<div class="legal">{{ d.legal }}</div>
+{% endblock %}

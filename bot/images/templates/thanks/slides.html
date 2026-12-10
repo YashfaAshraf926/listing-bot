@@ -1,0 +1,31 @@
+{% extends "thanks/_base.html" %}
+{% from "partials/icons.html" import icon %}
+{#- 06: the owner's desk photo (bg6): the laptop screen shows a slide editor with our real print sheet (the
+    "Dinner" headline selected). Headline across the light wall at the top, a "No Canva" tag, and three steps on
+    frosted cards along the bottom, clear of the laptop screen. -#}
+{% block style %}
+.photo { position: absolute; left: 0; top: 0; width: 1500px; height: 1500px; }
+.head { position: absolute; left: 66px; top: 56px; }
+.head .hl { font-size: 104px; }
+.head .kicker { display: block; margin-top: 12px; }
+.tag { position: absolute; right: 60px; top: 64px; padding: 20px 30px; border-radius: 22px; background: var(--wine); color: #fff; text-align: center;
+  box-shadow: 0 16px 28px -14px rgba(70,20,30,.65); }
+.tag b { display: block; font-weight: 700; font-size: 34px; }
+.tag span { display: block; font-weight: 500; font-size: 21px; margin-top: 2px; opacity: .92; }
+.steps { position: absolute; left: 56px; right: 56px; top: {{ d.steps_top }}px; display: flex; gap: 22px; }
+.step { flex: 1; height: 150px; background: rgba(255,255,255,.93); border-radius: 22px; box-shadow: 0 16px 30px -22px rgba(60,40,25,.55);
+  display: flex; align-items: center; gap: 18px; padding: 0 24px; }
+.step .ic { flex: none; width: 78px; height: 78px; border-radius: 50%; background: var(--wash); color: var(--deep); display: flex; align-items: center; justify-content: center; }
+.step .ic svg { width: 40px; height: 40px; }
+.step b { display: block; font-weight: 700; font-size: 29px; line-height: 1.1; color: var(--ink); white-space: nowrap; }
+.step small { display: block; font-size: 22px; color: var(--soft); margin-top: 5px; white-space: nowrap; }
+.step em { font-style: normal; font-weight: 700; color: var(--accent); margin-right: 6px; }
+{% endblock %}
+{% block body %}
+<img class="photo art" src="{{ r[d.photo_render].src }}">
+<div class="head"><h1 class="hl" data-headline data-bg="#F3F0EB">{{ s.headline }}</h1><span class="kicker">{{ s.kicker }}</span></div>
+<div class="tag"><b>No Canva</b><span>needed, ever</span></div>
+<div class="steps">{% for ic, head, sub in d.steps %}
+  <div class="step"><span class="ic">{{ icon(ic, 1.9) }}</span><div><b><em>{{ loop.index }}</em>{{ head }}</b><small>{{ sub }}</small></div></div>{% endfor %}</div>
+{% endblock %}
+{% block footer %}{% endblock %}

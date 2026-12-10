@@ -1,0 +1,19 @@
+{% extends "brand/_base.html" %}
+{#- 06 VERSIONS: title block; the owner's photo with the same page in each version (d.photo = (render, top offset
+    px)), filling the stage; a labeled chip under each version (d.labels = (x px on the canvas, title, text)),
+    at d.label_top px. -#}
+{% block style %}
+.shot { position: absolute; left: var(--m); right: var(--m); top: var(--stage-top); bottom: 128px; border-radius: 40px; overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(40,30,20,.06), 0 26px 44px -26px rgba(40,30,20,.45); }
+.shot img { width: 100%; }
+.vlab { position: absolute; transform: translateX(-50%); background: var(--light); border-radius: 16px; padding: 14px 26px 13px; text-align: center;
+  box-shadow: 0 0 0 2px var(--line), 0 16px 26px -16px rgba(30,20,10,.45); z-index: 4; white-space: nowrap; }
+.vlab b { display: block; font-family: "Display"; font-weight: 700; font-size: 34px; line-height: 1.1; color: var(--ink); }
+.vlab small { display: block; font-weight: 500; font-size: 22px; color: #4A4540; margin-top: 2px; }
+{% endblock %}
+{% block body %}
+<div class="shot"><img class="art" src="{{ r[d.photo[0]].src }}" style="margin-top: -{{ d.photo[1] }}px"></div>
+{%- for x, title, text in d.labels %}
+<div class="vlab" style="left: {{ x }}px; top: {{ d.label_top }}px;"><b>{{ title }}</b><small>{{ text }}</small></div>
+{%- endfor %}
+{% endblock %}

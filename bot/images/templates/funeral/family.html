@@ -1,0 +1,20 @@
+{% extends "funeral/_base.html" %}
+{% from "funeral/_icons.html" import icon %}{% from "funeral/_art.html" import sprig %}
+{#- 06: two zoomed, filled checklists as large overlapping cards in a diagonal (top left, bottom right), each with
+    a colored caption in the free corner beside it. Pale sage background. -#}
+{% block style %}
+body { background: linear-gradient(180deg, #E4ECE1 0%, #F2F0E6 100%); }
+.head { top: 60px; }
+.cap { position: absolute; width: 330px; }
+.cap span.ci { display: flex; width: 96px; height: 96px; margin: 0 0 18px; }
+.cap b { display: block; font-family: "Display"; font-weight: 700; font-size: 54px; line-height: 1.0; }
+.cap span { display: block; margin-top: 10px; font-weight: 600; font-size: 27px; color: var(--muted); line-height: 1.25; }
+{% endblock %}
+{% block body %}
+{{ sprig(1290, 1180, 160, 30) }}
+<div class="head"><div class="kicker">{{ s.kicker | upper }}</div><h1 class="hl" data-headline data-bg="#E6EDE2">{{ s.headline }}</h1></div>
+<div class="zoom" style="left: 70px; top: 270px; width: 1000px;"><img src="{{ r[d.top_render].src }}"></div>
+<div class="zoom" style="left: 430px; top: 800px; width: 1000px;"><img src="{{ r[d.bottom_render].src }}"></div>
+{% set a = d.captions[0] %}<div class="cap" style="left: 1110px; top: 330px"><span class="ci c5">{{ icon(a[0]) }}</span><b>{{ a[1] }}</b><span>{{ a[2] }}</span></div>
+{% set b = d.captions[1] %}<div class="cap" style="left: 70px; top: 900px"><span class="ci c3">{{ icon(b[0]) }}</span><b>{{ b[1] }}</b><span>{{ b[2] }}</span></div>
+{% endblock %}

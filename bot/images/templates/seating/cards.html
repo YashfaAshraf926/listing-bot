@@ -1,0 +1,30 @@
+{% extends "seating/_base.html" %}
+{#- 07: escort and place cards: the two US Letter print sheets (real renders) overlapping on warm ivory,
+    three single escort cards (one per color) in a stack, and three facts. -#}
+{% block style %}
+.head { position: absolute; left: 0; right: 0; top: 62px; text-align: center; }
+.head .hl { font-size: 124px; color: var(--deep); }
+.head .kicker { display: block; margin-top: 20px; color: var(--accent); font-size: 24px; letter-spacing: 4px; }
+.sheet { position: absolute; width: 600px; height: 776px; background: #fff; }
+.sheet img { width: 100%; height: 100%; }
+.sh1 { left: 80px; top: 330px; transform: rotate(-3deg); }
+.sh2 { left: 420px; top: 420px; transform: rotate(4deg); }
+.card { position: absolute; width: 420px; height: 240px; background: #fff; }
+.card img { width: 100%; height: 100%; }
+.c0 { left: 1010px; top: 360px; transform: rotate(-4deg); }
+.c1 { left: 1030px; top: 600px; transform: rotate(3deg); }
+.c2 { left: 1000px; top: 840px; transform: rotate(-2deg); }
+.facts { position: absolute; left: 1040px; top: 1140px; width: 400px; }
+.facts div { margin-bottom: 18px; }
+.facts b { display: block; font-family: "Display"; font-weight: 700; font-size: 40px; color: var(--deep); line-height: 1.05; }
+.facts small { display: block; font-size: 22px; color: var(--ink); margin-top: 2px; }
+{% endblock %}
+{% block body %}
+<div class="ivory"></div>
+<div class="head"><h1 class="hl" data-headline data-bg="#F7F1EA">{{ s.headline }}</h1><span class="kicker">{{ s.kicker }}</span></div>
+<div class="sheet lift sh1"><img src="{{ r[d.left_render].src }}"></div>
+<div class="sheet lift sh2"><img src="{{ r[d.right_render].src }}"></div>
+{% for name in d.cards %}<div class="card lift c{{ loop.index0 }}"><img src="{{ r[name].src }}"></div>{% endfor %}
+<div class="facts">{% for f in d.facts %}<div><b>{{ f[0] }}</b><small>{{ f[1] }}</small></div>{% endfor %}</div>
+{% endblock %}
+{% block footer %}{% endblock %}

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ file_name }}</title>
+<style>
+@font-face { font-family: "Display"; src: url("{{ fonts }}/LinLibertine_RB_G.ttf"); font-weight: 700; }
+@font-face { font-family: "Display"; src: url("{{ fonts }}/LinLibertine_R_G.ttf"); font-weight: 400; }
+@font-face { font-family: "Display"; src: url("{{ fonts }}/LinLibertine_RI_G.ttf"); font-weight: 400; font-style: italic; }
+@font-face { font-family: "Sans"; src: url("{{ fonts }}/Rubik-Regular.ttf"); font-weight: 400; }
+@font-face { font-family: "Sans"; src: url("{{ fonts }}/Rubik-Bold.ttf"); font-weight: 700; }
+
+{% include "partials/tokens.css" %}
+{% include "partials/styles.css" %}
+{% include "mockups/devices.css" %}
+{% block style %}{% endblock %}
+</style>
+</head>
+<body>
+<main class="page {% block page_class %}{% endblock %}">
+{% block body %}{% endblock %}
+<footer class="brandmark">{{ brand.shop_name | upper }}</footer>
+</main>
+</body>
+</html>

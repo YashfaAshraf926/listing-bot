@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+{#- Base for the Printable Calendar's listing images ("Seasonal Garden" identity): warm blush paper,
+    Listing Serif + Jost, bold headlines and the owner's watercolor roses in the top corners.
+    Fonts and colors come from the product's Identity; d.deco = (left art URI, right art URI);
+    d.tone = (accent, deep, background tint) of the month an image shows. -#}
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ file_name }}</title>
+<style>
+{% for f in identity.display %}@font-face { font-family: "Display"; src: url("{{ fonts }}/{{ f.file }}"); font-weight: {{ f.weight }}; font-style: {{ f.style }}; }
+{% endfor %}{% for f in identity.sans %}@font-face { font-family: "Sans"; src: url("{{ fonts }}/{{ f.file }}"); font-weight: {{ f.weight }}; font-style: {{ f.style }}; }
+{% endfor %}
+:root { --accent: #{{ identity.accent }}; --deep: #{{ identity.accent_deep }}; --ink: #{{ identity.ink }};
+  --paper: #{{ identity.paper }}; --wash: #{{ identity.wash }}; --line: #{{ identity.line }}; --muted: #776C66;
+  {% if d.tone is defined %}--t-accent: #{{ d.tone[0] }}; --t-deep: #{{ d.tone[1] }}; --t-wash: #{{ d.tone[2] }};{% endif %} }
+* { box-sizing: border-box; margin: 0; padding: 0; font-variant-numeric: lining-nums; }
+html, body { width: 1500px; height: 1500px; }
+body { font-family: "Sans", sans-serif; color: var(--ink); background: var(--paper); overflow: hidden; }
+svg { display: block; overflow: visible; }
+.canvas { position: relative; width: 1500px; height: 1500px; overflow: hidden; }
+.kicker { font-family: "Sans"; font-weight: 500; font-size: 24px; letter-spacing: 7px; text-transform: uppercase; color: var(--deep); }
+.hl { font-family: "Display"; font-style: normal; font-weight: 700; line-height: 1.04; color: var(--ink); letter-spacing: -0.5px; }
+.hl em { font-style: italic; font-weight: 500; color: var(--deep); }
+.head { position: absolute; left: 230px; right: 230px; top: 80px; text-align: center; z-index: 2; }
+.head .kicker { margin-bottom: 16px; }
+.deco { position: absolute; top: 22px; width: 200px; z-index: 1; }
+.deco img { display: block; width: 100%; }
+.deco.l { left: 24px; } .deco.r { right: 24px; }
+.sheet { position: absolute; background: #fff; box-shadow: 0 30px 56px -26px rgba(60, 40, 30, .42), 0 6px 14px -6px rgba(60, 40, 30, .18); }
+.sheet img { display: block; width: 100%; }
+.brandmark { position: absolute; left: 0; right: 0; bottom: 40px; text-align: center; font-weight: 700; font-size: 19px;
+  letter-spacing: 10px; color: var(--deep); }
+.chip { padding: 14px 28px; border-radius: 40px; background: #fff; color: var(--deep); font-weight: 500; font-size: 26px;
+  box-shadow: 0 8px 18px -10px rgba(60,40,30,.35); white-space: nowrap; }
+{% block style %}{% endblock %}
+</style>
+</head>
+<body>
+<main class="canvas">
+{% if d.deco is defined %}<div class="deco l"><img class="art" src="{{ d.deco[0] }}" alt=""></div><div class="deco r"><img class="art" src="{{ d.deco[1] }}" alt=""></div>{% endif %}
+{% block body %}{% endblock %}
+<footer class="brandmark">{{ brand.shop_name | upper }}</footer>
+</main>
+</body>
+</html>

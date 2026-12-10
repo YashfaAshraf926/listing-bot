@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+{#- Work file (never sold): every card face on its own page at its exact size, for the listing images.
+    Each page carries an invisible marker ("zvproof <style> <face>") so a render can find its page. -#}
+{% import "printables/thanks/_face.html" as fx %}
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>proofs</title>
+<style>
+{{ fx.font_faces(fonts, font_files) }}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.page { position: relative; overflow: hidden; page-break-after: always; }
+{% for f in proofs %}@page pg{{ loop.index }} { size: {{ f.w }}in {{ f.h }}in; margin: 0; }
+{% endfor %}
+{{ fx.face_css() }}
+.mk { position: absolute; left: 0.02in; top: 0.02in; font-size: 1pt; color: #{{ 'fefefe' }}; font-family: "F-jost-normal"; opacity: 0.01; }
+</style>
+</head>
+<body>
+{% for f in proofs %}
+<section class="page" style="width: {{ f.w }}in; height: {{ f.h }}in; page: pg{{ loop.index }};">
+  {{ fx.face(f, 0, 0, False, svgs) }}
+  <div class="mk">zvproof {{ f.style.key }} {{ f.key }}</div>
+</section>
+{% endfor %}
+<script>window.zvCheck = () => ({errors: []});</script>
+</body>
+</html>

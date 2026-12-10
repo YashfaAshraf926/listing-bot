@@ -1,0 +1,15 @@
+{% extends "gantt/_base.html" %}
+{% import "mockups/devices.html" as dev %}{% import "gantt/_macros.html" as m %}
+{#- 06: the Kanban board on a large laptop; the five status pills underneath. -#}
+{% block style %}
+.head { position: absolute; left: 0; right: 0; top: 80px; text-align: center; }
+.head .sub { margin-top: 12px; }
+.shot.board { position: absolute; left: 70px; right: 70px; top: 330px; }
+.statuses { position: absolute; left: 60px; right: 60px; top: 1130px; display: flex; gap: 14px; justify-content: center; }
+.statuses span { padding: 14px 22px; border-radius: 10px; color: #fff; font-weight: 700; font-size: 24px; }
+{% endblock %}
+{% block body %}
+<div class="head">{{ m.headline(s, d, 104, "#E8F3F2") }}<div class="sub">{{ s.kicker }}</div></div>
+<div class="shot board"><img src="{{ r[d.render].src }}"></div>
+<div class="statuses">{% for t, c in d.statuses %}<span style="background: {{ c }}">{{ t }}</span>{% endfor %}</div>
+{% endblock %}

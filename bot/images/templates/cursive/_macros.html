@@ -1,0 +1,4 @@
+{#- Confetti: the owner's stickers at (x, y, width, rotation) spots, cycling through `list`. -#}
+{% macro stickers(list, spots) -%}
+{%- for x, y, size, rot in spots %}<img class="art stk" src="{{ list[loop.index0 % (list | length)] }}" alt="" style="left: {{ x }}px; top: {{ y }}px; width: {{ size }}px; transform: rotate({{ rot }}deg)">{% endfor %}
+{%- endmacro %}

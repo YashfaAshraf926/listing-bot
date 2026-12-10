@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+{#- Gantt Chart Template listing images, "Fresh Mint" identity: light mint-to-white backgrounds,
+    real laptop/tablet mockups, bold IBM Plex headlines with one word on a teal highlight bar,
+    pill badges and a slim footer strip. Each image composes these differently. -#}
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ file_name }}</title>
+<style>
+{% for f in identity.display %}@font-face { font-family: "Display"; src: url("{{ fonts }}/{{ f.file }}"); font-weight: {{ f.weight }}; font-style: {{ f.style }}; }
+{% endfor %}{% for f in identity.sans %}@font-face { font-family: "Sans"; src: url("{{ fonts }}/{{ f.file }}"); font-weight: {{ f.weight }}; font-style: {{ f.style }}; }
+{% endfor %}
+{% include "partials/tokens.css" %}
+{% include "mockups/devices.css" %}
+:root { --teal: #{{ identity.accent }}; --slate: #{{ identity.accent_deep }}; --ink: #{{ identity.ink }};
+  --paper: #{{ identity.paper }}; --mint: #{{ identity.wash }}; --line: #{{ identity.line }}; --gold: #E2B44B; --muted: #55656D;
+  --canvas: #FFFFFF; --shadow: 30, 60, 70; }
+* { box-sizing: border-box; margin: 0; padding: 0; font-variant-numeric: lining-nums; }
+html, body { width: 1500px; height: 1500px; }
+body { font-family: "Sans", sans-serif; color: var(--ink); overflow: hidden; }
+.canvas { position: relative; width: 1500px; height: 1500px; overflow: hidden;
+  background: radial-gradient(1100px 900px at 80% 10%, #FFFFFF 0%, rgba(255,255,255,0) 60%), linear-gradient(160deg, var(--mint) 0%, var(--paper) 55%, #FFFFFF 100%); }
+.hl { font-family: "Display"; font-weight: 700; letter-spacing: -2px; line-height: 1.04; color: var(--ink); }
+.hl mark { background: linear-gradient(transparent 58%, rgba(79,138,139,.32) 58%, rgba(79,138,139,.32) 92%, transparent 92%);
+  color: inherit; padding: 0 6px; }
+.sub { font-weight: 500; font-size: 30px; color: var(--muted); line-height: 1.35; }
+.pill { display: inline-flex; align-items: center; gap: 12px; padding: 14px 24px; border-radius: 999px; background: #fff;
+  font-weight: 600; font-size: 25px; color: var(--ink); box-shadow: 0 10px 24px -14px rgba(30,60,70,.45); }
+.pill i { width: 30px; height: 30px; border-radius: 50%; background: var(--teal); color: #fff; font-style: normal; font-size: 18px;
+  display: flex; align-items: center; justify-content: center; }
+.footer { position: absolute; left: 0; right: 0; bottom: 0; height: 74px; background: var(--slate); color: #fff;
+  display: flex; align-items: center; justify-content: space-between; padding: 0 60px; font-weight: 600; font-size: 22px; letter-spacing: 2px; }
+.footer b { color: var(--gold); letter-spacing: 6px; }
+.shot { background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 30px 60px -28px rgba(30,60,70,.5); }
+.shot img { display: block; width: 100%; }
+{% block style %}{% endblock %}
+</style>
+</head>
+<body>
+<main class="canvas">
+{% block body %}{% endblock %}
+<footer class="footer"><span>EXCEL + GOOGLE SHEETS &nbsp;·&nbsp; INSTANT DOWNLOAD</span><b>{{ brand.shop_name | upper }}</b></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{% extends "calendar/_base.html" %}
+{#- 03: four seasons, four months (2 x 2), each with a folder tab in its own season color. -#}
+{% block style %}
+.head .hl { font-size: 92px; }
+.grid { position: absolute; left: 150px; right: 150px; top: 345px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; row-gap: 34px; }
+.item .tab { display: inline-block; padding: 9px 30px 8px; border-radius: 14px 14px 0 0; color: #fff; font-weight: 600; font-size: 25px;
+  letter-spacing: 5px; text-transform: uppercase; }
+.item .sheet { position: relative; border-top: 6px solid; }
+{% endblock %}
+{% block body %}
+<div class="head"><div class="kicker">{{ s.kicker }}</div><h1 class="hl" data-headline data-bg="#{{ identity.paper }}">{{ s.headline }}</h1></div>
+<div class="grid">
+  {% for name, label, tint in d.seasons %}
+  <div class="item"><span class="tab" style="background:#{{ tint }}">{{ label }}</span>
+    <div class="sheet" style="border-color:#{{ tint }}"><img src="{{ r[name].src }}"></div></div>
+  {% endfor %}
+</div>
+{% endblock %}

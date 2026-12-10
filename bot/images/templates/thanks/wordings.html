@@ -1,0 +1,28 @@
+{% extends "thanks/_base.html" %}
+{#- 03: the owner's reception photo (bg3): a guest holds up our Soft Botanical 5x7 card (printed onto the blank
+    card; her thumb stays on top). Ivory headline over the dark candle-lit background; the 6 wording groups
+    as frosted chips down the left side, clear of the card and the hand. -#}
+{% block style %}
+.photo { position: absolute; left: 0; top: 0; width: 1500px; height: 1500px; }
+.shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(25,18,14,.62) 0%, rgba(25,18,14,.40) 30%, rgba(25,18,14,0) 46%),
+  linear-gradient(180deg, rgba(25,18,14,.55) 0%, rgba(25,18,14,0) 22%); }
+.head { position: absolute; left: 66px; top: 54px; }
+.head .hl { font-size: 104px; color: #FBF6EE; }
+.head .kicker { display: block; margin-top: 12px; color: #EBCF9F; font-size: 27px; letter-spacing: 8px; }
+.list { position: absolute; left: 56px; top: 400px; width: 410px; display: flex; flex-direction: column; gap: 18px; }
+.chip { display: flex; align-items: center; gap: 18px; padding: 18px 22px; border-radius: 18px; background: rgba(251,246,238,.92);
+  box-shadow: 0 14px 26px -16px rgba(0,0,0,.6); }
+.chip i { flex: none; font-style: normal; width: 52px; height: 52px; border-radius: 50%; background: var(--wine); color: #fff;
+  display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 24px; }
+.chip b { font-weight: 500; font-size: 28px; color: var(--ink); white-space: nowrap; }
+.chip small { display: block; font-size: 20px; color: var(--soft); margin-top: 2px; }
+.foot { position: absolute; left: 56px; top: 1362px; width: 410px; text-align: center; font-weight: 500; font-size: 23px; letter-spacing: 1px; color: #FBF6EE; }
+{% endblock %}
+{% block body %}
+<img class="photo art" src="{{ r[d.photo_render].src }}">
+<div class="shade"></div>
+<div class="head"><h1 class="hl" data-headline data-bg="#2B201A">{{ s.headline }}</h1><span class="kicker">{{ s.kicker | upper }}</span></div>
+<div class="list">{% for g in d.groups %}<div class="chip"><i>{{ d.per_group }}</i><div><b>{{ g }}</b></div></div>{% endfor %}</div>
+<div class="foot">In the Wording &amp; Guide PDF</div>
+{% endblock %}
+{% block footer %}{% endblock %}

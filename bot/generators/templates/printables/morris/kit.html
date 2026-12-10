@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+{#- William Morris Junk Journal: the ephemera PDF of one paper size (morris_suite.pages) and, with
+    gallery=True, the papers preview (one full-bleed paper per page, for the listing images).
+    Arts-and-Crafts look: forest green + antique gold on parchment, Cormorant Garamond titles, Jost small caps.
+    Pieces are cut from the papers (small JPG copies) with cream writing panels; every block has crop marks.
+    Each page has an id (p-N) for the contents links and a 1 pt invisible marker for the listing renders.
+    zvCheck (bottom) reports any text or block that overflows its box. -#}
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ title }}</title>
+<style>
+@font-face { font-family: "Serif"; src: url("{{ fonts }}/{{ font_files.serif.semibold }}"); font-weight: 600; }
+@font-face { font-family: "Serif"; src: url("{{ fonts }}/{{ font_files.serif.medium }}"); font-weight: 500; }
+@font-face { font-family: "Serif"; src: url("{{ fonts }}/{{ font_files.serif.italic }}"); font-weight: 500; font-style: italic; }
+@font-face { font-family: "Sans"; src: url("{{ fonts }}/{{ font_files.sans.regular }}"); font-weight: 400; }
+@font-face { font-family: "Sans"; src: url("{{ fonts }}/{{ font_files.sans.medium }}"); font-weight: 500; }
+@font-face { font-family: "Sans"; src: url("{{ fonts }}/{{ font_files.sans.semibold }}"); font-weight: 600; }
+@font-face { font-family: "Hand"; src: url("{{ fonts }}/{{ font_files.hand.regular }}"); }
+@page { size: {{ sheet.w }}in {{ sheet.h }}in; margin: 0; }
+:root { --forest: #{{ c.forest }}; --fdeep: #{{ c.forest_deep }}; --gold: #{{ c.gold }}; --ink: #{{ c.ink }};
+  --muted: #{{ c.muted }}; --parch: #{{ c.parchment }}; --page: #{{ c.page }}; --hand: #{{ c.hand }}; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-family: "Sans"; color: var(--ink); }
+a { color: inherit; text-decoration: none; }
+.page { position: relative; width: {{ sheet.w }}in; height: {{ sheet.h }}in; overflow: hidden; page-break-after: always;
+  background: var(--page); }
+.mk { position: absolute; left: 2pt; top: 2pt; font-size: 1pt; color: var(--page); opacity: .01; white-space: nowrap; }
+.full { position: absolute; inset: 0; background-size: cover; background-position: center; }
+
+/* ---------- running head and foot on sheet pages ---------- */
+.head, .foot { position: absolute; left: {{ left }}in; width: {{ grid_w }}in; display: flex; justify-content: space-between;
+  align-items: baseline; white-space: nowrap; }
+.head { top: {{ head_top }}in; font-size: 7.6pt; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.head b { color: var(--forest); font-weight: 600; }
+.head a { color: var(--forest); font-weight: 600; }
+.foot { top: {{ foot_top }}in; font-size: 8.6pt; color: var(--muted); }
+.foot i { font-family: "Serif"; font-style: italic; font-size: 11pt; color: var(--forest); }
+
+/* ---------- blocks of pieces + crop marks ---------- */
+.blocks { position: absolute; left: {{ left }}in; width: {{ grid_w }}in; display: flex; flex-direction: column;
+  align-items: center; gap: {{ gap }}in; }
+.block { position: relative; display: grid; }
+.crop { position: absolute; background: #8C8273; }
+.pc { position: relative; overflow: hidden; background-size: cover; background-position: center; }
+
+/* panels and frames */
+.panel { position: absolute; background: var(--parch); border: .9pt solid var(--ink-c); outline: .5pt solid var(--ink-c);
+  outline-offset: -3pt; display: flex; flex-direction: column; align-items: center; overflow: hidden; }
+.cap { font-size: 6.4pt; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--ink-c); white-space: nowrap; }
+.orn { font-family: "Serif"; color: var(--ink-c); line-height: 1; letter-spacing: .3em; }
+.lines { width: 100%; flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; justify-content: flex-start; }
+.ln { flex: none; height: 15.5pt; border-bottom: .6pt solid var(--line-c); display: flex; align-items: flex-end;
+  padding: 0 1pt 1.8pt; overflow: visible; }
+.hand { font-family: "Hand"; color: var(--hand); font-size: 7.4pt; line-height: 1; white-space: nowrap; }
+.title { font-family: "Serif"; font-weight: 600; color: var(--ink-c); line-height: 1; text-align: center; white-space: nowrap; }
+.ring { position: absolute; left: 50%; transform: translateX(-50%); border-radius: 50%; background: var(--parch);
+  border: .8pt solid var(--ink-c); display: flex; align-items: center; justify-content: center; }
+.ring::after { content: ""; width: 42%; height: 42%; border-radius: 50%; border: .7pt dashed var(--ink-c); }
+
+/* bookplate labels */
+.plate { position: absolute; inset: 5pt; background: var(--parch); border: 2.2pt double var(--ink-c);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2pt; }
+.plate::before, .plate::after { content: "\2766"; position: absolute; top: 50%; transform: translateY(-50%);
+  font-family: "Serif"; color: var(--ink-c); font-size: 10pt; }
+.plate::before { left: 6pt; transform: translateY(-50%) scaleX(-1); }
+.plate::after { right: 6pt; }
+.plate .rule { width: 62%; border-bottom: .6pt solid var(--line-c); height: 15pt; display: flex; align-items: flex-end;
+  justify-content: center; padding-bottom: 2pt; }
+
+/* ---------- cover ---------- */
+.cover-art { position: absolute; left: 0; top: 0; right: 0; height: 4.7in; }
+.cover-art .full { inset: 0; }
+.cover-art::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 -22pt 24pt -18pt rgba(30,25,15,.35); }
+.cover-plate { position: absolute; left: 50%; top: 1.15in; transform: translateX(-50%); width: 5.4in; padding: 18pt 20pt 16pt;
+  background: var(--parch); border: 2.6pt double var(--forest); text-align: center; }
+.cover-plate .k { font-size: 8.4pt; letter-spacing: .3em; text-transform: uppercase; color: var(--gold); font-weight: 600; }
+.cover-plate h1 { font-family: "Serif"; font-weight: 600; font-size: 42pt; line-height: .98; color: var(--fdeep); margin: 7pt 0 6pt; }
+.cover-plate .s { font-family: "Serif"; font-style: italic; font-size: 15pt; color: var(--forest); }
+.stats { position: absolute; left: {{ left }}in; width: {{ grid_w }}in; top: 5.12in; display: flex; justify-content: space-between; }
+.stat { width: 32%; text-align: center; border-top: 1.4pt solid var(--forest); border-bottom: .6pt solid var(--forest); padding: 7pt 0 8pt; }
+.stat b { display: block; font-family: "Serif"; font-weight: 600; font-size: 30pt; line-height: 1; color: var(--fdeep); }
+.stat span { display: block; margin-top: 3pt; font-size: 8pt; letter-spacing: .2em; text-transform: uppercase; color: var(--forest); font-weight: 600; }
+.stat em { display: block; margin-top: 2pt; font-style: normal; font-size: 8.4pt; color: var(--muted); }
+.toc { position: absolute; left: {{ left }}in; width: {{ grid_w }}in; top: 6.72in; }
+.toc h2, .sec h2 { font-family: "Serif"; font-weight: 600; font-size: 19pt; color: var(--fdeep); margin-bottom: 6pt; }
+.toc a { display: flex; align-items: baseline; gap: 6pt; font-size: 11pt; padding: 5.4pt 0; border-bottom: .6pt solid #DCCFB4; white-space: nowrap; }
+.toc a span.d { flex: 1 1 auto; border-bottom: .8pt dotted #B9A98A; transform: translateY(-3pt); }
+.toc a b { font-weight: 600; color: var(--forest); }
+.toc a em { font-style: normal; color: var(--muted); font-size: 9.4pt; }
+
+/* ---------- guide ---------- */
+.inner { position: absolute; left: {{ left }}in; width: {{ grid_w }}in; top: {{ inner_top }}in; bottom: {{ inner_bottom }}in; overflow: hidden; }
+.ptitle { font-family: "Serif"; font-weight: 600; font-size: 30pt; color: var(--fdeep); line-height: 1; }
+.plead { font-family: "Serif"; font-style: italic; font-size: 13pt; color: var(--forest); margin: 5pt 0 14pt; }
+.steps { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10pt 14pt; }
+.step { border: .8pt solid #D8C9A8; background: #F7F0E1; padding: 10pt 12pt; display: flex; gap: 10pt; }
+.step b.n { flex: none; width: 22pt; height: 22pt; border-radius: 50%; background: var(--forest); color: #FBF7EE; display: flex;
+  align-items: center; justify-content: center; font-weight: 600; font-size: 11pt; }
+.step h3 { font-family: "Serif"; font-weight: 600; font-size: 14pt; color: var(--fdeep); line-height: 1.05; }
+.step p { font-size: 10pt; line-height: 1.38; color: var(--ink); margin-top: 3pt; }
+.sec { margin-top: 16pt; }
+.tbl { width: 100%; border-collapse: collapse; font-size: 10pt; }
+.tbl td { padding: 5.2pt 4pt; border-bottom: .6pt solid #DCCFB4; vertical-align: top; line-height: 1.3; }
+.tbl td:first-child { width: 28%; font-weight: 600; color: var(--forest); white-space: nowrap; }
+.pieces { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 18pt; }
+.pieces div { display: flex; justify-content: space-between; font-size: 10pt; padding: 4.6pt 0; border-bottom: .6pt solid #DCCFB4; white-space: nowrap; }
+.pieces div b { font-weight: 600; color: var(--forest); }
+
+.pats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9pt 12pt; }
+.pat .t { height: .9in; background-size: cover; background-position: center; border: .6pt solid #CDBE9E; }
+.pat span { display: block; margin-top: 4pt; font-family: "Serif"; font-weight: 600; font-size: 11.5pt; line-height: 1; color: var(--fdeep); white-space: nowrap; }
+.pat em { display: block; margin-top: 2pt; font-style: normal; font-size: 7.6pt; color: var(--muted); white-space: nowrap; }
+
+/* ---------- paper index ---------- */
+.index { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5pt 10pt; margin-top: 2pt; }
+.sw { display: flex; gap: 6pt; align-items: center; height: 0.66in; }
+.sw .t { flex: none; width: .48in; height: .621in; background-size: cover; background-position: center; border: .6pt solid #CDBE9E; }
+.sw .x { min-width: 0; }
+.sw .x b { display: block; font-size: 7pt; letter-spacing: .14em; color: var(--gold); font-weight: 600; }
+.sw .x span { display: block; font-family: "Serif"; font-weight: 600; font-size: 10.6pt; line-height: 1.02; color: var(--fdeep); }
+</style>
+</head>
+<body>
+{%- macro marks(bw, bh, cols, rows, pw, ph) -%}
+{%- set L = 0.13 -%}{%- set G = 0.05 -%}
+{%- for i in range(cols + 1) %}
+<div class="crop" style="left: {{ (i * pw - 0.003) | round(4) }}in; top: -{{ L + G }}in; width: .6pt; height: {{ L }}in;"></div>
+<div class="crop" style="left: {{ (i * pw - 0.003) | round(4) }}in; top: {{ bh + G }}in; width: .6pt; height: {{ L }}in;"></div>
+{%- endfor %}
+{%- for j in range(rows + 1) %}
+<div class="crop" style="top: {{ (j * ph - 0.003) | round(4) }}in; left: -{{ L + G }}in; height: .6pt; width: {{ L }}in;"></div>
+<div class="crop" style="top: {{ (j * ph - 0.003) | round(4) }}in; left: {{ bw + G }}in; height: .6pt; width: {{ L }}in;"></div>
+{%- endfor %}
+{%- endmacro -%}
+
+{%- macro piece(item, p, loop_index) -%}
+{%- set paper = papers_by_key[item.paper] -%}
+{%- set pat = patterns[paper.pattern] -%}
+<div class="pc" style="width: {{ p.w }}in; height: {{ p.h }}in; background-image: url('{{ small[item.paper] }}');
+  --ink-c: #{{ pat.ink }}; --line-c: #{{ pat.ink }}55;{% if item.piece == 'tag' %} clip-path: polygon(22% 0, 78% 0, 100% 12%, 100% 100%, 0 100%, 0 12%);{% endif %}">
+{%- if item.piece == 'journal' %}
+  {%- set lined = item.words or loop_index % 2 == 0 %}
+  <div class="panel" style="left: .26in; top: .26in; right: .26in; bottom: .26in; padding: 8pt 10pt 8pt;">
+    {%- if lined %}<div class="cap">Notes</div>{% else %}<div class="title" style="font-size: 12.5pt; white-space: normal; line-height: 1.05;">{{ paper.title }}</div>{% endif %}
+    <div class="orn" style="font-size: 8pt; margin: 3pt 0 4pt;">&#10087; &#10087; &#10087;</div>
+    {%- if lined %}
+    <div class="lines">{% for k in range(6) %}<div class="ln">{% if item.words and k < item.words|length %}<span class="hand">{{ item.words[k] }}</span>{% endif %}</div>{% endfor %}</div>
+    {%- else %}
+    <div class="lines" style="border: .6pt solid var(--line-c); margin-top: 2pt;"></div>
+    {%- endif %}
+  </div>
+{%- elif item.piece == 'pocket' %}
+  <div class="panel" style="left: .28in; right: .28in; top: 1.85in; height: 1.1in; justify-content: center; gap: 3pt; padding: 0 5pt;">
+    <div class="cap">No. {{ '%03d' % paper.number }}</div>
+    <div class="title" style="font-size: 11pt; white-space: normal;">{{ pat.name }}</div>
+  </div>
+{%- elif item.piece == 'tag' %}
+  <div class="ring" style="top: .2in; width: .5in; height: .5in;"></div>
+  <div class="panel" style="left: .22in; right: .22in; top: 1.45in; height: 2.1in; padding: 7pt 8pt;">
+    <div class="cap">Kept</div>
+    <div class="lines" style="margin-top: 3pt;">{% for k in range(5) %}<div class="ln"></div>{% endfor %}</div>
+  </div>
+{%- elif item.piece == 'bookmark' %}
+  <div class="ring" style="top: .22in; width: .44in; height: .44in;"></div>
+  <div class="panel" style="left: .2in; right: .2in; bottom: .3in; height: 2.3in; padding: 9pt 6pt; gap: 6pt;">
+    <div class="orn" style="font-size: 10pt;">&#10087;</div>
+    <div class="title" style="font-size: 13pt; white-space: normal;">{{ paper.title }}</div>
+    <div class="cap" style="margin-top: auto;">No. {{ '%02d' % paper.number }}</div>
+  </div>
+{%- elif item.piece == 'band' %}
+  <div class="panel" style="left: 2.55in; width: 2.4in; top: .2in; bottom: .2in; justify-content: center; gap: 2pt;">
+    <div class="orn" style="font-size: 7pt;">&#10087;</div>
+    <div class="title" style="font-size: 12pt;">{{ paper.title }}</div>
+  </div>
+{%- elif item.piece == 'label' %}
+  <div class="plate">
+    <div class="cap">{{ ['Volume', 'Notes', 'Collected', 'Letters', 'Pressed', 'Journal'][loop_index % 6] }}</div>
+    <div class="rule">{% if item.words %}<span class="hand" style="font-size: 9pt;">{{ item.words[0] }}</span>{% endif %}</div>
+  </div>
+{%- endif %}
+</div>
+{%- endmacro -%}
+
+{%- for pg in pages %}
+{%- set n = loop.index %}
+<section class="page" id="p-{{ n }}" data-key="{{ pg.key }}">
+<span class="mk">{{ pg.marker }}</span>
+{%- if pg.kind == 'gallery' %}
+<div class="full" style="background-image: url('{{ full[pg.key] }}');"></div>
+{%- elif pg.kind == 'cover' %}
+<div class="cover-art"><div class="full" style="background-image: url('{{ small[cover_paper] }}');"></div></div>
+<div class="cover-plate">
+  <div class="k">Printable junk journal kit</div>
+  <h1>William Morris<br>Junk Journal</h1>
+  <div class="s">Papers and ephemera in the Arts and Crafts style</div>
+</div>
+<div class="stats">{% for big, label, note in stats %}<div class="stat"><b>{{ big }}</b><span>{{ label }}</span><em>{{ note }}</em></div>{% endfor %}</div>
+<div class="toc"><h2>Contents</h2>
+{%- for t in toc %}<a href="#p-{{ t.page }}"><b>{{ t.title }}</b><em>{{ t.note }}</em><span class="d"></span><b>{{ t.page }}</b></a>{% endfor %}
+</div>
+{%- elif pg.kind == 'guide' %}
+<div class="head"><span><b>William Morris Junk Journal</b> &nbsp;·&nbsp; How to use your kit</span><a href="#p-1">Contents</a></div>
+<div class="inner">
+  <div class="ptitle">How to Use Your Kit</div>
+  <div class="plead">Print, cut, fold and bind: everything you need for a full journal.</div>
+  <div class="steps">{% for num, h, t in guide.steps %}<div class="step"><b class="n">{{ num }}</b><div><h3>{{ h }}</h3><p>{{ t }}</p></div></div>{% endfor %}</div>
+  <div class="sec"><h2>Printing</h2><table class="tbl">{% for a, b in guide.printing %}<tr><td>{{ a }}</td><td>{{ b }}</td></tr>{% endfor %}</table></div>
+  <div class="sec"><h2>The 8 Patterns</h2><div class="pats">{% for p in patterns.values() %}<div class="pat"><div class="t" style="background-image: url('{{ small[p.key] }}');"></div><span>{{ p.name }}</span><em>original, 6 colorways, large, aged, faded</em></div>{% endfor %}</div></div>
+</div>
+<div class="foot"><i>Instant download · print at home</i><span>Page {{ n }}</span></div>
+{%- elif pg.kind == 'index' %}
+<div class="head"><span><b>William Morris Junk Journal</b> &nbsp;·&nbsp; Paper index</span><a href="#p-1">Contents</a></div>
+<div class="inner">
+  <div class="ptitle">The {{ papers|length }} Papers{% if not pg.key.endswith('-1') %}, continued{% endif %}</div>
+  <div class="plead">Each one is a JPG file, 8.5 x 11 in at 300 dpi, numbered like the list below.</div>
+  <div class="index">{% for p in pg.items %}<div class="sw"><div class="t" style="background-image: url('{{ thumb[p.key] }}');"></div><div class="x"><b>No. {{ '%03d' % p.number }}</b><span class="fit">{{ p.title }}</span></div></div>{% endfor %}</div>
+</div>
+<div class="foot"><i>Papers print on US Letter, or on A4 with "fill page"</i><span>Page {{ n }}</span></div>
+{%- elif pg.kind == 'fold' %}
+<div class="head"><span><b>William Morris Junk Journal</b> &nbsp;·&nbsp; {{ pg.title }}</span><a href="#p-1">Contents</a></div>
+{%- set it = pg.items[0][1][0] %}{%- set pat = patterns[papers_by_key[it.paper].pattern] %}
+<svg class="foldsvg" style="position: absolute; left: {{ left + 0.75 }}in; top: {{ fold_top }}in; width: 6in; height: 8in;" viewBox="0 0 600 800">
+  <defs><clipPath id="fp-{{ n }}"><path d="M50 0 H550 V400 L600 420 V780 L550 800 H50 L0 780 V420 L50 400 Z"/></clipPath></defs>
+  <image href="{{ small[it.paper] }}" x="0" y="0" width="600" height="800" preserveAspectRatio="xMidYMid slice" clip-path="url(#fp-{{ n }})"/>
+  <path d="M50 0 H550 V400 L600 420 V780 L550 800 H50 L0 780 V420 L50 400 Z" fill="none" stroke="#4A4238" stroke-width="2.4"/>
+  <path d="M50 400 H550 M50 400 V800 M550 400 V800" fill="none" stroke="#FBF7EE" stroke-width="4.6" stroke-dasharray="12 8"/>
+  <path d="M50 400 H550 M50 400 V800 M550 400 V800" fill="none" stroke="#{{ pat.ink }}" stroke-width="2.2" stroke-dasharray="12 8"/>
+</svg>
+<div class="panel" style="--ink-c: #{{ pat.ink }}; left: {{ left + 2.25 }}in; top: {{ fold_top + 5.1 }}in; width: 3in; height: 1.4in; justify-content: center; gap: 5pt;">
+  <div class="cap" style="font-size: 8pt;">Keepsakes</div>
+  <div class="title" style="font-size: 20pt;">{{ pat.name }}</div>
+</div>
+<div class="foot"><i>{{ pg.tip }}</i><span>Page {{ n }}</span></div>
+{%- else %}
+<div class="head"><span><b>William Morris Junk Journal</b> &nbsp;·&nbsp; {{ pg.title }}</span><a href="#p-1">Contents</a></div>
+<div class="blocks" style="top: {{ pg.top }}in;">
+{%- for block, its in pg.items %}
+  {%- set p = pieces[block.piece] %}
+  <div class="block" style="width: {{ block.size[0] }}in; height: {{ block.size[1] }}in; grid-template-columns: repeat({{ block.cols }}, {{ p.w }}in);">
+    {%- for item in its %}{{ piece(item, p, loop.index0) }}{% endfor %}
+    {{ marks(block.size[0], block.size[1], block.cols, block.rows, p.w, p.h) }}
+  </div>
+{%- endfor %}
+</div>
+<div class="foot"><i>{{ pg.tip }}</i><span>Page {{ n }}</span></div>
+{%- endif %}
+</section>
+{%- endfor %}
+<script>
+window.zvCheck = () => {
+  const errors = [];
+  document.querySelectorAll('.page').forEach(page => {
+    const key = page.dataset.key;
+    const inner = page.querySelector('.inner');
+    if (inner && inner.scrollHeight > inner.clientHeight + 1) errors.push(`${key}: content is ${inner.scrollHeight - inner.clientHeight}px too tall`);
+    page.querySelectorAll('.panel, .plate').forEach(f => {
+      if (f.scrollHeight > f.clientHeight + 1) errors.push(`${key}: a panel is ${f.scrollHeight - f.clientHeight}px too tall`);
+    });
+    page.querySelectorAll('.fit, .toc a, .head, .foot, .cap, .title, .pieces div, .pat span, .pat em').forEach(el => {
+      if (el.scrollWidth > el.clientWidth + 1) errors.push(`${key}: "${el.textContent.trim().slice(0, 40)}" is too wide`);
+    });
+    page.querySelectorAll('.hand').forEach(h => {
+      const a = h.getBoundingClientRect(), b = h.closest('.ln, .rule').getBoundingClientRect();
+      if (a.right > b.right + 1) errors.push(`${key}: "${h.textContent}" overflows its line`);
+    });
+    const pr = page.getBoundingClientRect();
+    page.querySelectorAll('.block, .foldsvg, .stats, .toc').forEach(b => {
+      const r = b.getBoundingClientRect();
+      if (r.bottom > pr.bottom - 36 || r.top < pr.top + 36) errors.push(`${key}: a block is too close to the page edge`);
+    });
+  });
+  return { errors };
+};
+</script>
+</body>
+</html>

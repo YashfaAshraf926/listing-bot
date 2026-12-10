@@ -1,0 +1,58 @@
+{# Device mockups drawn in code. `src` is one of our real renders; the design
+   is placed on the screen unchanged. Laptops and tablets show the whole render
+   ("contain", on the sheet's own page color); phones show a top-left portion
+   ("cover"), like scrolling a sheet on a phone.
+   Tilted variants are rendered flat and tilted in Python (bot/images/mockup.py),
+   because browsers blur 3D-transformed content. #}
+
+{% macro laptop(src, width, variant="front", focus="center", fit="contain") -%}
+{% if variant != "front" %}{{ device_sprite("laptop", src, width, variant, focus=focus, fit=fit) }}{% else %}
+<div class="dev laptop dev--{{ variant }}" style="--w: {{ width }}px">
+  <div class="lid">
+    <div class="camera"></div>
+    <div class="screen"><img src="{{ src }}" style="object-fit: {{ fit }}; object-position: {{ focus }}"><div class="glare"></div></div>
+  </div>
+  <div class="base"><div class="notch"></div></div>
+  <div class="floor-shadow"></div>
+</div>
+{% endif %}
+{%- endmacro %}
+
+{% macro tablet(src, width, variant="front", focus="center", portrait=False, fit="contain") -%}
+{% if variant != "front" %}{{ device_sprite("tablet", src, width, variant, focus=focus, portrait=portrait, fit=fit) }}{% else %}
+<div class="dev tablet dev--{{ variant }}{% if portrait %} portrait{% endif %}" style="--w: {{ width }}px">
+  <div class="camera"></div>
+  <div class="screen"><img src="{{ src }}" style="object-fit: {{ fit }}; object-position: {{ focus }}"><div class="glare"></div></div>
+  <div class="floor-shadow"></div>
+</div>
+{% endif %}
+{%- endmacro %}
+
+{% macro phone(src, width, variant="front", focus="top left", fit="cover") -%}
+{% if variant != "front" %}{{ device_sprite("phone", src, width, variant, focus=focus, fit=fit) }}{% else %}
+<div class="dev phone dev--{{ variant }}" style="--w: {{ width }}px">
+  <div class="island"></div>
+  <div class="screen"><img src="{{ src }}" style="object-fit: {{ fit }}; object-position: {{ focus }}"><div class="glare"></div></div>
+  <div class="floor-shadow"></div>
+</div>
+{% endif %}
+{%- endmacro %}
+
+
+{% macro paper(src, aspect, width, height, variant="front", stack=False) -%}
+{# A printed page that fits a width x height box, centered. Stacks show more pages behind. #}
+{% set sheet_w = [width, height * aspect] | min %}
+<div class="paper-box" style="width: {{ width }}px; height: {{ height }}px">
+  <div class="paper paper--{{ variant }}{% if stack %} stack{% endif %}" style="width: {{ sheet_w | round(1) }}px">
+    <img src="{{ src }}">
+  </div>
+</div>
+{%- endmacro %}
+
+{% macro show(mockup, role, render, width, height, variant="front") -%}
+{# role: main / secondary / small. Screens: laptop / tablet / phone. Paper: page stack / page / page. #}
+{% if mockup == "paper" %}{{ paper(render.src, render.aspect, width, height, variant, stack=(role == "main")) }}
+{% elif role == "main" %}{{ laptop(render.src, width, variant) }}
+{% elif role == "secondary" %}{{ tablet(render.src, width, variant) }}
+{% else %}{{ phone(render.src, width, variant) }}{% endif %}
+{%- endmacro %}

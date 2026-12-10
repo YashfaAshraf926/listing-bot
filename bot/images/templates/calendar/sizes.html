@@ -1,0 +1,27 @@
+{% extends "calendar/_base.html" %}
+{#- 09: US Letter and A4 pages drawn to true relative scale, with dimension lines and size cards. -#}
+{% block style %}
+.head .hl { font-size: 92px; }
+.size { position: absolute; left: 110px; }
+.dim { position: absolute; left: 0; right: 0; height: 2px; background: var(--t-deep); }
+.dim::before, .dim::after { content: ""; position: absolute; top: -9px; width: 2px; height: 20px; background: var(--t-deep); }
+.dim::before { left: 0; } .dim::after { right: 0; }
+.info { position: absolute; left: 880px; width: 510px; background: var(--t-wash); border-radius: 26px; padding: 34px 36px; }
+.info .name { font-family: "Display"; font-style: italic; font-weight: 500; font-size: 64px; color: var(--t-deep); line-height: 1; }
+.info .mm { margin-top: 12px; font-size: 30px; font-weight: 500; color: var(--ink); letter-spacing: 1px; }
+.info .use { margin-top: 10px; font-size: 24px; color: var(--muted); line-height: 1.35; }
+{% endblock %}
+{% block body %}
+{% set scale = 58 %}{#- CSS px per inch: both pages share one scale, so their sizes compare truly -#}
+<div class="head"><div class="kicker">{{ s.kicker }}</div><h1 class="hl" data-headline data-bg="#{{ identity.paper }}">{{ s.headline }}</h1></div>
+<div class="size" style="top: 350px; width: {{ d.letter[2] * scale }}px">
+  <div class="sheet" style="position: relative"><img src="{{ r[d.letter_render].src }}"></div>
+  <div class="dim" style="top: calc(100% + 24px)"></div>
+</div>
+<div class="info" style="top: 410px"><div class="name">{{ d.letter[0] }}</div><div class="mm">{{ d.letter[1] }}</div><div class="use">USA, Canada, Mexico</div></div>
+<div class="size" style="top: 880px; width: {{ d.a4[2] * scale }}px">
+  <div class="sheet" style="position: relative"><img src="{{ r[d.a4_render].src }}"></div>
+  <div class="dim" style="top: calc(100% + 24px)"></div>
+</div>
+<div class="info" style="top: 950px"><div class="name">{{ d.a4[0] }}</div><div class="mm">{{ d.a4[1] }}</div><div class="use">UK, Europe, Australia and most of the world</div></div>
+{% endblock %}

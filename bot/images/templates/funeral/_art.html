@@ -1,0 +1,12 @@
+{#- Botanical line accents for the Funeral Planner images: thin code-drawn sprigs (stem + paired leaves), drawn
+    in the sage mid tone at low opacity. Decorative only: always placed in empty background, never over text. -#}
+{% macro sprig(left, top, size, rotate=0, flip=False) -%}
+<svg class="sprig" style="left: {{ left }}px; top: {{ top }}px; width: {{ size }}px; height: {{ size }}px; transform: rotate({{ rotate }}deg){% if flip %} scaleX(-1){% endif %}"
+  viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 92C30 70 48 46 86 10"/>
+{%- for x, y, a in ((24, 77, 0), (35, 64, 1), (46, 51, 0), (57, 39, 1), (68, 28, 0), (78, 19, 1)) %}
+{%- if a %}<path d="M{{ x }} {{ y }}c-2-9 2-16 10-19 2 9-2 16-10 19z"/>{% else %}<path d="M{{ x }} {{ y }}c9 1 15 6 17 13-9-1-15-6-17-13z"/>{% endif %}
+{%- endfor %}
+<circle cx="88" cy="8" r="2.2"/>
+</svg>
+{%- endmacro %}

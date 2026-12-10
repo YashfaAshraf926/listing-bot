@@ -1,0 +1,19 @@
+{% extends "gantt/_base.html" %}
+{% import "mockups/devices.html" as dev %}{% import "gantt/_macros.html" as m %}
+{#- 09: numbered list of all tabs on the right, laptop with Project Home on the left. -#}
+{% block style %}
+.head { position: absolute; left: 80px; top: 80px; width: 1340px; }
+.laptop-pos { position: absolute; left: 30px; top: 470px; }
+.list { position: absolute; right: 60px; top: 300px; width: 560px; display: flex; flex-direction: column; gap: 12px; }
+.tab { display: flex; gap: 16px; align-items: center; padding: 11px 18px; background: #fff; border-radius: 12px;
+  box-shadow: 0 12px 24px -18px rgba(30,60,70,.5); }
+.tab b { flex: none; width: 46px; height: 46px; border-radius: 10px; background: var(--slate); color: #fff; font-size: 23px;
+  display: flex; align-items: center; justify-content: center; }
+.tab.new b { background: var(--teal); }
+.tab span { font-size: 25px; font-weight: 700; } .tab small { display: block; font-size: 19px; font-weight: 500; color: var(--muted); }
+{% endblock %}
+{% block body %}
+<div class="head">{{ m.headline(s, d, 104, "#E8F3F2") }}</div>
+<div class="laptop-pos">{{ dev.laptop(r[d.render].src, 820, "front", focus="top left", fit="cover") }}</div>
+<div class="list">{% for t, sub in d.tabs %}<div class="tab{{ ' new' if loop.index0 in (1, 2, 3, 4, 6, 7) else '' }}"><b>{{ loop.index }}</b><div><span>{{ t }}</span><small>{{ sub }}</small></div></div>{% endfor %}</div>
+{% endblock %}

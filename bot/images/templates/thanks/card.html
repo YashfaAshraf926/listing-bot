@@ -1,0 +1,25 @@
+{% extends "thanks/_base.html" %}
+{#- 02: the owner's marble photo (bg2) with the Old Money 5x7 card printed on the blank card beside the
+    wax-sealed envelope. Headline over the empty marble at the top left; a frosted white panel at the bottom
+    left shows the same card in all 3 styles (real renders), clear of the photographed card. -#}
+{% block style %}
+.photo { position: absolute; left: 0; top: 0; width: 1500px; height: 1500px; }
+.head { position: absolute; left: 70px; top: 62px; }
+.head .hl { font-size: 108px; }
+.head .kicker { display: block; margin-top: 14px; font-size: 26px; letter-spacing: 6px; }
+.trio { position: absolute; left: 56px; top: 1116px; width: 704px; height: 336px; border-radius: 26px; background: rgba(255,255,255,.9);
+  box-shadow: 0 22px 40px -24px rgba(60,50,40,.55), inset 0 0 0 1.5px rgba(156,123,87,.35); padding: 22px 26px; }
+.trio .t { font-weight: 700; font-size: 22px; letter-spacing: 5px; color: var(--deep); text-align: center; }
+.trio .row { display: flex; justify-content: space-between; margin-top: 14px; }
+.trio .it { width: 196px; text-align: center; }
+.trio .cd { width: 150px; margin: 0 auto; background: #fff; box-shadow: 0 10px 18px -10px rgba(60,40,25,.5), 0 0 0 1px rgba(0,0,0,.06); }
+.trio .cd img { width: 100%; display: block; }
+.trio .nm { margin-top: 10px; font-weight: 500; font-size: 20px; color: var(--ink); white-space: nowrap; }
+{% endblock %}
+{% block body %}
+<img class="photo art" src="{{ r[d.photo_render].src }}">
+<div class="head"><h1 class="hl" data-headline data-bg="#EFEFEC">{{ s.headline }}</h1><span class="kicker">{{ s.kicker }}</span></div>
+<div class="trio"><div class="t">THE SAME CARD IN 3 STYLES</div>
+  <div class="row">{% for name in d.style_renders %}<div class="it"><div class="cd"><img src="{{ r[name].src }}"></div><div class="nm">{{ d.style_names[loop.index0] }}</div></div>{% endfor %}</div></div>
+{% endblock %}
+{% block footer %}{% endblock %}

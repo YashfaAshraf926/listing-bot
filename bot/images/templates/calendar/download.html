@@ -1,0 +1,23 @@
+{% extends "calendar/_base.html" %}
+{#- 10: the download contents: the wreath cover tilted on a rose panel beside the file list. -#}
+{% block style %}
+.side { position: absolute; left: 0; top: 0; bottom: 0; width: 620px; background: var(--wash); }
+.head { left: 680px; right: 80px; top: 110px; text-align: left; }
+.head .hl { font-size: 92px; }
+.cover { position: absolute; left: 70px; top: 440px; width: 760px; transform: rotate(-2deg); }
+.files { position: absolute; left: 860px; right: 80px; top: 470px; }
+.file { display: flex; align-items: center; gap: 18px; padding: 17px 0; border-bottom: 1.5px solid var(--line); font-size: 24px; line-height: 1.3; }
+.file .ic { flex: none; width: 46px; height: 56px; border-radius: 6px; background: var(--accent); color: #fff; font-size: 13px; font-weight: 700;
+  letter-spacing: 1px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 8px; position: relative; }
+.file .ic::after { content: ""; position: absolute; right: 0; top: 0; border-left: 14px solid #E3A3B1; border-top: 14px solid var(--paper); }
+.facts { position: absolute; left: 80px; right: 80px; top: 1130px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.fact { text-align: center; padding: 24px 14px; border-radius: 20px; font-size: 24px; font-weight: 500; color: var(--deep); background: #fff;
+  box-shadow: 0 8px 18px -10px rgba(60,40,30,.35); line-height: 1.3; }
+{% endblock %}
+{% block body %}
+<div class="side"></div>
+<div class="head"><div class="kicker">{{ s.kicker }}</div><h1 class="hl" data-headline data-bg="#{{ identity.paper }}">{{ s.headline }}</h1></div>
+<div class="sheet cover"><img src="{{ r[d.render].src }}"></div>
+<div class="files">{% for f in d.files %}<div class="file"><span class="ic">PDF</span><span>{{ f.replace('.pdf', '') }}</span></div>{% endfor %}</div>
+<div class="facts">{% for f in d.facts %}<div class="fact">{{ f }}</div>{% endfor %}</div>
+{% endblock %}

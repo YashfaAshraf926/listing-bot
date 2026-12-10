@@ -1,0 +1,24 @@
+{% extends "calendar/_base.html" %}
+{#- 07: Sunday start (top left) and Monday start (bottom right) on a diagonal, labels opposite. -#}
+{% block style %}
+.head .hl { font-size: 92px; }
+.diag { position: absolute; left: 0; right: 0; top: 260px; bottom: 0; background: linear-gradient(160deg, var(--paper) 0 46%, var(--t-wash) 46% 100%); }
+.pg { position: absolute; width: 700px; }
+.pg.a { left: 90px; top: 310px; }
+.pg.b { left: 710px; top: 830px; }
+.lab { position: absolute; width: 520px; }
+.lab.a { left: 860px; top: 440px; }
+.lab.b { left: 120px; top: 960px; text-align: right; }
+.lab b { display: block; font-family: "Display"; font-style: italic; font-weight: 500; font-size: 68px; color: var(--t-deep); line-height: 1.05; }
+.lab span { display: block; margin-top: 14px; font-size: 27px; color: var(--ink); line-height: 1.35; }
+.note { position: absolute; left: 120px; width: 520px; top: 1200px; text-align: right; font-size: 28px; color: var(--t-deep); font-weight: 500; }
+{% endblock %}
+{% block body %}
+<div class="diag"></div>
+<div class="head"><div class="kicker">{{ s.kicker }}</div><h1 class="hl" data-headline data-bg="#{{ identity.paper }}">{{ s.headline }}</h1></div>
+<div class="sheet pg a"><img src="{{ r[d.left_render].src }}"></div>
+<div class="lab a"><b>{{ d.labels[0] }}</b><span>{{ d.hints[0] }}</span></div>
+<div class="sheet pg b"><img src="{{ r[d.right_render].src }}"></div>
+<div class="lab b"><b>{{ d.labels[1] }}</b><span>{{ d.hints[1] }}</span></div>
+<div class="note">{{ d.sizes }}</div>
+{% endblock %}

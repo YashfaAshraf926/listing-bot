@@ -1,0 +1,14 @@
+/* Brand tokens (from config.yaml) shared by listing pages and device sprites. */
+:root {
+  --primary: #{{ brand.primary }};
+  --accent: #{{ brand.accent }};
+  --cream: #{{ brand.background }};
+  --peach: #{{ brand.soft_accent }};
+  --canvas: #{{ brand.canvas }};
+  --ink: #{{ brand.ink }};
+  --muted: #{{ brand.muted }};
+  --tint: #{{ brand.primary_tint }};
+  --gold-tint: #{{ brand.accent_tint }};
+  --white: #FFFFFF;
+  --shadow: 20, 34, 27;
+}

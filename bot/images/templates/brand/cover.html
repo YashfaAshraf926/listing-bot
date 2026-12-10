@@ -1,0 +1,151 @@
+{% extends "brand/_base.html" %}
+{#- 01 COVER (thumbnail): kicker + 128 px title + subtitle; the product large on the stage, either
+    - a photo mockup (d.photo = (render, top offset px)): the owner's photo with our real page printed on it, filling
+      the stage;
+    - three fanned printed pages (d.layout); or
+    - real pages standing on stands in a scene (d.stands = (render, x, base y, width) back to front; d.scene =
+      (photo render, top px of the scene, offset px); d.stand = (stand render, box fractions of the stand in it)),
+      optionally with a round zoom bubble (d.bubble) joined by a short leader to the page it magnifies; or
+    - a full-frame collage (d.collage, brand.collage()): 8-12 real pages around one big hero cover on the theme
+      color, the title on a cream plaque with a gold double border, the footer on a deep band (Rule 13).
+    Seal top-right; 1-2 badges bottom-left. The product leaves the badge corner free (no badge covers product text).
+    d.title_accent (an italic first word in the accent color) and d.no_kicker come from _base.html. -#}
+{% block stage_top %}400{% endblock %}
+{% block style %}
+.hl { font-size: 128px; letter-spacing: -2px; margin-top: 10px; }
+.sub { font-size: 32px; margin-top: 12px; }
+.seal { top: 318px; }
+.fan { position: absolute; left: 0; top: 0; width: 1500px; height: 1500px; }
+.shot { position: absolute; left: var(--m); right: var(--m); top: var(--stage-top); bottom: 128px; border-radius: 40px; overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(40,30,20,.06), 0 26px 44px -26px rgba(40,30,20,.45); }
+.shot img { width: 100%; }
+{%- if d.stands is defined %}
+.stage { display: none; }
+.tb { top: 54px; }
+.hl { color: var(--deep); letter-spacing: -4px; }
+.sub { font-size: 40px; font-weight: 500; color: var(--accent); margin-top: 16px; }
+.sub i { color: var(--accent); }
+.scene { position: absolute; left: 0; right: 0; top: {{ d.scene[1] }}px; bottom: 0; overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 90px); mask-image: linear-gradient(to bottom, transparent 0, #000 90px); }
+.scene img { width: 1500px; margin-top: -{{ d.scene[2] }}px; }
+.card { position: absolute; background: #fff; box-shadow: 0 2px 3px rgba(40,30,20,.16), 0 34px 50px -22px rgba(40,30,20,.55); }
+.card img { width: 100%; height: 100%; }
+.stand { position: absolute; background-repeat: no-repeat; border-radius: 4px;
+  box-shadow: 0 22px 26px -14px rgba(40,30,20,.55); }
+.bubble { position: absolute; border-radius: 50%; background: #FFFDFB; z-index: 4; text-align: center;
+  box-shadow: 0 0 0 9px #fff, 0 0 0 14px var(--gold), 0 30px 50px -16px rgba(30,20,10,.55); }
+.bubble h3 { font-family: "Display"; font-style: italic; font-weight: 700; color: var(--deep); line-height: 1.1; }
+.bubble .g { display: grid; grid-template-columns: repeat(7, 1fr); margin: 0 auto; font-weight: 500; color: var(--ink); line-height: 1.32; }
+.bubble .g b { font-weight: 700; color: var(--accent); }
+.bubble .g .we { color: var(--accent); }
+.bubble .g .mk { background: color-mix(in srgb, var(--accent) 28%, #fff); border-radius: 50%; }
+.bubble .head { border-bottom: 2px solid var(--line); margin-bottom: 6px; }
+.bubble .nt { font-family: "Display"; font-style: italic; color: var(--deep); }
+.footer { z-index: 3; }
+.badge { border-radius: 999px; box-shadow: 0 16px 26px -12px rgba(30,20,10,.5); padding: 18px 34px 17px; }
+{%- endif %}
+{%- if d.collage is defined %}
+.canvas { background: #{{ d.collage.background }}{% if d.collage.backdrop %} url("{{ d.collage.backdrop }}") center / cover no-repeat{% endif %}; }
+.stage { display: none; }
+.tb { top: 0; left: 0; right: 0; height: {{ d.collage.band_h }}px; background: #{{ d.collage.band }}{% if d.collage.band_art %} url("{{ d.collage.band_art }}") center / 100% 100% no-repeat{% endif %}; z-index: 6; display: flex;
+  align-items: center; justify-content: center; box-shadow: 0 2px 0 var(--gold), 0 16px 30px -18px rgba(30,20,10,.55); }
+.tb::after { content: ""; position: absolute; left: 0; right: 0; bottom: 8px; height: 1px; background: var(--gold); opacity: .7; }
+.hl { font-size: 84px; line-height: 1.0; letter-spacing: -1px; color: var(--deep); margin-top: 0; }
+.seal { width: 210px; height: 210px; top: {{ d.collage.hero[2] + 22 }}px; right: auto; left: {{ d.collage.hero[1] + 22 }}px; z-index: 7; }
+.seal b { font-size: 88px; }
+.seal span { font-size: 28px; margin-top: 6px; }
+.paper { box-shadow: 0 1px 2px rgba(30,20,10,.25), 0 22px 34px -14px rgba(30,20,10,.55); }
+.paper.hero { z-index: 4; box-shadow: 0 0 0 8px #fff, 0 0 0 11px var(--gold), 0 40px 60px -20px rgba(30,20,10,.7); }
+.footer { bottom: 0; height: {{ d.collage.foot_h }}px; background: #{{ d.collage.band }}; z-index: 6; justify-content: space-between;
+  padding: 0 56px; box-shadow: 0 -2px 0 var(--gold); }
+.footer i { display: none; }
+.strip { font-weight: 700; font-size: 28px; letter-spacing: 3px; text-transform: uppercase; color: var(--deep); white-space: nowrap; }
+.strip b { color: var(--gold); padding: 0 14px; }
+{%- endif %}
+{%- if d.banner is defined %}{% set bn = d.banner %}
+.canvas { background: #{{ bn.band }} url("{{ r[bn.scene].src if bn.scene else bn.backdrop }}") center / cover no-repeat; }
+.stage { display: none; }
+.tb { top: {{ 'auto' if bn.band_bottom else 0 }}; bottom: {{ 0 if bn.band_bottom else 'auto' }}; left: 0; right: 0; height: {{ bn.band_h }}px; background: {{ bn.band_bg }}; z-index: 6; display: flex;
+  flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 {{ -14 if bn.band_bottom else 14 }}px 30px -20px rgba(30,20,10,.45);{% if bn.band_bottom %} border-top: 3px solid var(--gold);{% endif %} }
+.paper.qd { left: 0; top: 0; transform-origin: 0 0; box-shadow: 0 1px 2px rgba(60,40,30,.25), 0 8px 14px -6px rgba(60,40,30,.32); }
+.paper.qd img { width: 100%; height: 100%; object-fit: fill; }
+.hl { font-size: {{ bn.title_px }}px; line-height: 1.0; letter-spacing: -1px; color: var(--deep); margin-top: 0; }
+.sub { font-family: "Display"; font-weight: 400; font-size: {{ bn.sub_px }}px; line-height: 1.1; color: var(--light); margin-top: 18px;
+  background: var(--deep); border-radius: 999px; padding: 12px 46px 14px; box-shadow: 0 0 0 3px var(--light), 0 0 0 5px var(--gold); }
+.sub i { color: #E9D6AE; padding: 0 16px; }
+.paper { box-shadow: 0 2px 4px rgba(30,20,10,.22), 0 34px 50px -18px rgba(30,20,10,.6); }
+.footer { bottom: 0; height: 0; visibility: hidden; }
+.prop { position: absolute; z-index: 5; filter: drop-shadow(0 20px 26px rgba(60,40,30,.42)) drop-shadow(0 4px 6px rgba(60,40,30,.25)); }
+.bseal { position: absolute; z-index: 10; border-radius: 50%; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; text-align: center; background: radial-gradient(circle at 35% 30%, #FFF4F4, #F3C9D1 75%);
+  box-shadow: 0 0 0 6px #FFF8F5, 0 0 0 11px var(--gold), 0 0 0 14px #FFF8F5, 0 22px 34px -14px rgba(60,30,30,.45); }
+.bseal b { font-family: "Display"; font-weight: 700; line-height: .9; color: var(--deep); }
+.bseal span { font-weight: 700; letter-spacing: 4px; padding-left: 4px; color: var(--gold); margin-top: 4px; }
+{%- endif %}
+{% endblock %}
+{% block body %}
+{%- if d.stands is defined %}
+<div class="scene"><img class="art" src="{{ r[d.scene[0]].src }}"></div>
+{%- set sb = d.stand[1] %}
+{%- for name, x, base, w in d.stands %}
+  {%- set h = (w / r[name].aspect) | round(1) %}{% set sw = w * 1.14 %}{% set sh = (w * 0.205) | round(1) %}
+  {%- set bgw = (sw / (sb[2] - sb[0])) | round(1) %}
+  <div class="card" style="left: {{ x }}px; top: {{ base - h }}px; width: {{ w }}px; height: {{ h }}px; z-index: {{ loop.index }};"><img src="{{ r[name].src }}"></div>
+  <div class="stand" style="left: {{ (x - (sw - w) / 2) | round(1) }}px; top: {{ (base - w * 0.03) | round(1) }}px; width: {{ sw | round(1) }}px; height: {{ sh }}px; z-index: {{ loop.index }};
+    background-image: url('{{ r[d.stand[0]].src }}'); background-size: {{ bgw }}px {{ bgw }}px; background-position: -{{ (sb[0] * bgw) | round(1) }}px -{{ (sb[1] * bgw) | round(1) }}px;"></div>
+{%- endfor %}
+{%- if d.bubble is defined %}{% set bu = d.bubble %}
+<svg class="lines" width="1500" height="1500" style="z-index: 4;">
+  <path d="M {{ bu.tail[0] }} {{ bu.tail[1] }} L {{ bu.tail[2] }} {{ bu.tail[3] }}" stroke="var(--gold)" stroke-width="5" fill="none"/>
+  <circle cx="{{ bu.tail[0] }}" cy="{{ bu.tail[1] }}" r="11" fill="#{{ identity.accent_deep }}" stroke="#FBF8F2" stroke-width="4"/>
+</svg>
+<div class="bubble" style="left: {{ bu.x }}px; top: {{ bu.y }}px; width: {{ bu.size }}px; height: {{ bu.size }}px; padding-top: {{ (bu.size * 0.12) | round }}px;">
+  <h3 data-key style="font-size: {{ (bu.size * 0.115) | round }}px;">{{ bu.title }}</h3>
+  <div class="g head" style="width: {{ (bu.size * 0.8) | round }}px; font-size: {{ (bu.size * 0.062) | round }}px; margin-top: {{ (bu.size * 0.02) | round }}px;">{% for d0 in bu.dows %}<b>{{ d0 }}</b>{% endfor %}</div>
+  <div class="g" data-key style="width: {{ (bu.size * 0.8) | round }}px; font-size: {{ (bu.size * 0.074) | round }}px; column-gap: {{ (bu.size * 0.012) | round }}px;">
+    {%- for week in bu.weeks %}{% for day, we in week %}<span class="{% if day == bu.mark %}mk{% elif we %}we{% endif %}">{{ day or '' }}</span>{% endfor %}{% endfor %}</div>
+  <div class="nt" data-key style="font-size: {{ (bu.size * 0.075) | round }}px; margin-top: {{ (bu.size * 0.02) | round }}px;">{{ bu.note }}</div>
+</div>
+{%- endif %}
+{%- elif d.collage is defined %}
+<div class="fan">
+{%- for name, x, y, w, rot in d.collage.pages %}
+  <div class="paper" style="left: {{ x }}px; top: {{ y }}px; width: {{ w }}px; height: {{ (w / r[name].aspect) | round(1) }}px; transform: rotate({{ rot }}deg);"><img src="{{ r[name].src }}"></div>
+{%- endfor %}
+{%- set h = d.collage.hero %}
+  <div class="paper hero" style="left: {{ h[1] }}px; top: {{ h[2] }}px; width: {{ h[3] }}px; height: {{ (h[3] / r[h[0]].aspect) | round(1) }}px;"><img src="{{ r[h[0]].src }}"></div>
+</div>
+{%- elif d.banner is defined %}
+<div class="fan">
+{%- for name, x, y, w, rot in d.banner.pages %}
+  <div class="paper" style="left: {{ x }}px; top: {{ y }}px; width: {{ w }}px; height: {{ (w / r[name].aspect) | round(1) }}px; transform: rotate({{ rot }}deg); z-index: {{ loop.index }};"><img src="{{ r[name].src }}"></div>
+{%- endfor %}
+{%- if d.banner.mock %}{% set mk = d.banner.mock %}<div class="mock" style="position: absolute; left: {{ mk[0] }}px; top: {{ mk[1] }}px; width: {{ mk[2] - mk[0] }}px; height: {{ mk[3] - mk[1] }}px; pointer-events: none;"></div>{% endif %}
+{%- for name, w, h, m in d.banner.quads %}
+  <div class="paper qd" style="width: {{ w }}px; height: {{ h }}px; transform: {{ m }}; z-index: {{ loop.index }};"><img src="{{ r[name].src }}"></div>
+{%- endfor %}
+{%- for poly in d.banner.overlays %}
+  <div style="position: absolute; inset: 0; z-index: 9; background: url('{{ d.banner.backdrop }}') center / cover no-repeat; clip-path: polygon({{ poly }});"></div>
+{%- endfor %}
+</div>
+{%- for src, x, y, h in d.banner.props %}<img class="prop art" src="{{ src }}" style="left: {{ x }}px; top: {{ y }}px; height: {{ h }}px;">{% endfor %}
+{%- if d.banner.seal %}{% set sl = d.banner.seal %}
+<div class="bseal" style="left: {{ sl[2] - sl[4] / 2 }}px; top: {{ sl[3] - sl[4] / 2 }}px; width: {{ sl[4] }}px; height: {{ sl[4] }}px;">
+  <b data-key style="font-size: {{ (sl[4] * 0.4) | round }}px;">{{ sl[0] }}</b><span data-key style="font-size: {{ [28, (sl[4] * 0.15) | round] | max }}px;">{{ sl[1] }}</span></div>
+{%- endif %}
+{%- elif d.photo is defined %}
+<div class="shot"><img class="art" src="{{ r[d.photo[0]].src }}" style="margin-top: -{{ d.photo[1] }}px"></div>
+{%- else %}
+<div class="fan">
+{%- for name, x, y, w, rot in d.layout %}
+  <div class="paper" style="left: {{ x }}px; top: {{ y }}px; width: {{ w }}px; height: {{ (w / r[name].aspect) | round(1) }}px; transform: rotate({{ rot }}deg);"><img src="{{ r[name].src }}"></div>
+{%- endfor %}
+</div>
+{%- endif %}
+{%- if d.banner is not defined %}
+<div class="seal"><b data-key>{{ d.seal[0] }}</b><span data-key>{{ d.seal[1] }}</span></div>
+{%- endif %}
+{%- if d.collage is not defined and d.banner is not defined %}
+<div class="badges">{% for b in d.badges %}<div class="badge" data-key>{{ b }}</div>{% endfor %}</div>
+{%- endif %}
+{% endblock %}

@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+{#- Baby Shower Guest Book (Baby's First ABC Book): every page of one theme and paper size (guestbook_content.PAGES),
+    in blank (print), sample (example handwriting, for the listing images) or slides mode (the Google Slides
+    background: every editable text (.ed) is measured, then hidden, and becomes a real text box). The games bundle's
+    look (a matching set): the theme's painted spray and motifs, Playwrite US Trad + Jost; the letters to color are
+    Rubik Bold outlines. zvCheck reports any overflow; zvFields measures the fields. -#}
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ title }}</title>
+<style>
+@font-face { font-family: "Script"; src: url("{{ fonts }}/{{ font_files.script }}"); }
+@font-face { font-family: "Hand"; src: url("{{ fonts }}/{{ font_files.hand }}"); }
+@font-face { font-family: "Letter"; src: url("{{ fonts }}/{{ font_files.letter }}"); }
+@font-face { font-family: "Sans"; src: url("{{ fonts }}/{{ font_files.sans.regular }}"); font-weight: 400; }
+@font-face { font-family: "Sans"; src: url("{{ fonts }}/{{ font_files.sans.medium }}"); font-weight: 500; }
+@font-face { font-family: "Sans"; src: url("{{ fonts }}/{{ font_files.sans.semibold }}"); font-weight: 600; }
+@page { size: {{ real.w }}in {{ real.h }}in; margin: 0; }
+:root { --ink: #{{ c.ink }}; --muted: #{{ c.muted }}; --accent: #{{ theme.accent }}; --deep: #{{ theme.deep }};
+  --line: #{{ theme.line }}; --mx: .62in; --paper: #FFFEFC; --pen: #2F4C7A; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-family: "Sans"; color: var(--ink); font-size: 11pt; }
+.page { position: relative; width: {{ real.w }}in; height: {{ real.h }}in; overflow: hidden; page-break-after: always; background: var(--paper); }
+/* the layout page: the paper itself (US Letter, A4), or a taller page scaled down to the mini sizes (5 x 7, 4 x 6 in) */
+.v { position: absolute; left: 0; top: 0; width: {{ paper.w }}in; height: {{ paper.h }}in; zoom: {{ zoom }}; overflow: hidden; }
+.mk { position: absolute; left: 2pt; top: 2pt; font-size: 1pt; color: var(--paper); opacity: .01; white-space: nowrap; }
+.ed { white-space: pre-line; }
+{%- if mode == 'slides' %}
+.ed, .ed * { -webkit-text-fill-color: transparent; }
+{%- endif %}
+.hand { font-family: "Hand"; font-weight: 400; color: var(--pen); font-size: 13pt; white-space: nowrap; overflow: hidden; display: block; line-height: 1.9; }
+.lab { font-size: 9.5pt; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--deep); white-space: nowrap; }
+.script { font-family: "Script"; color: var(--accent); white-space: nowrap; }
+.wline { flex: 1; border-bottom: 1pt solid var(--line); min-height: 0; display: flex; align-items: flex-end; }
+.foot { position: absolute; left: var(--mx); right: var(--mx); bottom: .32in; display: flex; justify-content: space-between;
+  font-size: 8pt; color: var(--muted); letter-spacing: .08em; white-space: nowrap; }
+.box { position: absolute; left: var(--mx); right: var(--mx); }
+.tint { background: var(--tint); border-radius: 10pt; }
+.trim { position: absolute; border: .6pt solid #C9C2BB; overflow: hidden; background: #{{ theme.bg }}; }
+.card { position: relative; width: {{ card_w }}in; height: {{ card_h }}in; background: #{{ theme.bg }}; outline: .7pt solid #CFC8C1; overflow: visible; }
+.crop { position: absolute; background: #9C948C; }
+.center { display: flex; flex-direction: column; align-items: center; text-align: center; }
+/* rich style (owner, Dec 2): the owner's watercolor frame behind every page with the content on a soft wash
+   panel inside it (the layout scaled to {{ fz }} so it sits inside the flowers); the cover on the owner's cover
+   art; cut-out cards and signs on the theme color, an 8 x 10 sign on the frame */
+.v { background: #{{ theme.bg }}; }
+.v.framed { background: #{{ theme.wash }} url("{{ art[theme.key ~ ':frame'] }}") center / 100% 100% no-repeat; }
+.v.pg-cover { background: #{{ theme.wash }} url("{{ art[theme.key ~ ':coverart'] }}") center / 100% 100% no-repeat; }
+.panel { position: absolute; left: {{ panel_x }}in; right: {{ panel_x }}in; top: {{ panel_t }}in; bottom: {{ panel_b }}in;
+  border-radius: 18pt; background: rgba({{ theme.wash_rgb }}, .82); box-shadow: 0 0 12pt 9pt rgba({{ theme.wash_rgb }}, .82); }
+.fw { position: absolute; left: {{ fx }}in; top: {{ fy }}in; width: {{ paper.w * fz }}in; height: {{ paper.h * fz }}in; }
+.fi { position: relative; width: {{ paper.w }}in; height: {{ paper.h }}in; zoom: {{ fz }}; }
+.fw.full { left: 0; top: 0; width: {{ paper.w }}in; height: {{ paper.h }}in; }
+.fw.full > .fi { zoom: 1; }
+.trim.framed { background: #{{ theme.wash }} url("{{ art[theme.key ~ ':frame'] }}") center / 100% 100% no-repeat; }
+</style>
+</head>
+<body>
+{%- macro e(text, style='') -%}<div class="ed" data-ph="{{ text }}" style="{{ style }}">{{ text }}</div>{%- endmacro -%}
+{%- macro hand(val) -%}{% if mode == 'sample' and val %}<span class="hand">{{ val }}</span>{% endif %}{%- endmacro -%}
+{%- macro foot(n) -%}<div class="foot"><span>Baby's First ABC Book &nbsp;·&nbsp; {{ theme.label }}</span><span>{{ n }}</span></div>{%- endmacro -%}
+{%- macro motif(i, h, style='') -%}<img src="{{ art[theme.key ~ ':' ~ theme.motifs[i % 12]] }}" style="height: {{ h }}in; max-width: {{ h * 1.5 }}in; object-fit: contain; {{ style }}">{%- endmacro -%}
+{%- macro bigletter(ch, w, h) -%}{{ letter_svg(ch ~ ch|lower, w, h, stroke, crayons_for(ch) if (mode == 'sample' and ch in samples) else ())|safe }}{%- endmacro -%}
+{%- macro crops() -%}
+<span class="crop" style="left: -.25in; top: 0; width: .2in; height: .6pt;"></span><span class="crop" style="left: -.25in; bottom: 0; width: .2in; height: .6pt;"></span>
+<span class="crop" style="right: -.25in; top: 0; width: .2in; height: .6pt;"></span><span class="crop" style="right: -.25in; bottom: 0; width: .2in; height: .6pt;"></span>
+{%- endmacro -%}
+{%- macro sign_body(big, w) -%}
+<div class="center" style="position: absolute; inset: 0; justify-content: center; padding-top: {{ 1.0 if big else 0.55 }}in;">
+  {{ motif(4, 1.4 if big else 0.8) }}
+  {{ e("Baby's First", 'font-family: Script; color: var(--accent); font-size: ' ~ (36 if big else 22) ~ 'pt; line-height: 1.95; white-space: nowrap; margin-top: ' ~ (10 if big else 2) ~ 'pt;') }}
+  <div style="font-family: Letter; font-size: {{ 56 if big else 32 }}pt; color: var(--deep); letter-spacing: .06em; line-height: 1.05;">ABC BOOK</div>
+  <div style="width: {{ 1.6 if big else 1.0 }}in; height: 1.2pt; background: var(--accent); margin: {{ 16 if big else 8 }}pt 0;"></div>
+  {{ e('Please pick a letter, color it in,\nfill it in and sign your name.', 'font-size: ' ~ (15 if big else 11) ~ 'pt; color: var(--deep); line-height: 1.55; letter-spacing: 0.04em;') }}
+  {{ e(sample.baby if mode == 'sample' else 'Baby Name', 'font-family: Script; color: var(--accent); font-size: ' ~ (24 if big else 16) ~ 'pt; line-height: 1.95; white-space: nowrap; margin-top: ' ~ (8 if big else 3) ~ 'pt;') }}
+  {{ e('will treasure it forever!', 'font-size: ' ~ (13 if big else 10) ~ 'pt; color: var(--muted); letter-spacing: 0.12em; text-transform: uppercase;') }}
+</div>
+{%- endmacro -%}
+
+{%- for p in pages %}
+{%- set n = loop.index %}
+{%- set framed = p.kind not in ('cover', 'sign', 'signs57') %}
+<section class="page" data-key="{{ p.key }}" style="--tint: #{{ theme.tints[p.tint] }};">
+<span class="mk">{{ p.marker }}</span>
+<div class="v{{ ' framed' if framed }} pg-{{ p.kind }}">
+{%- if framed %}<div class="panel"></div>{% endif %}
+<div class="fw{{ '' if framed else ' full' }}"><div class="fi">
+
+{%- if p.kind == 'cover' %}
+<div class="center" style="position: absolute; left: 22%; right: 22%; top: 50%; transform: translateY(-50%);">
+  <div class="lab" style="font-size: 9pt; letter-spacing: .26em;">A baby shower guest book</div>
+  {{ e("Baby's First", 'font-family: Script; color: var(--accent); font-size: 32pt; line-height: 1.95; white-space: nowrap; margin-top: 6pt;') }}
+  <div style="font-family: Letter; font-size: {{ cover_abc }}pt; color: var(--deep); letter-spacing: .06em; line-height: 1.05; white-space: nowrap;">ABC BOOK</div>
+  <div style="width: 1.3in; height: 1.2pt; background: var(--accent); margin: 14pt 0 10pt;"></div>
+  {{ e(sample.baby if mode == 'sample' else 'Baby Name', 'font-family: Script; color: var(--accent); font-size: 22pt; line-height: 1.95; white-space: nowrap;') }}
+  {{ e(sample.date if mode == 'sample' else 'Date', 'font-size: 11pt; color: var(--muted); letter-spacing: 0.18em; text-transform: uppercase; white-space: nowrap;') }}
+</div>
+{%- elif p.kind == 'title' %}
+<div class="box center" style="top: 1.9in; bottom: 1.0in; justify-content: center; gap: 10pt;">
+  {{ motif(9, 1.5) }}
+  <div class="lab" style="font-size: 11pt; margin-top: 10pt;">This book was made for</div>
+  {{ e(sample.baby if mode == 'sample' else 'Baby Name', 'font-family: Script; color: var(--accent); font-size: 34pt; line-height: 1.95; white-space: nowrap;') }}
+  <div style="width: 1.5in; height: 1.2pt; background: var(--accent);"></div>
+  {{ e('with love, by our family and friends\nat the baby shower', 'font-size: 14pt; color: var(--deep); line-height: 1.6; letter-spacing: 0.03em;') }}
+  {{ e(sample.date if mode == 'sample' else 'Date and place', 'font-size: 12pt; color: var(--muted); letter-spacing: 0.18em; text-transform: uppercase; white-space: nowrap; margin-top: 4pt;') }}
+  <div style="display: flex; gap: .3in; margin-top: 18pt;">{% for m in (1, 7, 2) %}{{ motif(m, 0.85) }}{% endfor %}</div>
+</div>
+{{ foot(n) }}
+
+{%- elif p.kind == 'how' %}
+<div class="box" style="top: .95in;"><div class="lab">For the host</div><div class="script" style="font-size: 27pt; line-height: 1.9;">How to Use</div>
+  <div style="font-size: 11pt; color: var(--muted);">Your guests make the baby's first ABC book, one letter each.</div></div>
+<div class="box" style="top: 2.55in; bottom: .7in; display: flex; flex-direction: column; gap: 12pt;">
+  {%- for num, t, txt in how %}
+  <div class="tint" style="flex: 1 1 0; display: flex; gap: 14pt; align-items: center; padding: 10pt 16pt; background: #{{ theme.tints[loop.index0] }};">
+    <div class="script" style="font-size: 30pt; line-height: 1.7; width: .6in; text-align: center;">{{ num }}</div>
+    <div style="flex: 1;"><div style="font-size: 14pt; font-weight: 600; color: var(--deep);">{{ t }}</div><div style="font-size: 11.5pt; line-height: 1.45; margin-top: 3pt;">{{ txt }}</div></div>
+  </div>
+  {%- endfor %}
+  {%- if not mini %}
+  <div class="tint" style="flex: .8 1 0; padding: 10pt 16pt; background: #{{ theme.tints[4] }}; display: flex; flex-direction: column; justify-content: center;">
+    <div class="lab">In every theme and size</div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 3pt 18pt; margin-top: 6pt; font-size: 11pt; line-height: 1.5;">
+      <span>26 color and write letter pages</span><span>26 color and draw letter pages</span>
+      <span>Cover, title page and closing page</span><span>{{ wish_pages }} wishes for baby pages</span>
+      <span>Guest book sign, 8 x 10 and 5 x 7 in</span><span>An editable Google Slides deck</span>
+    </div>
+  </div>
+  {%- endif %}
+</div>
+{{ foot(n) }}
+
+{%- elif p.kind == 'sign' %}
+<div class="trim framed" style="left: {{ (paper.w - sign_w) / 2 }}in; top: {{ (paper.h - sign_h) / 2 }}in; width: {{ sign_w }}in; height: {{ sign_h }}in;">{{ sign_body(true, sign_w) }}</div>
+<div style="position: absolute; left: 0; right: 0; bottom: .12in; text-align: center; font-size: 8pt; color: var(--muted); letter-spacing: .1em;">8 x 10 in sign &nbsp;·&nbsp; trim on the gray line</div>
+
+{%- elif p.kind == 'signs57' %}
+<div style="position: absolute; left: 0; right: 0; top: {{ cards_top }}in; display: flex; flex-direction: column; align-items: center; gap: {{ card_gap }}in;">
+  <div class="card">{{ crops() }}<div style="position: absolute; inset: 0; overflow: hidden;">{{ sign_body(false, card_w) }}</div></div>
+  <div class="card">{{ crops() }}<div style="position: absolute; inset: 0; overflow: hidden; background: #{{ theme.tints[0] }};">
+    <div class="center" style="position: absolute; inset: 0; justify-content: center; gap: 6pt;">
+      <div style="display: flex; gap: .25in; align-items: flex-end;">{% for m in (6, 3, 8) %}{{ motif(m, 0.85) }}{% endfor %}</div>
+      {{ e('Grab a crayon!', 'font-family: Script; color: var(--accent); font-size: 26pt; line-height: 1.95; white-space: nowrap;') }}
+      {{ e('Color a letter for the baby\'s first ABC book', 'font-size: 12pt; color: var(--deep); letter-spacing: 0.04em; white-space: nowrap;') }}
+    </div></div></div>
+</div>
+
+{%- elif p.kind == 'write' %}
+<div style="position: absolute; right: var(--mx); top: 1.06in; font-size: 10pt; font-weight: 600; color: var(--deep); letter-spacing: .03em; white-space: nowrap;">Baby's First ABC Book &nbsp;·&nbsp; Letter {{ p.letter }}</div>
+{%- set sw = samples.get(p.letter) if mode == 'sample' else none %}
+<div class="box" style="top: {{ letter_top }}in; height: {{ letter_h }}in; display: flex; align-items: center; justify-content: space-between;">
+  {{ bigletter(p.letter, letter_w, letter_h) }}
+  <div class="center" style="gap: 4pt;">{{ picture(p.letter, pic_size, theme_accent, sw is not none)|safe }}<div class="lab" style="font-size: 10pt;">{{ word(p.letter) }}</div></div>
+</div>
+<div class="box" style="top: {{ letter_top + letter_h + 0.2 }}in; bottom: .75in; display: flex; flex-direction: column; gap: 10pt;">
+  <div style="flex: none; height: 0.75in; display: flex; align-items: flex-end; gap: 10pt;"><span class="script" style="font-size: 24pt; line-height: 1.95;">{{ p.letter }} is for</span><div class="wline">{{ hand(sw[0] if sw else '') }}</div></div>
+  <div class="tint" style="flex: 2 1 0; padding: 8pt 16pt 10pt; display: flex; flex-direction: column;">
+    <div class="lab">A wish for baby</div>
+    <div class="wline" style="border-color: #fff; border-bottom-width: 1.3pt;">{{ hand(sw[1] if sw else '') }}</div>
+    <div class="wline" style="border-color: #fff; border-bottom-width: 1.3pt;">{{ hand(sw[2] if sw else '') }}</div>
+    <div class="wline" style="border-color: #fff; border-bottom-width: 1.3pt;"></div>
+  </div>
+  <div style="flex: none; height: 0.55in; display: flex; align-items: flex-end; gap: 10pt;"><span class="lab">Colored with love by</span><div class="wline">{{ hand(sw[3] if sw else '') }}</div></div>
+</div>
+{{ foot(n) }}
+
+{%- elif p.kind == 'draw' %}
+<div class="box" style="top: .95in; height: {{ draw_letter_h }}in; display: flex; gap: 14pt; align-items: center;">
+  {{ bigletter(p.letter, draw_letter_w, draw_letter_h) }}
+  <div style="flex: 1; display: flex; flex-direction: column; gap: 14pt; justify-content: center;">
+    <div class="script" style="font-size: {{ draw_head_pt }}pt; line-height: 1.6;">Draw something<br>that starts with {{ p.letter }}</div>
+    <div style="display: flex; align-items: flex-end; gap: 10pt; height: .45in;"><span class="script" style="font-size: 20pt; line-height: 1.95;">{{ p.letter }} is for</span><div class="wline" style="height: 100%;"></div></div>
+  </div>
+</div>
+<div class="box tint" style="top: {{ 0.95 + draw_letter_h + 0.2 }}in; bottom: 1.35in; border: 1.2pt dashed var(--accent);">
+  {{ motif(p.tint + 2, 0.75, 'position: absolute; right: 12pt; bottom: 12pt;') }}
+</div>
+<div class="box" style="bottom: .72in; height: .4in; display: flex; align-items: flex-end; gap: 10pt;"><span class="lab">Drawn with love by</span><div class="wline" style="height: 100%;"></div></div>
+{{ foot(n) }}
+
+{%- elif p.kind == 'wishes' %}
+<div class="box" style="top: .95in;"><div class="lab">Keepsake</div><div class="script" style="font-size: 27pt; line-height: 1.9;">Wishes for Baby</div>
+  <div style="font-size: 11pt; color: var(--muted);">Write a wish for the little one and sign it.</div></div>
+{{ motif(p.part * 3 + 1, 1.0, 'position: absolute; right: 0.62in; top: 0.95in;') }}
+<div class="box" style="top: 2.45in; bottom: .7in; display: flex; flex-direction: column; gap: 12pt;">
+  {%- for i in range(3) %}
+  <div class="tint" style="flex: 1 1 0; padding: 8pt 16pt 10pt; display: flex; flex-direction: column; background: #{{ theme.tints[(p.part + i) % 7] }};">
+    {%- for k in range(3) %}<div class="wline" style="border-color: #fff; border-bottom-width: 1.3pt;"></div>{% endfor %}
+    <div style="display: flex; justify-content: flex-end; align-items: flex-end; gap: 8pt; height: .4in;"><span class="lab">From</span><div class="wline" style="flex: none; width: 2.4in; height: 100%; border-color: #fff; border-bottom-width: 1.3pt;"></div></div>
+  </div>
+  {%- endfor %}
+</div>
+{{ foot(n) }}
+
+{%- elif p.kind == 'end' %}
+<div class="box center" style="top: 3.1in; bottom: 1.0in; justify-content: center; gap: 12pt;">
+  <div style="font-family: Letter; font-size: 54pt; color: var(--deep); letter-spacing: .06em; line-height: 1.05;">THE END</div>
+  {{ e('...and the beginning of\nyour beautiful story', 'font-family: Script; color: var(--accent); font-size: 20pt; line-height: 1.9;') }}
+  <div style="width: 1.5in; height: 1.2pt; background: var(--accent); margin: 6pt 0;"></div>
+  {{ e('With love from everyone at your baby shower', 'font-size: 13pt; color: var(--deep); letter-spacing: 0.04em; white-space: nowrap;') }}
+  <div style="display: flex; gap: .3in; margin-top: 18pt; align-items: flex-end;">{% for m in (9, 4, 11) %}{{ motif(m, 1.0) }}{% endfor %}</div>
+</div>
+{{ foot(n) }}
+{%- endif %}
+</div></div>
+</div>
+</section>
+{%- endfor %}
+<script>
+window.zvCheck = () => {
+  const errors = [];
+  document.querySelectorAll('.page').forEach(page => {
+    const key = page.dataset.key;
+    page.querySelectorAll('.ed, .tint, .hand, .box').forEach(el => {
+      if (el.scrollHeight > el.clientHeight + 1) errors.push(`${key}: "${(el.dataset.ph || el.className).slice(0, 34)}" is ${el.scrollHeight - el.clientHeight}px too tall`);
+    });
+    page.querySelectorAll('.ed, .lab, .foot, .script, .hand, .box').forEach(el => {
+      if (el.scrollWidth > el.clientWidth + 1) errors.push(`${key}: "${el.textContent.trim().slice(0, 40)}" is too wide`);
+    });
+    const pr = page.getBoundingClientRect();
+    page.querySelectorAll('.box, .card, .trim').forEach(b => {
+      const r = b.getBoundingClientRect();
+      if (r.bottom > pr.bottom - 9 || r.top < pr.top + 9 || r.left < pr.left + 9 || r.right > pr.right - 9) errors.push(`${key}: a block is too close to the page edge`);
+    });
+  });
+  return { errors };
+};
+window.zvFields = () => {
+  const out = [];
+  document.querySelectorAll('.page').forEach((page, i) => {
+    const pr = page.getBoundingClientRect();
+    page.querySelectorAll('.ed').forEach(el => {
+      const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+      out.push({page: i, x: (r.left - pr.left) / 96, y: (r.top - pr.top) / 96, w: r.width / 96, h: r.height / 96,
+        text: el.dataset.ph || '', family: cs.fontFamily, size: parseFloat(cs.fontSize) * 0.75 * (el.currentCSSZoom || 1),
+        weight: cs.fontWeight, italic: cs.fontStyle === 'italic', align: cs.textAlign,
+        line: cs.lineHeight === 'normal' ? 0 : parseFloat(cs.lineHeight) * 0.75 * (el.currentCSSZoom || 1), rotate: 0, color: cs.color});
+    });
+  });
+  return out;
+};
+</script>
+</body>
+</html>

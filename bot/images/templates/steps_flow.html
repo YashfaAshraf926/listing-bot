@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% import "mockups/devices.html" as dev %}
+{% import "partials/icons.html" as ic %}
+{% block style %}
+.head { position: absolute; top: 100px; left: 0; right: 0; }
+.head .kicker { margin-bottom: 22px; }
+.head .headline { font-size: 120px; }
+.steps { position: absolute; top: 352px; left: 70px; right: 70px; display: flex; justify-content: space-between; }
+.step { width: 380px; text-align: center; }
+.circle { position: relative; width: 196px; height: 196px; margin: 0 auto; border-radius: 50%;
+  background: var(--primary); color: var(--accent); display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 22px 40px -20px rgba(var(--shadow), .7), inset 0 0 0 6px rgba(183,137,47,.35); }
+.circle svg { width: 86px; height: 86px; }
+.num { position: absolute; top: -6px; right: -6px; width: 62px; height: 62px; border-radius: 50%;
+  background: var(--accent); color: var(--white); font-weight: 700; font-size: 30px;
+  display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 6px var(--canvas); }
+.step .kicker { margin-top: 30px; font-size: 20px; }
+.step h3 { margin-top: 10px; font-family: "Display"; font-weight: 700; font-size: 44px; color: var(--primary); line-height: 1.05; }
+.step p { margin-top: 12px; font-size: 23px; line-height: 1.4; color: var(--muted); }
+.arrow { position: absolute; top: 92px; width: 150px; height: 20px; }
+.arrow.a1 { left: 330px; } .arrow.a2 { left: 830px; }
+.preview { position: absolute; left: 50%; top: 865px; transform: translateX(-50%); }
+.bar { position: absolute; left: 160px; right: 160px; top: 1296px; height: 74px; border-radius: 999px;
+  background: var(--primary); color: var(--white); display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 25px; letter-spacing: 5px; }
+.bar b { color: var(--accent); margin: 0 18px; }
+{% endblock %}
+{% block body %}
+<div class="head center">
+  <div class="kicker">Three simple steps</div>
+  <h1 class="headline" data-headline data-bg="#{{ brand.canvas }}">HOW IT WORKS</h1>
+</div>
+<div class="steps">
+  {% for s in c.steps %}
+  <div class="step">
+    <div class="circle">{{ ic.icon(s.icon, 1.5) }}<span class="num">{{ loop.index }}</span></div>
+    <div class="kicker">Step {{ loop.index }}</div>
+    <h3>{{ s.title }}</h3>
+    <p>{{ s.text }}</p>
+  </div>
+  {% endfor %}
+  <svg class="arrow a1" viewBox="0 0 150 20"><path d="M4 10h130" stroke="#{{ brand.accent }}" stroke-width="3" stroke-dasharray="8 9" stroke-linecap="round"/><path d="M132 3l12 7-12 7" fill="none" stroke="#{{ brand.accent }}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <svg class="arrow a2" viewBox="0 0 150 20"><path d="M4 10h130" stroke="#{{ brand.accent }}" stroke-width="3" stroke-dasharray="8 9" stroke-linecap="round"/><path d="M132 3l12 7-12 7" fill="none" stroke="#{{ brand.accent }}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</div>
+<div class="preview">{{ dev.show(c.mockup, "main", r[c.steps_preview_render], 600, 410, "front") }}</div>
+<div class="bar">DIGITAL DOWNLOAD<b>&mdash;</b>NO PHYSICAL ITEM</div>
+{% endblock %}

@@ -1,0 +1,40 @@
+# Secrets: never commit these
+.env
+.env.*
+!.env.example
+credentials*.json
+token*.json
+client_secret*.json
+.secrets/
+*.pem
+*.key
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Your own work: stays on your computer
+output/
+logs/
+.cache/
+.tmp/
+_work/
+data/*
+!data/.gitkeep
+references/*
+!references/.gitkeep
+assets/*
+!assets/fonts/
+!assets/README.md
+auto/TEST_RUN
+auto/pending_drive.txt
+auto/queue.md
+
+# Office lock files and OS junk
+~$*
+.~lock.*
+.DS_Store
+Thumbs.db

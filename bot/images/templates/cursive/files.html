@@ -1,0 +1,33 @@
+{% extends "cursive/_base.html" %}
+{#- 10: bright blue; the five PDFs as white file cards on the left (color PDF icons); the real Parent
+    FAQ page in front of the completed cover on the right; how the buyer gets them in 3 steps; the
+    owner's girl; three fact pills. -#}
+{% block style %}
+body { background: #2368B0; }
+.head .kicker { background: #fff; color: #1F5F9E; }
+.head .hl { font-size: 100px; color: #fff; }
+.list { position: absolute; left: 70px; width: 740px; top: 300px; display: flex; flex-direction: column; gap: 18px; }
+.file { display: flex; align-items: center; gap: 22px; background: #fff; border-radius: 20px; padding: 22px 24px; }
+.file .ic { flex: none; width: 64px; height: 80px; border-radius: 10px; color: #fff; font-weight: 700;
+  font-size: 21px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 12px; }
+.file b { display: block; font-weight: 700; font-size: 30px; color: var(--ink); }
+.file span { display: block; font-size: 22px; color: var(--muted); margin-top: 2px; }
+.how { position: absolute; left: 70px; width: 740px; top: 1080px; display: flex; gap: 14px; }
+.how div { flex: 1; background: #164A80; border-radius: 20px; padding: 20px 18px; color: #fff; font-weight: 700; font-size: 26px; line-height: 1.25; }
+.how i { display: flex; width: 46px; height: 46px; border-radius: 50%; background: #FDD666; color: #164A80; font-style: normal;
+  align-items: center; justify-content: center; margin-bottom: 10px; }
+.facts { position: absolute; left: 70px; right: 70px; top: 1340px; display: flex; justify-content: center; gap: 20px; }
+.facts .pill { background: #164A80; color: #fff; box-shadow: none; font-size: 27px; }
+.facts .pill i { background: #FDD666; }
+.brandmark { color: #fff; }
+{% endblock %}
+{% block body %}
+<div class="head"><div class="kicker">{{ s.kicker }}</div><h1 class="hl" data-headline data-bg="#2368B0">{{ s.headline }}</h1></div>
+<div class="list">{% for f in d.files %}{% set name = f.split(' - ', 1)[1][:-4] %}{% set c = ('#EE5D5D', '#F28A2E', '#43A85A', '#8C63D4', '#E05C9A')[loop.index0 % 5] %}
+  <div class="file"><div class="ic" style="background: {{ c }}">PDF</div><div><b>{{ name }}</b><span>{{ f }}</span></div></div>{% endfor %}</div>
+<div class="sheet" style="left: 1000px; top: 330px; width: 420px; transform: rotate(5deg)"><img src="{{ r[d.back_render].src }}"></div>
+<div class="sheet" style="left: 880px; top: 400px; width: 500px; transform: rotate(-3deg)"><img src="{{ r[d.render].src }}"></div>
+<img class="art" src="{{ d.girl }}" alt="" style="left: 1150px; top: 1075px; height: 245px">
+<div class="how">{% for step in d.steps %}<div><i>{{ loop.index }}</i>{{ step }}</div>{% endfor %}</div>
+<div class="facts">{% for f in d.facts %}<span class="pill"><i></i>{{ f }}</span>{% endfor %}</div>
+{% endblock %}

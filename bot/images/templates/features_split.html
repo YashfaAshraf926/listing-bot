@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% import "mockups/devices.html" as dev %}
+{% import "partials/icons.html" as ic %}
+{% block style %}
+.head { position: absolute; top: 104px; left: 0; right: 0; }
+.head .kicker { margin-bottom: 22px; }
+.head .headline { font-size: 120px; }
+.glow { position: absolute; left: -260px; top: 420px; width: 1100px; height: 1100px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(244,217,198,.85) 0%, rgba(244,217,198,0) 68%); }
+.device { position: absolute; left: 46px; top: 430px; }
+.list { position: absolute; right: 76px; top: 372px; width: 540px; display: flex; flex-direction: column; gap: 50px; }
+.note { position: absolute; left: 0; right: 0; top: 1190px; text-align: center; }
+.note .chip { font-size: 25px; }
+.item { display: flex; gap: 28px; align-items: flex-start; }
+.item h3 { font-family: "Display"; font-weight: 700; font-size: 40px; color: var(--primary); line-height: 1.05; margin-top: 6px; }
+.item p { margin-top: 10px; font-size: 24px; line-height: 1.4; color: var(--muted); }
+{% endblock %}
+{% block body %}
+<div class="glow"></div>
+<div class="head center">
+  <div class="kicker">{{ c.title }}</div>
+  <h1 class="headline" data-headline data-bg="#{{ brand.canvas }}">WHY YOU'LL LOVE IT</h1>
+</div>
+<div class="device">{{ dev.show(c.mockup, "secondary", r[c.features_render], 820, 760, "tilt-left") }}</div>
+<div class="list">
+  {% for f in c.features %}
+  <div class="item">
+    <div class="icon-badge">{{ ic.icon(f.icon) }}</div>
+    <div><h3>{{ f.title }}</h3><p>{{ f.text }}</p></div>
+  </div>
+  {% endfor %}
+</div>
+<div class="note"><span class="chip"><span class="dot"></span>{{ c.included_note }}</span></div>
+{% endblock %}

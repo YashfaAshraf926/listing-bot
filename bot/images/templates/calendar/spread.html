@@ -1,0 +1,30 @@
+{% extends "calendar/_base.html" %}
+{#- 04: an open ring binder on the month's wash: calendar page + planning page, parts listed below. -#}
+{% block style %}
+.scene { position: absolute; left: 0; right: 0; top: 420px; bottom: 0; background: var(--t-wash); }
+.head .hl { font-size: 92px; }
+.binder { position: absolute; left: 64px; right: 64px; top: 520px; display: flex; padding: 22px; background: var(--t-deep);
+  border-radius: 16px; box-shadow: 0 40px 70px -30px rgba(20,50,30,.55); }
+.binder .pg { flex: 1; background: #fff; }
+.binder .pg img { display: block; width: 100%; }
+.binder .pg.r { margin-left: 26px; }
+.rings { position: absolute; left: 750px; top: 520px; height: 0; z-index: 2; }
+.ring { position: absolute; left: -22px; width: 44px; height: 18px; border-radius: 10px; background: linear-gradient(90deg, #C9C2B8, #F4F0EA, #A69E93);
+  box-shadow: 0 2px 4px rgba(0,0,0,.35); }
+.parts { position: absolute; left: 60px; right: 60px; top: 1186px; display: flex; justify-content: center; gap: 20px; }
+.part { padding: 16px 28px; background: #fff; border-radius: 40px; font-weight: 500; font-size: 26px; color: var(--t-deep);
+  box-shadow: 0 8px 18px -10px rgba(20,50,30,.4); }
+.note { position: absolute; left: 0; right: 0; top: 1316px; text-align: center; font-size: 29px; color: var(--t-deep); font-weight: 500; }
+.brandmark { color: var(--t-deep); }
+{% endblock %}
+{% block body %}
+<div class="scene"></div>
+<div class="head"><div class="kicker">{{ s.kicker }}</div><h1 class="hl" data-headline data-bg="#{{ identity.paper }}">{{ s.headline }}</h1></div>
+<div class="binder">
+  <div class="pg"><img src="{{ r[d.left_render].src }}"></div>
+  <div class="pg r"><img src="{{ r[d.right_render].src }}"></div>
+</div>
+<div class="rings">{% for y in (70, 175, 280, 385, 490) %}<div class="ring" style="top: {{ y }}px"></div>{% endfor %}</div>
+<div class="parts">{% for part in d.parts %}<span class="part">{{ part }}</span>{% endfor %}</div>
+<div class="note">{{ d.note }}</div>
+{% endblock %}

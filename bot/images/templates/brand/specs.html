@@ -1,0 +1,22 @@
+{% extends "brand/_base.html" %}
+{#- 09 SPECS: title block; a real page on the left of the stage; a clean spec card on the right (d.rows =
+    (label, value)). -#}
+{% set PX, PW = 120, d.page_width %}{% set PH = (PW / r[d.render].aspect) | round(1) %}{% set PY = (330 + 1372 - PH) / 2 %}
+{% block style %}
+.big { left: {{ PX }}px; top: {{ PY }}px; width: {{ PW }}px; height: {{ PH }}px; transform: rotate(-2deg); }
+.spec { position: absolute; left: {{ PX + PW + 70 }}px; right: 112px; top: calc(var(--stage-top) + 56px); bottom: 184px; background: var(--light);
+  border-radius: 26px; box-shadow: 0 0 0 2px var(--line), 0 20px 34px -22px rgba(30,20,10,.45); padding: 10px 44px; display: flex;
+  flex-direction: column; justify-content: space-evenly; z-index: 3; }
+.row { display: flex; gap: 26px; align-items: baseline; padding: 14px 0; border-bottom: 1.5px solid var(--line); }
+.row:last-child { border-bottom: 0; }
+.row span { flex: none; width: 170px; font-weight: 700; font-size: 22px; letter-spacing: 3px; text-transform: uppercase; color: var(--deep); }
+.row b { font-family: "Display"; font-weight: 700; font-size: 32px; line-height: 1.2; color: var(--ink); }
+{% endblock %}
+{% block body %}
+<div class="paper big"><img src="{{ r[d.render].src }}"></div>
+<div class="spec">
+{%- for label, value in d.rows %}
+  <div class="row"><span>{{ label }}</span><b>{{ value }}</b></div>
+{%- endfor %}
+</div>
+{% endblock %}

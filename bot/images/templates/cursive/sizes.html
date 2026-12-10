@@ -1,0 +1,22 @@
+{% extends "cursive/_base.html" %}
+{#- 08: split background (pale green | pale blue); the same letter page in Large Lines and Standard
+    Lines side by side, each with a solid label card underneath; a note pill at the bottom. -#}
+{% block style %}
+body { background: linear-gradient(90deg, #E5F4E8 50%, #E6F1FB 50%); }
+.head .hl { font-size: 104px; }
+.head .kicker { background: var(--green); }
+.col { position: absolute; top: 300px; width: 620px; }
+.col .sheet { position: relative; }
+.lab { margin-top: 24px; border-radius: 22px; padding: 18px 26px; color: #fff; text-align: center; }
+.lab b { display: block; font-family: "Display"; font-weight: 700; font-size: 42px; }
+.lab span { display: block; font-size: 25px; font-weight: 700; margin-top: 2px; }
+.note { position: absolute; left: 0; right: 0; top: 1338px; text-align: center; }
+{% endblock %}
+{% block body %}
+<div class="head"><div class="kicker">{{ s.kicker }}</div><h1 class="hl" data-headline data-bg="#E5F4E8">{{ s.headline }}</h1></div>
+<div class="col" style="left: 95px"><div class="sheet"><img src="{{ r[d.left_render].src }}"></div>
+  <div class="lab" style="background: #23703A"><b>{{ d.labels[0][0] }}</b><span>{{ d.labels[0][1] }}</span></div></div>
+<div class="col" style="left: 785px"><div class="sheet"><img src="{{ r[d.right_render].src }}"></div>
+  <div class="lab" style="background: #1F5F9E"><b>{{ d.labels[1][0] }}</b><span>{{ d.labels[1][1] }}</span></div></div>
+<div class="note"><span class="pill"><i style="background: var(--green)"></i>{{ d.note }}</span></div>
+{% endblock %}

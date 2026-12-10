@@ -1,0 +1,23 @@
+{% extends "seating/_base.html" %}
+{#- 06: the owner's table-setting photo (m4) full bleed: our table number 12 printed on the card in the gold
+    stand and an escort card on the napkin. An ivory panel at the bottom: headline + four more table numbers
+    (real renders, three colors). -#}
+{% block style %}
+.photo { position: absolute; left: 0; top: 0; width: 1500px; height: 1500px; }
+.panel { position: absolute; left: 60px; right: 60px; bottom: 56px; height: 360px; background: rgba(251,247,241,.97); border-radius: 4px;
+  box-shadow: 0 0 0 2px var(--gold), 0 30px 50px -20px rgba(0,0,0,.6); }
+.txt { position: absolute; left: 56px; top: 64px; width: 640px; }
+.txt .hl { font-size: 88px; color: var(--deep); white-space: normal; line-height: 1.02; }
+.txt .kicker { display: block; margin-top: 20px; color: var(--accent); font-size: 23px; letter-spacing: 3px; }
+.strip { position: absolute; right: 44px; top: 40px; display: flex; gap: 22px; }
+.strip div { width: 152px; height: 228px; background: #fff; }
+.strip img { width: 100%; height: 100%; }
+{% endblock %}
+{% block body %}
+<img class="photo art" src="{{ r[d.photo_render].src }}">
+<div class="panel">
+  <div class="txt"><h1 class="hl" data-headline data-bg="#FBF7F1">{{ s.headline }}</h1><span class="kicker">{{ s.kicker }}</span></div>
+  <div class="strip">{% for name in d.strip %}<div class="lift"><img src="{{ r[name].src }}"></div>{% endfor %}</div>
+</div>
+{% endblock %}
+{% block footer %}{% endblock %}

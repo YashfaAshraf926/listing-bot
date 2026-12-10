@@ -1,0 +1,25 @@
+{% extends "cursive/_base.html" %}
+{#- 05: peach wash; the three real warm-up pages side by side, the middle one raised, each with an
+    orange caption tab; a card with every warm-up stroke by name, the owner's cat beside it. -#}
+{% block style %}
+body { background: #FDEEDF; }
+.head .hl { font-size: 104px; }
+.col { position: absolute; width: 430px; }
+.col .sheet { position: relative; }
+.tab { margin-top: 24px; text-align: center; }
+.card { position: absolute; left: 70px; width: 1130px; top: 1080px; height: 330px; background: #fff; border-radius: 26px; padding: 26px 32px;
+  box-shadow: 0 14px 28px -18px rgba(150,80,20,.45); }
+.card b { display: block; font-weight: 700; font-size: 34px; margin-bottom: 16px; }
+.chips { display: flex; flex-wrap: wrap; gap: 12px; }
+.chips span { padding: 9px 18px; border-radius: 22px; background: #FDEEDF; color: #9A4A08; font-weight: 700; font-size: 25px; }
+.tab span { display: inline-block; padding: 12px 26px; border-radius: 30px; background: var(--orange); color: #fff; font-weight: 700; font-size: 30px; }
+{% endblock %}
+{% block body %}
+<div class="head"><div class="kicker" style="background: var(--orange)">{{ s.kicker }}</div><h1 class="hl" data-headline data-bg="#FDEEDF">{{ s.headline }}</h1></div>
+{% for name in d.renders %}{% set i = loop.index0 %}
+<div class="col" style="left: {{ 70 + i * 465 }}px; top: {{ 330 if i == 1 else 380 }}px"><div class="sheet"><img src="{{ r[name].src }}"></div>
+  <div class="tab"><span>{{ d.captions[i] }}</span></div></div>{% endfor %}
+<img class="art" src="{{ d.cat }}" alt="" style="left: 1255px; top: 1080px; height: 330px">
+<div class="card"><b>{{ d.strokes | length }} warm-up strokes to practice before the letters</b>
+  <div class="chips">{% for name in d.strokes %}<span>{{ name }}</span>{% endfor %}</div></div>
+{% endblock %}

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+{#- Base for the Thank You Suite listing images ("Linen Table" identity): warm linen and blush, champagne
+    bronze accents, Cormorant Garamond headlines ("Display"), Jost labels ("Sans"). Real card renders sit on
+    code-drawn props with soft daylight shadows. d.bg = background hex (default linen). -#}
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ file_name }}</title>
+<style>
+{% for f in identity.display %}@font-face { font-family: "Display"; src: url("{{ fonts }}/{{ f.file }}"); font-weight: {{ f.weight }}; font-style: {{ f.style }}; }
+{% endfor %}{% for f in identity.sans %}@font-face { font-family: "Sans"; src: url("{{ fonts }}/{{ f.file }}"); font-weight: {{ f.weight }}; font-style: {{ f.style }}; }
+{% endfor %}@font-face { font-family: "Display"; src: url("{{ fonts }}/CormorantGaramond-MediumItalic.ttf"); font-weight: 400; font-style: italic; }
+:root { --accent: #{{ identity.accent }}; --deep: #{{ identity.accent_deep }}; --ink: #{{ identity.ink }};
+  --paper: #{{ identity.paper }}; --wash: #{{ identity.wash }}; --line: #{{ identity.line }};
+  --soft: #5E5650; --sage: #7E9A80; --wine: #7A2E3A; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1500px; height: 1500px; }
+body { font-family: "Sans", sans-serif; color: var(--ink); background: #{{ d.bg | default(identity.paper) }}; overflow: hidden;
+  font-variant-numeric: lining-nums; }
+svg, img { display: block; }
+.canvas { position: relative; width: 1500px; height: 1500px; overflow: hidden; }
+/* linen weave: two fine thread grids and a soft daylight falloff */
+.linen { position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 90% 70% at 18% 8%, rgba(255,255,255,.55), rgba(255,255,255,0) 60%),
+    repeating-linear-gradient(0deg, rgba(120,95,70,.035) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(90deg, rgba(120,95,70,.03) 0 1px, transparent 1px 5px),
+    #{{ d.bg | default(identity.paper) }}; }
+.kicker { font-weight: 500; font-size: 27px; letter-spacing: 9px; text-transform: uppercase; color: var(--deep); }
+.hl { font-family: "Display"; font-weight: 700; line-height: 1.0; color: var(--ink); letter-spacing: -1px; white-space: nowrap; }
+.card { position: absolute; background: #fff; }
+.card img { display: block; width: 100%; }
+.lift { box-shadow: 0 2px 3px rgba(60,40,25,.10), 0 26px 40px -18px rgba(60,40,25,.38), 0 8px 18px -8px rgba(60,40,25,.18); }
+.brandmark { position: absolute; left: 0; right: 0; bottom: 30px; text-align: center; font-weight: 500; font-size: 19px;
+  letter-spacing: 12px; color: var(--deep); }
+{% block style %}{% endblock %}
+</style>
+</head>
+<body>
+<main class="canvas">
+<div class="linen"></div>
+{% block body %}{% endblock %}
+{% block footer %}<footer class="brandmark">{{ brand.shop_name | upper }}</footer>{% endblock %}
+</main>
+</body>
+</html>

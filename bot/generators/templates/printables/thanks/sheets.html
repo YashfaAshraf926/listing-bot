@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+{#- (Sample only: a 1 pt invisible "zvsheet <style> <page>" marker per sheet lets listing renders find it.)
+    Thank You Suite print sheets (US Letter or A4): page 1 is a clickable index, then 8 sheets per style.
+    Cards sit at their exact size with crop marks outside them (dashed marks = fold lines). A short note
+    in the bottom margin says what the sheet is, when the margin has room for it. -#}
+{% import "printables/thanks/_face.html" as fx %}
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ title }}</title>
+<style>
+{{ fx.font_faces(fonts, font_files) }}
+@page { size: {{ paper.w }}in {{ paper.h }}in; margin: 0; }
+@page land { size: {{ paper.h }}in {{ paper.w }}in; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { -webkit-print-color-adjust: exact; print-color-adjust: exact; color: #2B2622; font-family: "F-jost-normal"; }
+a { color: inherit; text-decoration: none; }
+.page { position: relative; overflow: hidden; page-break-after: always; background: #fff; }
+.page.land { page: land; }
+{{ fx.face_css() }}
+.marks { position: absolute; left: 0; top: 0; }
+.mk { position: absolute; left: 0.02in; top: 0.02in; font-size: 1pt; color: #fefefe; opacity: 0.01; }
+.cap { position: absolute; left: 0.6in; right: 0.6in; text-align: center; font-size: 9pt; line-height: 13pt; letter-spacing: 0.03em; color: #6B635C; white-space: nowrap; }
+.cap b { font-family: "F-jost-medium"; font-weight: normal; color: #2B2622; }
+/* index */
+.ix { position: absolute; left: 0.6in; right: 0.6in; top: 0.6in; bottom: 0.55in; display: flex; flex-direction: column; }
+.ix .kick { font-family: "F-jost-medium"; font-size: 10pt; letter-spacing: 0.32em; color: #9C7B57; text-align: center; }
+.ix h1 { font-family: "F-cormorant-italic"; font-weight: normal; font-size: 34pt; line-height: 1.05; text-align: center; margin-top: 4pt; }
+.ix .lead { font-size: 11pt; line-height: 1.5; text-align: center; color: #5E5650; margin: 8pt auto 0; max-width: 6in; }
+.cols { display: flex; gap: 0.18in; margin-top: 14pt; }
+.col { flex: 1; border: 0.75pt solid #E2D6C8; border-radius: 6pt; padding: 12pt 11pt 10pt; background: #FCFAF7; }
+.col .n { font-family: "F-jost-medium"; font-size: 9pt; letter-spacing: 0.24em; color: #9C7B57; }
+.col h2 { font-family: "F-cormorant-normal"; font-weight: normal; font-size: 19pt; line-height: 1.1; margin-top: 3pt; }
+.col .d { font-size: 9.5pt; line-height: 1.35; color: #5E5650; margin-top: 3pt; min-height: 26pt; }
+.sw { display: flex; gap: 5pt; margin-top: 8pt; }
+.sw span { width: 15pt; height: 15pt; border-radius: 50%; border: 0.75pt solid #D8CFC4; }
+.col ol { list-style: none; margin-top: 9pt; border-top: 0.75pt solid #E2D6C8; }
+.col li { display: flex; justify-content: space-between; gap: 6pt; font-size: 10pt; line-height: 1.25; padding: 3pt 0; border-bottom: 0.75pt solid #EEE6DC; }
+.col li i { font-style: normal; color: #9C7B57; font-family: "F-jost-medium"; }
+.col li small { display: block; font-size: 8.5pt; color: #7A716A; }
+.tips { margin-top: auto; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8pt 0.2in; border-top: 1pt solid #9C7B57; padding-top: 10pt; }
+.tips h3 { grid-column: 1 / -1; font-family: "F-cormorant-italic"; font-weight: normal; font-size: 20pt; }
+.tips div { font-size: 10pt; line-height: 1.42; color: #4A433E; }
+.tips b { font-family: "F-jost-medium"; font-weight: normal; color: #2B2622; display: block; font-size: 10pt; letter-spacing: 0.06em; }
+</style>
+</head>
+<body>
+<section class="page" id="p1" style="width: {{ paper.w }}in; height: {{ paper.h }}in;">
+  <div class="ix">
+    <div class="kick">PRINT SHEETS  ·  {{ paper.label | upper }}</div>
+    <h1>Wedding Thank You Suite</h1>
+    <p class="lead">{{ template_count }} templates in {{ styles | length }} styles, ready to print: cards at their exact size with crop marks.
+      Click a sheet to jump to it. {{ lead_note }}</p>
+    <div class="cols">
+    {% for st in styles %}
+      <div class="col">
+        <div class="n">STYLE {{ st.number }}</div>
+        <h2>{{ st.name }}</h2>
+        <p class="d">{{ st.short }}.</p>
+        <div class="sw">{% for c in (st.bg, st.ink, st.accent, st.accent2) | unique %}<span style="background: #{{ c }}"></span>{% endfor %}</div>
+        <ol>{% for sh in sheets if sh.style.key == st.key %}
+          <li><a href="#{{ sh.anchor }}">{{ sh.title }}<small>{{ sh.per_sheet }} per sheet</small></a><i>{{ sh.number }}</i></li>{% endfor %}
+        </ol>
+      </div>
+    {% endfor %}
+    </div>
+    <div class="tips">
+      <h3>Before you print</h3>
+      {% for head, body in tips %}<div><b>{{ head | upper }}</b>{{ body }}</div>{% endfor %}
+    </div>
+  </div>
+</section>
+{% for sh in sheets %}
+<section class="page{% if sh.landscape %} land{% endif %}" id="{{ sh.anchor }}" style="width: {{ sh.w }}in; height: {{ sh.h }}in;">
+  {% for slot in sh.slots %}{{ fx.face(slot.face, slot.x, slot.y, slot.rotate, svgs) }}{% endfor %}
+  <svg class="marks" width="{{ sh.w }}in" height="{{ sh.h }}in" viewBox="0 0 {{ sh.w }} {{ sh.h }}">
+  {% for m in marks[sh.anchor] %}<line x1="{{ m.x1 }}" y1="{{ m.y1 }}" x2="{{ m.x2 }}" y2="{{ m.y2 }}" stroke="#3A3A3A" stroke-width="0.006"{% if m.dashed %} stroke-dasharray="0.04 0.03"{% endif %}/>{% endfor %}
+  </svg>
+  {% if markers %}<div class="mk">zvsheet {{ sh.style.key }} {{ sh.anchor }}</div>{% endif %}
+  {% if caption_room(sh) %}<div class="cap" style="bottom: {{ ((caption_room(sh) - 0.36) / 2) | round(3) }}in;"><b>Style {{ sh.style.number }} · {{ sh.style.name }}  ·  {{ sh.title }}</b><br>{{ sh.per_sheet }} per sheet · {{ sh.note }} Print at 100%.</div>{% endif %}
+</section>
+{% endfor %}
+<script>
+window.zvCheck = () => {
+  const errors = [];
+  document.querySelectorAll('.face').forEach(face => {
+    face.querySelectorAll('.t').forEach(t => {
+      const box = t.getBoundingClientRect();
+      t.querySelectorAll('.ln').forEach(ln => {
+        const r = document.createRange(); r.selectNodeContents(ln); const w = r.getBoundingClientRect().width;
+        const room = t.classList.contains('el') ? box.width : face.getBoundingClientRect().width;
+        if (w > room + 0.5) errors.push(`${face.dataset.face} ${t.dataset.role}: "${ln.textContent}" is ${Math.round(w - room)}px too wide`);
+      });
+    });
+  });
+  document.querySelectorAll('.ix').forEach(b => { if (b.scrollHeight > b.clientHeight + 1) errors.push(`index page overflows by ${b.scrollHeight - b.clientHeight}px`); });
+  document.querySelectorAll('.cap').forEach(c => { if (c.scrollWidth > c.clientWidth + 1) errors.push(`caption too wide: ${c.textContent}`); });
+  return {errors};
+};
+</script>
+</body>
+</html>

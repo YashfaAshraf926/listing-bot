@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block page_class %}dark{% endblock %}
+{% block style %}
+.head { position: absolute; top: 100px; left: 0; right: 0; }
+.head .kicker { margin-bottom: 22px; }
+.head .headline { font-size: 108px; }
+.zoom { position: absolute; top: {{ zoom_top }}px; left: 90px; width: 1320px; border-radius: 26px;
+  box-shadow: 0 50px 80px -30px rgba(0,0,0,.6); background: {{ zoom_bg }}; padding: {{ zoom_pad }}px; }
+.zoom-inner { position: relative; }
+.zoom img { display: block; width: 100%; }
+.marker { position: absolute; width: 68px; height: 68px; margin: -34px 0 0 -34px; border-radius: 50%;
+  background: var(--accent); color: var(--white); font-weight: 700; font-size: 32px;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 0 8px rgba(255,255,255,.95), 0 18px 30px -10px rgba(0,0,0,.5); }
+.legend { position: absolute; left: 90px; right: 90px; top: {{ legend_top }}px;
+  display: grid; grid-template-columns: repeat({{ callouts | length }}, 1fr); gap: 34px; }
+.legend .row { display: flex; gap: 20px; align-items: center; }
+.legend .n { flex: none; width: 56px; height: 56px; border-radius: 50%; background: var(--accent);
+  color: var(--white); font-weight: 700; font-size: 27px; display: flex; align-items: center; justify-content: center; }
+.legend .t { font-size: 27px; line-height: 1.3; color: var(--white); font-weight: 700; }
+{% endblock %}
+{% block body %}
+<div class="head center">
+  <div class="kicker">{{ c.zoom_kicker }}</div>
+  <h1 class="headline" data-headline data-bg="#{{ brand.primary }}">{{ c.zoom_headline }}</h1>
+</div>
+<div class="zoom"><div class="zoom-inner">
+  <img src="{{ r[c.zoom_render].src }}">
+  {% for p in callouts %}<div class="marker" style="left: {{ p.x }}%; top: {{ p.y }}%">{{ loop.index }}</div>{% endfor %}
+</div></div>
+<div class="legend">
+  {% for p in callouts %}<div class="row"><div class="n">{{ loop.index }}</div><div class="t">{{ p.text }}</div></div>{% endfor %}
+</div>
+{% endblock %}

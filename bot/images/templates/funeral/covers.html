@@ -1,0 +1,20 @@
+{% extends "funeral/_base.html" %}
+{% from "funeral/_art.html" import sprig %}
+{#- 02: every cover design, real renders in a 4 x 3 grid, one row per cover style (labeled at the left in a
+    colored tab). Warm blush-to-cream background, headline centered on top. -#}
+{% block style %}
+body { background: linear-gradient(180deg, #F3E0DA 0%, #F7EFE6 60%, #EEF0E6 100%); }
+.head { top: 52px; }
+.head .hl { font-size: 116px; }
+.grid { position: absolute; left: 190px; top: 282px; display: grid; grid-template-columns: repeat(4, 270px); column-gap: 40px; row-gap: 32px; }
+.grid .sheet { position: relative; }
+.row { position: absolute; left: 70px; width: 76px; display: flex; align-items: center; justify-content: center; border-radius: 16px; color: #fff; }
+.row span { transform: rotate(-90deg); white-space: nowrap; font-weight: 700; font-size: 28px; letter-spacing: 6px; }
+{% endblock %}
+{% block body %}
+{{ sprig(40, 40, 130, -10) }}{{ sprig(1330, 40, 130, 10, flip=True) }}
+<div class="head"><div class="kicker">{{ s.kicker }}</div><h1 class="hl" data-headline data-bg="#F4E6DF">{{ s.headline }}</h1></div>
+{%- set colors = ("var(--c4)", "var(--c1)", "var(--c3)") %}
+{% for style in d.styles %}<div class="row" style="top: {{ 282 + loop.index0 * 381 }}px; height: 349px; background: {{ colors[loop.index0] }}"><span>{{ style | upper }}</span></div>{% endfor %}
+<div class="grid">{% for name in d.cover_renders %}<div class="sheet" style="width: 270px"><img src="{{ r[name].src }}"></div>{% endfor %}</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "calendar/_base.html" %}
+{#- 05: the year-at-a-glance page on a rounded rose panel, twelve season dots under it. -#}
+{% block style %}
+.panel { position: absolute; left: 60px; right: 60px; top: 345px; bottom: 100px; background: var(--wash); border-radius: 40px; }
+.head .hl { font-size: 92px; }
+.page { position: absolute; left: 160px; top: 390px; width: 1180px; }
+.dots { position: absolute; left: 0; right: 0; top: 178px; }
+.note { position: absolute; left: 0; right: 0; top: 1336px; text-align: center; font-size: 29px; color: var(--deep); font-weight: 500; }
+{% endblock %}
+{% block body %}
+<div class="panel"></div>
+<div class="head"><div class="kicker">{{ s.kicker }}</div><h1 class="hl" data-headline data-bg="#{{ identity.paper }}">{{ s.headline }}</h1></div>
+<div class="sheet page"><img src="{{ r[d.render].src }}"></div>
+<div class="note">{{ d.note }}</div>
+{% endblock %}

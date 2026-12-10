@@ -1,0 +1,18 @@
+{% extends "gantt/_base.html" %}
+{% import "mockups/devices.html" as dev %}{% import "gantt/_macros.html" as m %}
+{#- 10: laptop (Gantt) and tablet (the whole monthly calendar, not cropped) with app labels; badges. -#}
+{% block style %}
+.head { position: absolute; left: 0; right: 0; top: 90px; text-align: center; }
+.laptop-pos { position: absolute; left: 400px; top: 380px; }
+.tablet-pos { position: absolute; left: 60px; top: 650px; }
+.app { position: absolute; padding: 12px 22px; border-radius: 10px; background: var(--ink); color: #fff; font-weight: 700; font-size: 24px; }
+.badges { position: absolute; left: 0; right: 0; top: 1270px; display: flex; gap: 16px; justify-content: center; }
+{% endblock %}
+{% block body %}
+<div class="head">{{ m.headline(s, d, 96, "#E8F3F2") }}<div class="sub" style="margin-top: 14px">{{ s.kicker }}</div></div>
+<div class="laptop-pos">{{ dev.laptop(r[d.render].src, 1040, "front", focus="top left", fit="cover") }}</div>
+<div class="tablet-pos">{{ dev.tablet(r[d.tablet_render].src, 620, "front", focus="center", fit="contain") }}</div>
+<div class="app" style="left: 760px; top: 320px">{{ d.apps[0] }}</div>
+<div class="app" style="left: 80px; top: 590px">{{ d.apps[1] }}</div>
+<div class="badges">{{ m.pills(d.badges) }}</div>
+{% endblock %}

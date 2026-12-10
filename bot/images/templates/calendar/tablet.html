@@ -1,0 +1,26 @@
+{% extends "calendar/_base.html" %}
+{#- 08: the PDF on a tablet over a bright garden-green backdrop, with a tap ring on a real link. -#}
+{% block style %}
+body { background: #D7EEDF; }
+.glow { position: absolute; inset: 0; background: radial-gradient(900px 700px at 50% 58%, #EAF6EE, #C6E5D1); }
+.head .hl { font-size: 92px; color: var(--ink); }
+.head .kicker { color: #24684A; }
+.tablet { position: absolute; left: 150px; top: 350px; width: 1200px; padding: 40px; border-radius: 56px; background: #141A17;
+  box-shadow: 0 0 0 3px #3C5248, 0 50px 80px -30px rgba(20,60,40,.55); }
+.screen { position: relative; border-radius: 14px; overflow: hidden; background: #fff; }
+.screen img { display: block; width: 100%; }
+.tap { position: absolute; height: 40px; margin-top: -20px; border-radius: 20px; box-sizing: border-box; border: 4px solid var(--accent);
+  background: rgba(180,71,95,.14); }
+.note { position: absolute; left: 0; right: 0; top: 1325px; text-align: center; color: #1F5A40; font-size: 29px; font-weight: 500; }
+.brandmark { color: #24684A; }
+{% endblock %}
+{% block body %}
+<div class="glow"></div>
+<div class="head"><div class="kicker">{{ s.kicker }}</div><h1 class="hl" data-headline data-bg="#D7EEDF">{{ s.headline }}</h1></div>
+<div class="tablet"><div class="screen"><img src="{{ r[d.render].src }}">
+  {#- the ring starts after the page number, wraps the month's dot and name (offsets in page fractions) -#}
+  {% set p = anchors[d.anchor_texts[0]] %}{% set b = anchor_boxes[d.anchor_texts[0]] %}
+  <div class="tap" style="left: {{ ((b[0] - d.tap_pad[0]) * 100) | round(2) }}%; width: {{ ((b[2] - b[0] + d.tap_pad[0] + d.tap_pad[1]) * 100) | round(2) }}%; top: {{ (p[1] * 100) | round(2) }}%"></div>
+</div></div>
+<div class="note">{{ d.note }}</div>
+{% endblock %}

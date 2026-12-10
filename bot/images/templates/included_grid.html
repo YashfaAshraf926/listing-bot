@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block page_class %}dark{% endblock %}
+{% block style %}
+.head { position: absolute; top: 100px; left: 0; right: 0; }
+.head .kicker { margin-bottom: 22px; }
+.head .headline { font-size: 116px; }
+.grid { position: absolute; top: 352px; left: 84px; right: 84px;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px 36px; }
+.tile { background: var(--white); border-radius: 20px; overflow: hidden;
+  box-shadow: 0 34px 50px -26px rgba(0,0,0,.55); }
+.tile .frame { height: 292px; background: var(--canvas); border-bottom: 1px solid #E8DFCF; padding: 10px; }
+.tile .frame .shot { object-fit: contain; object-position: center top; }
+.tile .label { padding: 20px 24px 22px; }
+.tile .title { font-family: "Display"; font-weight: 700; font-size: 34px; color: var(--primary); line-height: 1.05; }
+.tile .caption { margin-top: 6px; font-size: 21px; color: var(--muted); }
+.note { position: absolute; left: 0; right: 0; top: 1268px; text-align: center; }
+.note .chip { font-size: 25px; }
+{% endblock %}
+{% block body %}
+<div class="head center">
+  <div class="kicker">Everything in one file</div>
+  <h1 class="headline" data-headline data-bg="#{{ brand.primary }}">WHAT'S INCLUDED</h1>
+</div>
+<div class="grid">
+  {% for shot in c.included %}
+  <div class="tile">
+    <div class="frame"><img class="shot" src="{{ r[shot.render].src }}"></div>
+    <div class="label"><div class="title">{{ shot.title }}</div><div class="caption">{{ shot.caption }}</div></div>
+  </div>
+  {% endfor %}
+</div>
+<div class="note"><span class="chip ghost"><span class="dot"></span>{{ c.included_note }}</span></div>
+{% endblock %}

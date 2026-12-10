@@ -1,0 +1,15 @@
+{% extends "gantt/_base.html" %}
+{% import "mockups/devices.html" as dev %}{% import "gantt/_macros.html" as m %}
+{#- 07: the monthly calendar as the big panel on the left; weekly and daily views stacked on the right. -#}
+{% block style %}
+.head { position: absolute; left: 70px; right: 70px; top: 80px; }
+.v { position: absolute; }
+.v .lab { display: inline-block; margin-bottom: 10px; padding: 10px 18px; border-radius: 999px; background: var(--slate); color: #fff;
+  font-weight: 700; font-size: 23px; }
+.v1 { left: 60px; top: 260px; width: 820px; } .v2 { left: 60px; right: 60px; top: 1000px; } .v3 { left: 910px; top: 260px; width: 530px; }
+{% endblock %}
+{% block body %}
+<div class="head">{{ m.headline(s, d, 100, "#E8F3F2") }}</div>
+{% for name in d.renders %}<div class="v v{{ loop.index }}"><span class="lab">{{ d.labels[loop.index0] }}</span>
+  <div class="shot"><img src="{{ r[name].src }}"></div></div>{% endfor %}
+{% endblock %}

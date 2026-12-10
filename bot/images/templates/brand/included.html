@@ -1,0 +1,19 @@
+{% extends "brand/_base.html" %}
+{#- 02 INCLUDED: title block; a grid of real page tiles with captions on the stage (d.tiles = (render, caption),
+    d.cols; optional d.grid_top / d.grid_bottom / d.col_gap in px); a gold count chip at the stage's top edge (d.chip). -#}
+{% block style %}
+.grid { position: absolute; left: 50%; transform: translateX(-50%); top: {{ d.grid_top | default(384) }}px;
+  bottom: {{ d.grid_bottom | default(160) }}px; display: grid;
+  grid-template-columns: repeat({{ d.cols }}, {{ d.tile_width }}px); gap: 22px {{ d.col_gap | default(46) }}px; align-content: space-between; }
+.tile { display: flex; flex-direction: column; align-items: center; gap: 12px; min-width: 0; }
+.tile .paper { position: relative; width: 100%; box-shadow: 0 1px 2px rgba(40,30,20,.14), 0 16px 24px -14px rgba(40,30,20,.45); }
+.chip { left: 50%; transform: translateX(-50%); top: calc(var(--stage-top) - 27px); }
+{% endblock %}
+{% block body %}
+<div class="chip">{{ d.chip }}</div>
+<div class="grid">
+{%- for name, caption in d.tiles %}
+  <div class="tile"><div class="paper" style="aspect-ratio: {{ r[name].aspect }};"><img src="{{ r[name].src }}"></div><div class="cap">{{ caption }}</div></div>
+{%- endfor %}
+</div>
+{% endblock %}

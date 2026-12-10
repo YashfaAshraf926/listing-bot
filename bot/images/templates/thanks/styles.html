@@ -1,0 +1,35 @@
+{% extends "thanks/_base.html" %}
+{#- 02: the three styles side by side on blush. Each style stands in its own tall arch of linen: its menu,
+    its 5x7 card and a place card, with the style number and name underneath. A thin bronze strip at the
+    bottom lists the 6 items every style includes. -#}
+{% block style %}
+body { background: #F3E3DC; }
+.linen { background:
+    radial-gradient(ellipse 80% 60% at 50% 0%, rgba(255,255,255,.5), rgba(255,255,255,0) 70%),
+    repeating-linear-gradient(0deg, rgba(120,80,70,.03) 0 1px, transparent 1px 4px), #F3E3DC; }
+.head { position: absolute; left: 60px; right: 60px; top: 58px; text-align: center; }
+.head .hl { font-size: 112px; }
+.head .kicker { display: block; margin-top: 14px; }
+.col { position: absolute; top: 300px; width: 440px; height: 1000px; border-radius: 220px 220px 18px 18px; background: #FBF7F1;
+  box-shadow: 0 24px 40px -26px rgba(90,50,40,.45), inset 0 0 0 1.5px rgba(156,123,87,.35); }
+.col .num { position: absolute; left: 0; right: 0; bottom: 104px; text-align: center; font-weight: 700; font-size: 24px; letter-spacing: 7px; color: var(--accent); }
+.col .nm { position: absolute; left: 0; right: 0; bottom: 42px; text-align: center; font-family: "Display"; font-weight: 700; font-size: 50px; line-height: 1; color: var(--ink); white-space: nowrap; }
+.items { position: absolute; left: 60px; right: 60px; top: 1336px; height: 104px; border-radius: 52px; background: var(--deep); color: #fff;
+  display: flex; align-items: center; justify-content: center; gap: 16px; font-weight: 500; font-size: 24px; white-space: nowrap; }
+.items i { width: 7px; height: 7px; border-radius: 50%; background: #D9B98A; }
+.items b { font-weight: 700; letter-spacing: 3px; font-size: 24px; color: #F1D9B0; margin-right: 6px; }
+{% endblock %}
+{% block body %}
+<div class="head"><h1 class="hl" data-headline data-bg="#F3E3DC">{{ s.headline }}</h1><span class="kicker">{{ s.kicker }}</span></div>
+{% for number, name, key in d.styles %}{% set x = 60 + loop.index0 * 470 %}
+<div class="col" style="left: {{ x }}px">
+  <div class="card lift" style="left: 26px; top: 112px; width: 212px; transform: rotate(-2deg);"><img src="{{ r[d.column_renders[loop.index0 * 3]].src }}"></div>
+  <div class="card lift" style="left: 196px; top: 170px; width: 226px; transform: rotate(3deg);"><img src="{{ r[d.column_renders[loop.index0 * 3 + 1]].src }}"></div>
+  <div class="card lift" style="left: 60px; top: 628px; width: 320px; transform: rotate(-1.5deg);"><img src="{{ r[d.column_renders[loop.index0 * 3 + 2]].src }}"></div>
+  <div class="num">STYLE {{ number }}</div>
+  <div class="nm">{{ name }}</div>
+</div>
+{% endfor %}
+<div class="items"><b>EACH STYLE</b>{% for it in d.item_names %}{% if not loop.first %}<i></i>{% endif %}<span>{{ it }}</span>{% endfor %}</div>
+{% endblock %}
+{% block footer %}{% endblock %}

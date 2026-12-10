@@ -1,0 +1,23 @@
+{% extends "gantt/_base.html" %}
+{% import "mockups/devices.html" as dev %}{% import "gantt/_macros.html" as m %}
+{#- 01: headline top-left, laptop with the Gantt chart bottom-right, tablet with the dashboard in front, seal, pills. -#}
+{% block style %}
+.band { position: absolute; left: 0; right: 0; top: 640px; bottom: 0; background: linear-gradient(180deg, #DDF0F6, #C8E5F0); }
+.head { position: absolute; left: 80px; top: 80px; width: 940px; }
+.head .sub { margin-top: 18px; }
+.laptop-pos { position: absolute; left: 400px; top: 520px; }
+.tablet-pos { position: absolute; left: 60px; top: 790px; }
+.seal { position: absolute; right: 90px; top: 110px; width: 230px; height: 230px; border-radius: 50%; background: var(--gold); color: var(--ink);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; transform: rotate(-8deg);
+  box-shadow: 0 18px 30px -14px rgba(120,80,10,.6); }
+.seal b { font-size: 86px; line-height: .9; } .seal span { font-size: 22px; font-weight: 700; letter-spacing: 2px; }
+.pills { position: absolute; left: 80px; right: 80px; top: 1312px; display: flex; gap: 14px; }
+{% endblock %}
+{% block body %}
+<div class="band"></div>
+<div class="head">{{ m.headline(s, d, 128, "#E6F2F1") }}<div class="sub">{{ s.kicker }}</div></div>
+<div class="seal"><b>{{ d.seal[0] }}</b><span>{{ d.seal[1] }}</span></div>
+<div class="laptop-pos">{{ dev.laptop(r[d.render].src, 1060, "front", focus="top left", fit="cover") }}</div>
+<div class="tablet-pos">{{ dev.tablet(r[d.tablet_render].src, 520, "front", focus="top left", fit="cover") }}</div>
+<div class="pills">{{ m.pills(d.pills) }}</div>
+{% endblock %}

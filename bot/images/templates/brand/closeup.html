@@ -1,0 +1,33 @@
+{% extends "brand/_base.html" %}
+{#- 08 CLOSEUP: title block; a real filled page on the left of the stage with a dashed box on one area
+    (d.zoom = (x0, y0, x1, y1) page fractions); a round lens on the right shows that area large (same render,
+    sharp); 2 notes under the lens (d.notes = (title, text); d.notes_low: aligned to the stage's bottom edge). -#}
+{% set PX, PY, PW = 120, 392, d.page_width %}{% set PH = (PW / r[d.render].aspect) | round(1) %}
+{% set z = d.zoom %}{% set LD = d.lens %}{% set LX = 1388 - LD %}{% set LY = 392 %}
+{% set SCALE_ = LD / ((z[2] - z[0]) * PW) %}
+{% block style %}
+.big { left: {{ PX }}px; top: {{ PY }}px; width: {{ PW }}px; height: {{ PH }}px; }
+.box { position: absolute; left: {{ PX + z[0] * PW }}px; top: {{ PY + z[1] * PH }}px; width: {{ (z[2] - z[0]) * PW }}px;
+  height: {{ (z[3] - z[1]) * PH }}px; border: 3px dashed var(--deep); border-radius: 10px; z-index: 3; }
+.lens { position: absolute; left: {{ LX }}px; top: {{ LY }}px; width: {{ LD }}px; height: {{ LD }}px; border-radius: 50%; overflow: hidden;
+  background: #fff; z-index: 4; box-shadow: 0 0 0 8px var(--light), 0 0 0 12px var(--gold), 0 30px 50px -20px rgba(30,20,10,.55); }
+.lens img { position: absolute; width: {{ PW * SCALE_ }}px; left: {{ -z[0] * PW * SCALE_ }}px;
+  top: {{ -(z[1] + z[3]) / 2 * PH * SCALE_ + LD / 2 }}px; }
+.notes { position: absolute; left: {{ LX - 20 }}px; right: 112px; top: {{ LY + LD + 50 }}px; display: flex; flex-direction: column; gap: 22px; }
+.notes .note { position: relative; }
+{%- if d.notes_low is defined %}
+.notes { top: auto; bottom: 156px; }
+{%- endif %}
+{% endblock %}
+{% block body %}
+<div class="paper big"><img src="{{ r[d.render].src }}"></div>
+<div class="box"></div>
+<svg class="lines" width="1500" height="1500"><path d="M {{ PX + z[2] * PW + 4 }} {{ PY + (z[1] + z[3]) / 2 * PH }} L {{ LX + 6 }} {{ LY + LD / 2 }}"
+  fill="none" stroke="#{{ identity.accent_deep }}" stroke-width="3" stroke-dasharray="10 8"/></svg>
+<div class="lens"><img src="{{ r[d.lens_render].src }}"></div>
+<div class="notes">
+{%- for title, text in d.notes %}
+  <div class="note"><div class="n">{{ loop.index }}</div><div><b>{{ title }}</b><small>{{ text }}</small></div></div>
+{%- endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block style %}
+.head { position: absolute; top: 100px; left: 0; right: 0; }
+.head .kicker { margin-bottom: 22px; }
+.head .headline { font-size: 104px; }
+.stack { position: absolute; top: {{ detail_top }}px; left: 0; right: 0; }
+.item { position: absolute; width: {{ detail_width }}px; }
+.item .card { border: 1px solid #E8DFCF; padding: {{ detail_pad }}px; }
+.item .tag { position: absolute; top: -76px; display: flex; gap: 16px; align-items: center; z-index: 2; }
+.item.l { left: 80px; } .item.l .tag { left: 30px; }
+.item.r { right: 80px; } .item.r .tag { right: 30px; }
+.tag .chip { font-size: 24px; letter-spacing: 4px; }
+.tag .cap { background: var(--white); padding: 12px 22px; border-radius: 999px; font-size: 22px; color: var(--muted);
+  box-shadow: 0 10px 22px -12px rgba(var(--shadow), .45); }
+{% endblock %}
+{% block body %}
+<div class="head center">
+  <div class="kicker">{{ c.details_kicker }}</div>
+  <h1 class="headline" data-headline data-bg="#{{ brand.canvas }}">{{ c.details_headline }}</h1>
+</div>
+<div class="stack">
+  {% for item in details %}
+  <div class="item {{ 'l' if loop.index is odd else 'r' }}" style="top: {{ item.top }}px">
+    <div class="tag"><span class="chip solid"{% if item.shot.color %} style="background: #{{ item.shot.color }}"{% endif %}>{{ item.shot.title | upper }}</span><span class="cap">{{ item.shot.caption }}</span></div>
+    <div class="card" style="background: {{ item.bg }}"><img src="{{ r[item.shot.render].src }}"></div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

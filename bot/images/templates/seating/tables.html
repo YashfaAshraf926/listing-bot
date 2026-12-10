@@ -1,0 +1,21 @@
+{% extends "seating/_base.html" %}
+{#- 03: every table layout as a real flat render (18x24, burgundy, rectangle), 4 x 2 on warm ivory, each
+    labeled. Flat and bright: unlike the photo images around it. -#}
+{% block style %}
+.head { position: absolute; left: 0; right: 0; top: 58px; text-align: center; }
+.head .hl { font-size: 136px; color: var(--deep); }
+.head .kicker { display: block; margin-top: 20px; color: var(--accent); font-size: 25px; letter-spacing: 5px; }
+.grid { position: absolute; left: 52px; right: 52px; top: 326px; display: grid; grid-template-columns: repeat(4, 1fr); column-gap: 36px; row-gap: 34px; }
+.cell { text-align: center; }
+.sheet { width: 322px; height: 429px; margin: 0 auto; background: #fff; }
+.sheet img { width: 100%; height: 100%; }
+.cell b { display: inline-block; margin-top: 16px; font-weight: 800; font-size: 31px; color: var(--deep); letter-spacing: .5px; }
+.cell.alpha b { color: #fff; background: var(--accent); padding: 4px 18px; border-radius: 30px; margin-top: 12px; }
+{% endblock %}
+{% block body %}
+<div class="ivory"></div>
+<div class="head"><h1 class="hl" data-headline data-bg="#F7F1EA">{{ s.headline }}</h1><span class="kicker">{{ s.kicker }}</span></div>
+<div class="grid">
+{% for name in d.renders %}<div class="cell{% if loop.last %} alpha{% endif %}"><div class="sheet lift"><img src="{{ r[name].src }}"></div><b>{{ d.labels[loop.index0] }}</b></div>
+{% endfor %}</div>
+{% endblock %}

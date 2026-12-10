@@ -1,0 +1,23 @@
+{% extends "thanks/_base.html" %}
+{#- 04: the owner's table photo (bg4), cropped in on the place setting, with our Old Money place card printed on
+    the blank card. Headline in a frosted band at the bottom (over the plate's lower half and the linen), two
+    fact chips above it on the right, clear of the card. -#}
+{% block style %}
+.photo { position: absolute; left: 0; top: 0; width: 1500px; height: 1500px; }
+.band { position: absolute; left: 0; right: 0; bottom: 0; height: 330px;
+  background: linear-gradient(0deg, rgba(248,244,237,.97) 0%, rgba(248,244,237,.95) 76%, rgba(248,244,237,0) 100%); }
+.head { position: absolute; left: 0; right: 0; bottom: 74px; text-align: center; }
+.head .hl { font-size: 112px; }
+.head .kicker { display: block; margin-top: 12px; font-size: 27px; letter-spacing: 8px; }
+.facts { position: absolute; right: 54px; top: {{ d.facts_top }}px; display: flex; flex-direction: column; gap: 14px; align-items: flex-end; }
+.facts span { padding: 16px 28px; border-radius: 40px; background: rgba(255,255,255,.93); font-weight: 500; font-size: 28px; color: var(--ink);
+  box-shadow: 0 14px 24px -16px rgba(40,30,20,.6); white-space: nowrap; }
+.facts b { color: var(--wine); font-weight: 700; }
+{% endblock %}
+{% block body %}
+<img class="photo art" src="{{ r[d.photo_render].src }}">
+<div class="band"></div>
+<div class="facts">{% for strong, rest in d.facts %}<span><b>{{ strong }}</b> {{ rest }}</span>{% endfor %}</div>
+<div class="head"><h1 class="hl" data-headline data-bg="#F8F4ED">{{ s.headline }}</h1><span class="kicker">{{ s.kicker }}</span></div>
+{% endblock %}
+{% block footer %}{% endblock %}

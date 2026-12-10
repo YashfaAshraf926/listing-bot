@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+{#- Shower games (baby shower and bridal shower bundles: the content module and `copy` give the product):
+    every page of one theme and paper size (<content>.PAGES), in one of three
+    modes: blank (the buyer's print file), sample (handwritten example answers, for the listing images) and
+    slides (the Google Slides background: every editable text (.ed) is laid out, measured, then hidden so the
+    deck puts a real text box there). Rich nursery stationery: the owner's watercolor frame behind every page, the cover on the owner's cover art, one
+    soft pastel per game group, Playwrite US Trad titles + Jost text (>= 10 pt). Rows share the page height
+    (flex), so every page is filled evenly. zvCheck (bottom) reports any overflow; zvFields measures the fields. -#}
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ title }}</title>
+<style>
+@font-face { font-family: "Script"; src: url("{{ fonts }}/{{ font_files.script }}"); }
+@font-face { font-family: "Hand"; src: url("{{ fonts }}/{{ font_files.hand }}"); }
+@font-face { font-family: "Sans"; src: url("{{ fonts }}/{{ font_files.sans.regular }}"); font-weight: 400; }
+@font-face { font-family: "Sans"; src: url("{{ fonts }}/{{ font_files.sans.medium }}"); font-weight: 500; }
+@font-face { font-family: "Sans"; src: url("{{ fonts }}/{{ font_files.sans.semibold }}"); font-weight: 600; }
+@page { size: {{ paper.w }}in {{ paper.h }}in; margin: 0; }
+:root { --ink: #{{ c.ink }}; --muted: #{{ c.muted }}; --accent: #{{ theme.accent }}; --deep: #{{ theme.deep }};
+  --line: #{{ theme.line }}; --mx: {{ mx }}in; --paper: #FFFEFC; --pen: #2F4C7A; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-family: "Sans"; color: var(--ink); font-size: 11pt; }
+a { color: inherit; text-decoration: none; }
+.page { position: relative; width: {{ paper.w }}in; height: {{ paper.h }}in; overflow: hidden; page-break-after: always;
+  background: var(--paper); }
+.mk { position: absolute; left: 2pt; top: 2pt; font-size: 1pt; color: var(--paper); opacity: .01; white-space: nowrap; }
+.ed { white-space: pre-line; }
+{%- if mode == 'slides' %}
+.ed, .ed * { -webkit-text-fill-color: transparent; }
+{%- endif %}
+.hand { font-family: "Hand"; font-weight: 400; font-style: normal; text-transform: none; letter-spacing: 0; color: var(--pen); font-size: 11.5pt;
+  white-space: nowrap; overflow: hidden; display: block; line-height: 2; }
+
+/* page frame */
+.head { position: absolute; left: var(--mx); right: var(--mx); top: {{ title_top }}in; height: {{ title_h }}in; }
+.head .k { font-size: 9pt; font-weight: 600; letter-spacing: .26em; text-transform: uppercase; color: var(--deep); white-space: nowrap; }
+.head h1 { font-family: "Script"; font-weight: 400; font-size: {{ h1 }}pt; line-height: 1.8; color: var(--accent); white-space: nowrap;
+  overflow: hidden; margin-top: 2pt; padding-right: 1.3in; }
+.head .intro { font-size: 11pt; color: var(--muted); white-space: nowrap; overflow: hidden; padding-right: 1.3in; }
+.head img.motif { position: absolute; right: 0; top: 0; height: {{ title_h - 0.05 }}in; max-width: 1.25in; object-fit: contain; }
+.name { position: absolute; left: var(--mx); right: var(--mx); top: {{ name_top }}in; display: flex; justify-content: flex-end;
+  align-items: flex-end; gap: 6pt; font-size: 9.5pt; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--deep); }
+.name i { width: 2.6in; border-bottom: .9pt solid var(--line); height: 18pt; display: block; font-style: normal; }
+.body { position: absolute; left: var(--mx); right: var(--mx); top: {{ body_top }}in; bottom: {{ body_bottom }}in; overflow: hidden;
+  display: flex; flex-direction: column; }
+.body.up { top: {{ body_top - 0.32 }}in; }
+.foot { position: absolute; left: var(--mx); right: var(--mx); bottom: {{ foot_b }}in; display: flex; justify-content: space-between;
+  font-size: 8pt; color: var(--muted); letter-spacing: .08em; white-space: nowrap; }
+.foot a { color: var(--deep); font-weight: 600; letter-spacing: .16em; text-transform: uppercase; }
+
+/* rows */
+.rows { flex: 1 1 0; display: flex; flex-direction: column; min-height: 0; }
+.row { flex: 1 1 0; display: flex; align-items: flex-end; gap: 9pt; border-bottom: .9pt solid var(--line); padding-bottom: 3pt; min-height: 0; }
+.n { flex: none; width: 18pt; height: 18pt; border-radius: 50%; background: var(--tint); color: var(--deep); font-size: 9.5pt;
+  font-weight: 600; display: flex; align-items: center; justify-content: center; margin-bottom: 1pt; }
+.q { flex: none; font-size: 11pt; white-space: nowrap; overflow: hidden; line-height: 1.3; }
+.a { flex: 1; min-width: 0; }
+.opts { flex: none; display: flex; gap: 7pt; }
+.pill { border: 1pt solid var(--accent); border-radius: 20pt; padding: 2pt 11pt; font-size: 10.5pt; color: var(--deep); white-space: nowrap; }
+.cols2 { flex: 1 1 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 24pt; min-height: 0; }
+.cols3 { flex: 1 1 0; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0 18pt; min-height: 0; }
+.tintbox { background: var(--tint); border-radius: 9pt; padding: 10pt 14pt; }
+.lab { font-size: 9pt; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--deep); white-space: nowrap; }
+.big { font-family: "Script"; color: var(--accent); white-space: nowrap; }
+.uline { border-bottom: .9pt solid var(--line); height: 16pt; display: block; }
+
+/* bingo */
+.bingo { min-height: 0; display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1.2pt solid var(--accent); border-left: 1.2pt solid var(--accent); }
+.bingo > div { border-right: 1.2pt solid var(--accent); border-bottom: 1.2pt solid var(--accent); display: flex; align-items: center;
+  justify-content: center; text-align: center; overflow: hidden; position: relative; min-height: 0; }
+.bingo .hd { background: var(--accent); color: #fff; font-family: "Script"; font-size: 20pt; }
+.bingo img { max-width: 80%; max-height: 80%; object-fit: contain; }
+.bingo .free { background: var(--tint); flex-direction: column; color: var(--deep); font-weight: 600; letter-spacing: .2em; font-size: 10pt; }
+.bingo .free img { height: .48in; max-height: none; max-width: 80%; }
+
+/* cards (5 x 7 landscape, 2 per sheet) */
+.cards { position: absolute; left: 0; right: 0; top: {{ cards_top }}in; display: flex; flex-direction: column; align-items: center;
+  gap: {{ card_gap }}in; }
+.card { position: relative; width: {{ card_w }}in; height: {{ card_h }}in; background: #{{ theme.bg }}; outline: .7pt solid #CFC8C1; }
+.card .bg { position: absolute; inset: 0; background: var(--tint); opacity: .6; }
+.card .in { position: absolute; inset: .3in .4in .28in; display: flex; flex-direction: column; overflow: hidden; }
+.card img.cm { position: absolute; right: .32in; top: .22in; height: .95in; max-width: 1.3in; object-fit: contain; }
+.crop { position: absolute; background: #9C948C; }
+.card .hand { font-size: 11pt; line-height: 1.7; }
+
+/* small cut-out pieces */
+.pieces { flex: 1 1 0; display: grid; min-height: 0; }
+.piece { border: 1pt dashed #BDB6AF; margin: -0.5pt; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding: 8pt 10pt; overflow: hidden; position: relative; min-height: 0; }
+.pt { font-family: "Script"; color: var(--accent); font-size: 15pt; line-height: 1.8; white-space: nowrap; }
+
+/* signs */
+.trim { position: absolute; border: .6pt solid #C9C2BB; overflow: hidden; background: #{{ theme.bg }}; }
+.sign-in { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.sign-in .spr { position: absolute; left: 0; right: 0; top: 0; -webkit-mask-image: linear-gradient(#000 55%, transparent); }
+.sign-in .spr img { width: 100%; display: block; }
+.sign-in > * { position: relative; }
+.sign-in > .spr { position: absolute; }
+.rule { background: var(--accent); height: 1.2pt; }
+
+/* word search */
+.ws { flex: none; display: grid; margin: 0 auto; border: 1.2pt solid var(--accent); border-radius: 6pt; overflow: hidden; }
+.ws div { display: flex; align-items: center; justify-content: center; font-weight: 500; color: var(--ink); }
+.ws .hit { background: var(--tint); color: var(--deep); font-weight: 600; }
+table.keys { width: 100%; border-collapse: collapse; table-layout: fixed; }
+table.keys td { font-size: 10pt; line-height: 1.15; padding: .8pt 0; border-bottom: .6pt solid var(--line); white-space: nowrap; overflow: hidden; }
+table.keys td.kn { width: 18pt; color: var(--deep); font-weight: 600; }
+/* rich style (owner, Dec 2): the owner's watercolor frame behind every page with the content on a soft wash
+   panel inside it (the layout scaled to {{ fz }} so it sits inside the flowers); the cover on the owner's cover
+   art; cut-out cards and signs on the theme color, an 8 x 10 sign on the frame */
+.page { background: #{{ theme.bg }}; }
+.page.framed { background: #{{ theme.wash }} url("{{ art[theme.key ~ ':frame'] }}") center / 100% 100% no-repeat; }
+.page.pg-cover { background: #{{ theme.wash }} url("{{ art[theme.key ~ ':coverart'] }}") center / 100% 100% no-repeat; }
+.panel { position: absolute; left: {{ panel_x }}in; right: {{ panel_x }}in; top: {{ panel_t }}in; bottom: {{ panel_b }}in;
+  border-radius: 18pt; background: rgba({{ theme.wash_rgb }}, .82); box-shadow: 0 0 12pt 9pt rgba({{ theme.wash_rgb }}, .82); }
+.fw { position: absolute; left: {{ fx }}in; top: {{ fy }}in; width: {{ paper.w * fz }}in; height: {{ paper.h * fz }}in; }
+.fi { position: relative; width: {{ paper.w }}in; height: {{ paper.h }}in; zoom: {{ fz }}; }
+.fw.full { left: 0; top: 0; width: {{ paper.w }}in; height: {{ paper.h }}in; }
+.fw.full > .fi { zoom: 1; }
+.trim.framed { background: #{{ theme.wash }} url("{{ art[theme.key ~ ':frame'] }}") center / 100% 100% no-repeat; }
+{%- if copy.hero is defined %}{% set hc = copy.hero.colors[theme.key] %}
+/* hero style (bridal, owner Dec 3): clean tinted white page, a thin border drawn from the owner's frame, darker and
+   larger body text, and on game pages a huge two-part title (script word + bold serif caps, about 25% of the page) */
+:root { --ink: #{{ hc[1] }}; --hero: #{{ hc[0] }}; --line: #{{ hc[3] }}; }
+.page.framed { background: #{{ hc[2] }}; }
+.page.framed .piece.slip { padding: 6pt 16pt !important; }
+.page.framed .fillstory { line-height: 1.98 !important; }
+{%- set fbg = theme.key ~ ':framebg:' ~ paper.key %}
+{%- if fbg in art %}
+/* the frame pre-rendered once per theme and paper (a CSS filter + blend would make every page a full-page bitmap) */
+.page.framed { background: #{{ hc[2] }} url("{{ art[fbg] }}") 0 0 / 100% 100% no-repeat; }
+{%- else %}
+.page.framed::before { content: ""; position: absolute; inset: {{ copy.hero.frame_inset }}in; z-index: 0; pointer-events: none;
+  border: {{ copy.hero.frame_width }}in solid transparent; border-image: url("{{ art[theme.key ~ ':frame'] }}") {{ copy.hero.frame_slice }} round;
+  filter: {{ copy.hero.frame_filter[theme.key] }}; mix-blend-mode: multiply; }
+{%- endif %}
+{%- set dc = copy.hero.decor %}
+{%- set dk_tinted = (theme.key ~ ':dk:' ~ dc.bow) in art %}
+.dk { position: absolute; z-index: 2; pointer-events: none; filter: {{ 'none' if dk_tinted else dc.tint[theme.key] }}; }
+.dk img { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.dk.top { left: 50%; top: {{ dc.top }}in; width: {{ dc.top_h * dc.top_pl }}in; height: {{ dc.top_h }}in; transform: translateX(-50%); }
+.dk.top .pl { height: {{ dc.top_h * dc.top_pl }}in; transform: translate(-50%, -50%) rotate(90deg); }
+.pg-game .bingo .free img { height: .26in; }
+.pg-game .bingo .free span { font-size: 7.5pt; letter-spacing: .14em; }
+{%- if copy.hero.table is defined %}{% set tc = copy.hero.table.colors[theme.key] %}
+/* list games as an elegant table (owner, Dec 3): rounded, thin gold border, a tinted header row (coquette icons),
+   alternating tinted and white rows, numbers in small circles, pearl tick circles and a score box */
+.tbl { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; border: .9pt solid #{{ copy.hero.table.border }};
+  border-radius: 12pt; overflow: hidden; background: #FFFFFF; }
+.tbl .th, .tbl .tr { display: grid; align-items: center; column-gap: 9pt; padding: 0 12pt; }
+.tbl .th { flex: none; height: .38in; background: #{{ tc[0] }}; border-bottom: .9pt solid #{{ copy.hero.table.border }};
+  font-size: 9pt; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--hero); white-space: nowrap; }
+.tbl .tr { flex: 1 1 0; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+/* every cell above every row fill: a row's handwriting and descenders (y, j, p, g) are never painted over by the
+   next row's tinted background (flex rows paint one after another) */
+.tbl .tr > *, .tbl .th > * { position: relative; z-index: 1; }
+.tbl .tr:nth-child(odd) { background: #{{ tc[1] }}; }
+.tbl.choice .th, .tbl.choice .tr { grid-template-columns: 19pt 1fr {{ '.9in .9in' if paper.key == 'letter' else '.76in .76in' }}; }
+.tbl.lines .th, .tbl.lines .tr { grid-template-columns: 19pt auto minmax(1.3in, 1fr); }
+.tbl.pairs .th, .tbl.pairs .tr { grid-template-columns: 19pt 1fr 16pt 1fr; }
+.tbl .tn { display: flex; justify-content: center; }
+.tbl .tn i { width: 17pt; height: 17pt; border-radius: 50%; background: #{{ tc[2] }}; color: var(--hero); font-size: 9pt;
+  font-style: normal; font-weight: 600; display: flex; align-items: center; justify-content: center; }
+.tbl .tc { display: flex; justify-content: center; align-items: center; gap: 4pt; }
+.tbl .tc svg { width: 15pt; height: 15pt; }
+.tbl .tq { white-space: nowrap; overflow: hidden; color: var(--ink); line-height: 1.5; }
+.tbl .ta { align-self: end; height: 72%; border-bottom: .8pt solid var(--line); margin-bottom: 4pt; display: flex; align-items: flex-end; }
+.tbl .ta .hand { line-height: 1.3; }
+.tbl .tp { display: flex; align-items: center; gap: 7pt; min-width: 0; }
+.tbl .tp .ed { white-space: nowrap; overflow: hidden; color: var(--ink); }
+.tbl .or { font-size: 8.5pt; letter-spacing: .14em; text-transform: uppercase; color: var(--hero); text-align: center; }
+.pearl { flex: none; position: relative; width: 15pt; height: 15pt; border-radius: 50%; border: 1.7pt solid transparent;
+  background: linear-gradient(#FFFFFF, #FFFFFF) padding-box,
+              radial-gradient(circle at 30% 25%, #FFFFFF 0, #F1E7DA 45%, #{{ copy.hero.table.border }} 100%) border-box;
+  box-shadow: 0 .6pt 1.2pt rgba(120, 90, 60, .25); }
+.pearl svg { position: absolute; left: -3pt; top: -5pt; width: 19pt; height: 19pt; }
+.tot { flex: none; align-self: flex-end; margin-top: 7pt; display: flex; align-items: center; gap: 8pt; padding: 4pt 14pt;
+  border: .9pt solid #{{ copy.hero.table.border }}; border-radius: 10pt; background: #{{ tc[0] }}; color: var(--hero);
+  font-size: 9.5pt; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; white-space: nowrap; }
+.tot i { width: .55in; height: 17pt; border-bottom: .9pt solid var(--hero); display: flex; justify-content: center; align-items: flex-end; font-style: normal; }
+{%- endif %}
+.dk.top .bw { height: {{ dc.top_h }}in; }
+.dk.tl, .dk.tr { top: {{ dc.corner_in - 0.06 }}in; width: {{ dc.corner * 1.5 }}in; height: {{ dc.corner }}in; }
+.dk.tl { left: {{ dc.corner_in }}in; }
+.dk.tr { right: {{ dc.corner_in }}in; transform: scaleX(-1); }
+.dk.tl .pl, .dk.tr .pl { height: {{ dc.corner * 1.4 }}in; transform: translate(-50%, -40%) rotate(60deg); }
+.dk.tl .bw, .dk.tr .bw { height: {{ dc.corner * 0.82 }}in; }
+.panel { display: none; }
+.fw, .fi { z-index: 1; }
+.pg-game .hh { position: absolute; left: var(--mx); right: var(--mx); top: {{ hero_top }}in; height: {{ hero_h }}in; display: flex;
+  flex-direction: column; align-items: center; justify-content: center; text-align: center; color: var(--hero); }
+.pg-game .hh .hs { font-family: "Script"; font-size: 34pt; line-height: 1.5; white-space: nowrap; }
+.pg-game .hh .hc { font-family: "Sans"; font-weight: 600; line-height: 1.4; letter-spacing: .02em; white-space: nowrap; }
+.pg-game .hh .hc + .hc { margin-top: -.36em; }
+.pg-game .hh .hs + .hc { margin-top: -.24em; }
+.pg-game .hh .hi { font-size: 12.5pt; color: var(--ink); margin-top: 9pt; white-space: nowrap; }
+.pg-game .name { top: {{ hero_name }}in; }
+.pg-game .body { top: {{ hero_body }}in; }
+.pg-game .body.up { top: {{ hero_body - 0.3 }}in; }
+.pg-game .body .ed:not(.pill) { font-size: 12.5pt !important; }
+.pg-game .body .pill, .pg-game .body .ed.pill { font-size: 12pt !important; }
+.pg-game .n { width: 20pt; height: 20pt; font-size: 10.5pt; }
+{%- endif %}
+</style>
+</head>
+<body>
+{%- macro e(text, cls='', style='') -%}
+<div class="ed {{ cls }}" data-ph="{{ text }}" style="{{ style }}">{{ text }}</div>
+{%- endmacro -%}
+{%- macro foot(n) -%}<div class="foot"><span>{{ copy.footer }} &nbsp;·&nbsp; {{ theme.label }} &nbsp;·&nbsp; page {{ n }}</span><a href="#p-2">Contents</a></div>{%- endmacro -%}
+{%- macro hand(val) -%}{% if mode == 'sample' and val %}<span class="hand">{{ val }}</span>{% endif %}{%- endmacro -%}
+{%- macro frame(kicker, title, intro, motif) -%}
+<div class="head">
+  <div class="k">{{ kicker }}</div>
+  {{ e(title, '', 'font-family: Script; font-size: ' ~ h1 ~ 'pt; line-height: 1.8; color: var(--accent); white-space: nowrap; overflow: hidden; margin-top: 2pt; padding-right: 1.3in;') }}
+  {{ e(intro, '', 'font-size: 11pt; color: var(--muted); white-space: nowrap; overflow: hidden; padding-right: 1.3in;') }}
+  <img class="motif" src="{{ art[theme.key ~ ':' ~ theme.motifs[motif]] }}">
+</div>
+{%- endmacro -%}
+{%- macro ticon(o) -%}
+{%- if o in ('Bride', 'She') -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><circle cx="12" cy="15.6" r="5.9"/><path d="M8.6 6.2h6.8l2 2.7L12 13.4 6.6 8.9z" fill="currentColor" fill-opacity=".2"/><path d="M6.6 8.9h10.8M10.4 6.2 12 8.9l1.6-2.7M10.2 8.9 12 13.4l1.8-4.5"/></svg>
+{%- elif o in ('Groom', 'He') -%}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M10 10.2 3.5 6.5v11L10 13.8z" fill="currentColor" fill-opacity=".15"/><path d="M14 10.2l6.5-3.7v11L14 13.8z" fill="currentColor" fill-opacity=".15"/><rect x="10" y="9.6" width="4" height="4.8" rx="1.2" fill="currentColor" fill-opacity=".35"/><path d="M6 9.6l2 1.1M6 14.4l2-1.1M18 9.6l-2 1.1M18 14.4l-2-1.1"/></svg>
+{%- endif -%}
+{%- endmacro -%}
+{%- macro tick(on) -%}<i class="pearl">{% if mode == 'sample' and on %}<svg viewBox="0 0 24 24" fill="none" stroke="#3B5BA0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13.5l4.5 4.5L20 5"/></svg>{% endif %}</i>{%- endmacro -%}
+{%- macro namebox() -%}<div class="name"><span>Name</span><i>{% if mode == 'sample' %}<span class="hand" style="padding-left: 6pt;">{{ sample_name }}</span>{% endif %}</i></div>{%- endmacro -%}
+{%- macro cropmarks() -%}
+{%- set L = 0.2 -%}
+<span class="crop" style="left: -{{ L + 0.05 }}in; top: 0; width: {{ L }}in; height: .6pt;"></span>
+<span class="crop" style="left: -{{ L + 0.05 }}in; bottom: 0; width: {{ L }}in; height: .6pt;"></span>
+<span class="crop" style="right: -{{ L + 0.05 }}in; top: 0; width: {{ L }}in; height: .6pt;"></span>
+<span class="crop" style="right: -{{ L + 0.05 }}in; bottom: 0; width: {{ L }}in; height: .6pt;"></span>
+{%- endmacro -%}
+
+{%- for p in pages %}
+{%- set n = loop.index %}
+{%- set g = games.get(p.game) %}
+{%- set framed = p.kind not in ('cover', 'sign', 'sign57') and not (p.kind == 'game' and g.kind in card_games) %}
+<section class="page{{ ' framed' if framed }} pg-{{ p.kind }}" id="p-{{ n }}" data-key="{{ p.key }}" style="--tint: #{{ theme.tints[p.tint] }};">
+<span class="mk">{{ p.marker }}</span>
+{%- if framed %}<div class="panel"></div>{% endif %}
+{%- if copy.hero is defined and framed and p.kind == 'game' %}{% set dc = copy.hero.decor %}
+{%- for pos in ('top', 'tl', 'tr') %}<div class="dk {{ pos }}"><img class="pl" src="{{ art.get(theme.key ~ ':dk:' ~ dc.pearls, art[theme.key ~ ':' ~ dc.pearls]) }}"><img class="bw" src="{{ art.get(theme.key ~ ':dk:' ~ dc.bow, art[theme.key ~ ':' ~ dc.bow]) }}"></div>{% endfor %}
+{%- endif %}
+<div class="fw{{ '' if framed else ' full' }}"><div class="fi">
+
+{%- if p.kind == 'cover' %}
+<div style="position: absolute; {{ copy.cover_box }} text-align: center;">
+  <div class="lab" style="font-size: 9pt; letter-spacing: .26em;">{{ game_count }} games &nbsp;·&nbsp; {{ sign_count }} signs</div>
+  {{ e(copy.cover_lines[0], '', 'font-family: Script; font-size: ' ~ copy.cover_size ~ 'pt; line-height: ' ~ copy.cover_lh ~ '; color: var(--accent); margin-top: 6pt; white-space: nowrap;') }}
+  {{ e(copy.cover_lines[1], '', 'font-family: Script; font-size: ' ~ copy.cover_size ~ 'pt; line-height: ' ~ copy.cover_lh ~ '; color: var(--accent); white-space: nowrap;') }}
+  <div class="rule" style="width: 1.3in; margin: 12pt auto;"></div>
+  {{ e(sample_event if mode == 'sample' else copy.cover_event, '', 'font-size: 14pt; color: var(--deep); letter-spacing: .06em; white-space: nowrap;') }}
+  {{ e(sample_date if mode == 'sample' else 'Date and place', '', 'font-size: 11pt; color: var(--muted); letter-spacing: .16em; text-transform: uppercase; margin-top: 6pt; white-space: nowrap;') }}
+</div>
+{%- elif p.kind == 'contents' %}
+{{ frame('Start here', 'Contents', 'Click any game to jump to its page.', 1) }}
+<div class="body up" style="display: grid; grid-template-columns: 1fr 1fr; gap: 0 22pt;">
+  {%- for col in toc_cols %}
+  <div style="display: flex; flex-direction: column; justify-content: space-between;">
+    {%- for grp, rows in col %}
+    <div>
+    <div class="lab" style="margin-bottom: 1pt; padding: 2pt 6pt; background: #{{ theme.tints[grp_index[grp]] }}; border-radius: 4pt;">{{ grp }}</div>
+    {%- for r in rows %}
+    <a href="#p-{{ r.page }}" style="display: flex; justify-content: space-between; font-size: {{ toc_size }}pt; line-height: {{ toc_lh }}; border-bottom: .5pt dotted var(--line);"><span style="white-space: nowrap; overflow: hidden;">{{ r.title }}</span><span style="color: var(--deep); font-weight: 600;">{{ r.page }}</span></a>
+    {%- endfor %}
+    </div>
+    {%- endfor %}
+  </div>
+  {%- endfor %}
+</div>
+{{ foot(n) }}
+
+{%- elif p.kind == 'how' %}
+{{ frame('Start here', 'How to Use', 'Everything you need for a fun, easy shower.', 6) }}
+<div class="body" style="gap: 12pt;">
+  {%- for num, t, txt in how %}
+  <div class="tintbox" style="flex: 1 1 0; display: flex; gap: 14pt; align-items: center; background: #{{ theme.tints[loop.index0] }};">
+    <div class="big" style="font-size: 30pt; line-height: 1.4; width: .6in; text-align: center;">{{ num }}</div>
+    <div style="flex: 1;"><div style="font-size: 14pt; font-weight: 600; color: var(--deep);">{{ t }}</div><div style="font-size: 11.5pt; line-height: 1.45; margin-top: 3pt;">{{ txt }}</div></div>
+  </div>
+  {%- endfor %}
+  <div class="tintbox" style="flex: 1.1 1 0; background: #{{ theme.tints[4] }}; display: flex; flex-direction: column; justify-content: center;">
+    <div class="lab">In every theme and size</div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 3pt 18pt; margin-top: 6pt; font-size: 11pt; line-height: 1.5;">
+      <span>{{ game_count }} printable games</span><span>{{ sign_count }} signs, 8 x 10 and 5 x 7 in</span>
+      <span>Answer keys for {{ key_games }} games</span><span>{% if picture_card_count %}{{ picture_card_count }} picture bingo cards{% else %}{{ word_card_count }} bingo cards{% endif %}</span>
+      <span>A host guide with every rule</span><span>An editable Google Slides deck</span>
+    </div>
+  </div>
+</div>
+{{ foot(n) }}
+
+{%- elif p.kind == 'guide' %}
+{{ frame('Start here', 'Host Guide', 'How to play every game (' ~ (p.part + 1) ~ ' of ' ~ guide_pages ~ ').', (p.part * 3) % 12) }}
+<div class="body up rows">
+  {%- for gg in guide_games(p.part) %}
+  <div style="flex: 1 1 0; display: flex; gap: 10pt; align-items: center; border-bottom: .6pt solid var(--line); min-height: 0;">
+    <a href="#p-{{ first_page(gg.key) }}" style="flex: none; width: 1.8in; font-size: 11pt; line-height: 1.2; font-weight: 600; color: var(--deep);">{{ gg.title }}</a>
+    {{ e(gg.host, '', 'flex: 1; font-size: 10pt; line-height: 1.3; overflow: hidden;') }}
+  </div>
+  {%- endfor %}
+</div>
+{{ foot(n) }}
+
+{%- elif p.kind == 'callsheet' %}
+{{ frame(groups[g.group].title, 'Call Sheet', 'Cut out the pieces and draw them from a bowl.', g.motif) }}
+<div class="body up">
+  {%- if g.kind == 'bingo_picture' %}
+  <div class="pieces" style="grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(6, 1fr);">
+    {%- for k, label in icons %}
+    <div class="piece"><img src="{{ art['icon:' ~ k] }}" style="height: 62%; max-width: 90%; object-fit: contain;"><div style="font-size: 10.5pt; margin-top: 3pt;">{{ label }}</div></div>
+    {%- endfor %}
+  </div>
+  {%- else %}
+  <div class="pieces" style="grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(8, 1fr);">
+    {%- for w in bingo_words %}<div class="piece" style="background: #{{ theme.tints[loop.index0 % 3] }};"><div style="font-size: 12pt;">{{ w }}</div></div>{%- endfor %}
+  </div>
+  {%- endif %}
+</div>
+{{ foot(n) }}
+
+{%- elif p.kind == 'game' and g.kind in card_games %}
+{%- set k = g.kind %}
+<div class="cards">
+  {%- for ci in range(2) %}
+  <div class="card"><div class="bg"></div>
+    {{ cropmarks() }}
+    <img class="cm" src="{{ art[theme.key ~ ':' ~ theme.motifs[(g.motif + ci * 5) % 12]] }}">
+    <div class="in">
+      {{ e(g.title, '', 'font-family: Script; color: var(--accent); font-size: 21pt; line-height: 1.95; white-space: nowrap; overflow: hidden; padding-right: 1.4in;') }}
+      {{ e(g.intro, '', 'font-size: 10.5pt; color: var(--muted); white-space: nowrap; overflow: hidden; padding-right: 1.4in;') }}
+      {%- if k == 'card_fields' %}
+      <div style="flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 0 18pt; margin-top: 6pt;">
+        {%- for f in g.items %}<div class="row">{{ e(f, 'lab', 'flex: none; font-size: 9pt; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--deep); white-space: nowrap;') }}<div class="a">{{ hand(g.sample[loop.index0] if ci == 0 and g.sample else '') }}</div></div>{%- endfor %}
+      </div>
+      {%- elif k == 'vote_cards' %}
+      <div style="flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 0 18pt; margin-top: 6pt;">
+        {%- for f in g.items %}<div class="row" style="flex-direction: column; align-items: stretch; justify-content: space-between; gap: 0;">{{ e(f, '', 'font-size: 10pt; white-space: nowrap; overflow: hidden; color: var(--deep);') }}</div>{%- endfor %}
+      </div>
+      {%- else %}
+      <div style="flex: 1; display: flex; flex-direction: column; margin-top: 4pt;">
+        {%- for i in range(4) %}<div class="row"><div class="a">{{ hand(g.sample[i] if ci == 0 and i < g.sample|length else '') }}</div></div>{%- endfor %}
+        <div style="display: flex; justify-content: flex-end; gap: 6pt; align-items: flex-end; margin-top: 6pt;"><span class="lab">From</span><i class="uline" style="width: 2.2in; height: 18pt;">{{ hand(sample_name if ci == 0 and g.sample else '') }}</i></div>
+      </div>
+      {%- endif %}
+    </div>
+  </div>
+  {%- endfor %}
+</div>
+
+{%- elif p.kind == 'game' %}
+{%- set k = g.kind %}
+{%- set no_name = k in ('bingo_picture', 'bingo_words', 'charades', 'slips', 'pins', 'tickets', 'question_cards', 'story', 'photos') %}
+{%- if copy.hero is defined and g.key in copy.hero.titles %}{% set ht = copy.hero.titles[g.key] %}
+<div class="hh">
+  {{ e(ht[0], 'hs') }}
+  {%- for line in ht[1] %}{{ e(line, 'hc', 'font-size: ' ~ ht[2] ~ 'pt;') }}{% endfor %}
+  {{ e(g.intro, 'hi') }}
+</div>
+{%- else %}
+{{ frame(groups[g.group].title, g.title, g.intro, g.motif) }}
+{%- endif %}
+{%- if not no_name %}{{ namebox() }}{% endif %}
+<div class="body{{ ' up' if no_name else '' }}">
+{%- if copy.hero is defined and copy.hero.table is defined and k in ('lines', 'choice', 'pairs') %}{% set tl = copy.hero.table %}
+  <div class="tbl {{ k }}">
+    <div class="th"><span class="tn">No.</span>
+    {%- if k == 'choice' %}<span>{{ tl.heads.get(g.key, 'Question') }}</span>{% for o in g.options %}<span class="tc">{{ ticon(o) }}{{ o }}</span>{% endfor %}
+    {%- elif k == 'pairs' %}<span style="grid-column: 2 / 5; text-align: center;">{{ tl.heads.get(g.key, 'Circle one') }}</span>
+    {%- else %}<span>{{ tl.heads.get(g.key, 'Question') }}</span><span>{{ tl.answer.get(g.key, 'Answer') }}</span>{% endif %}</div>
+    {%- for it in g.items %}{% set i = loop.index0 %}{% set sv = g.sample[i] if g.sample and i < g.sample|length else '' %}
+    <div class="tr"><span class="tn"><i>{{ loop.index }}</i></span>
+    {%- if k == 'choice' %}{{ e(it, 'tq') }}{% for o in g.options %}<span class="tc">{{ tick(sv == o) }}</span>{% endfor %}
+    {%- elif k == 'pairs' %}<span class="tp">{{ tick(sv == it[0]) }}{{ e(it[0]) }}</span><span class="or">or</span><span class="tp">{{ tick(sv == it[1]) }}{{ e(it[1]) }}</span>
+    {%- else %}{{ e(it, 'tq') }}<span class="ta">{{ hand(sv) }}</span>{% endif %}</div>
+    {%- endfor %}
+  </div>
+  <div class="tot">Total<i>{{ hand(tl.totals.get(g.key, '') if g.sample else '') }}</i>/ {{ g.items|length }}</div>
+{%- elif k == 'lines' %}
+  <div class="rows">
+  {%- for q in g.items %}
+    <div class="row"><div class="n">{{ loop.index }}</div>{{ e(q, 'q', 'flex: none; width: ' ~ q_w ~ '%; font-size: 11pt; white-space: nowrap; overflow: hidden;') }}<div class="a">{{ hand(g.sample[loop.index0] if g.sample else '') }}</div></div>
+  {%- endfor %}
+  </div>
+{%- elif k == 'choice' %}
+  <div class="rows">
+  {%- for q in g.items %}
+    <div class="row"><div class="n">{{ loop.index }}</div>{{ e(q, 'q', 'flex: 1; font-size: 11pt; white-space: nowrap; overflow: hidden;') }}
+      <div class="opts">{% for o in g.options %}<span class="pill">{{ o }}</span>{% endfor %}</div></div>
+  {%- endfor %}
+  </div>
+{%- elif k == 'pairs' %}
+  <div class="rows">
+  {%- for a, b in g.items %}
+    <div class="row" style="align-items: center; padding-bottom: 0;"><div class="n" style="margin: 0;">{{ loop.index }}</div>
+      <div style="flex: 1; display: grid; grid-template-columns: 1fr auto 1fr; gap: 10pt; align-items: center;">
+        {{ e(a, 'pill', 'text-align: center; font-size: 11pt; white-space: nowrap; overflow: hidden; padding: 3pt 10pt; color: var(--ink);') }}
+        <span class="lab" style="font-size: 9pt;">or</span>
+        {{ e(b, 'pill', 'text-align: center; font-size: 11pt; white-space: nowrap; overflow: hidden; padding: 3pt 10pt; color: var(--ink);') }}
+      </div></div>
+  {%- endfor %}
+  </div>
+{%- elif k == 'match' %}
+  <div style="flex: 1; display: grid; grid-template-columns: 1.15fr .85fr; gap: 0 26pt; min-height: 0;">
+    <div class="rows">{% for q in g.items %}<div class="row"><div class="n">{{ loop.index }}</div>{{ e(q, '', 'flex: 1; font-size: 11pt; white-space: nowrap;') }}<i style="width: .7in; border-bottom: 1pt solid var(--accent); height: 14pt; display: block;"></i></div>{% endfor %}</div>
+    <div class="rows tintbox" style="padding: 4pt 14pt;">{% for letter, name in match_letters(g) %}<div class="row" style="border-color: transparent; align-items: center;"><div class="n" style="background: #fff; margin: 0;">{{ letter }}</div>{{ e(name, '', 'flex: 1; font-size: 11pt; white-space: nowrap;') }}</div>{% endfor %}</div>
+  </div>
+{%- elif k == 'emoji' %}
+  <div class="cols2">
+  {%- for col in [g.items[:6], g.items[6:]] %}{% set off = loop.index0 * 6 %}
+    <div class="rows">{% for pair in col %}<div class="row" style="gap: 8pt;"><div class="n">{{ off + loop.index }}</div>
+      <div style="flex: none; display: flex; gap: 4pt; align-items: center;">{% for ic in pair %}<img src="{{ art['icon:' ~ ic] }}" style="height: {{ emoji_h }}in; width: {{ emoji_h }}in; object-fit: contain;">{% if not loop.last %}<span style="color: var(--accent); font-weight: 600; font-size: 14pt;">+</span>{% endif %}{% endfor %}</div>
+      <div class="a"></div></div>{% endfor %}</div>
+  {%- endfor %}
+  </div>
+{%- elif k == 'silhouette' %}
+  <div style="flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(3, 1fr); gap: 10pt 14pt; min-height: 0;">
+  {%- for ic in g.items %}
+    <div class="tintbox" style="display: flex; flex-direction: column; align-items: center; padding: 7pt 9pt 7pt; min-height: 0; position: relative;">
+      <div class="n" style="position: absolute; left: 7pt; top: 7pt; background: #fff;">{{ loop.index }}</div>
+      <img src="{{ art['sil:' ~ theme.key ~ ':' ~ ic] }}" style="flex: 1; min-height: 0; max-width: 80%; object-fit: contain; margin: 10pt 0 6pt;">
+      <i style="width: 100%; border-bottom: 1pt solid var(--accent); height: 16pt; flex: none; display: block;"></i>
+    </div>
+  {%- endfor %}
+  </div>
+{%- elif k == 'wordsearch' %}
+  {%- set ws = search_of(g) %}
+  <div class="ws" style="grid-template-columns: repeat({{ ws.size }}, {{ ws_cell(ws.size) }}in); grid-auto-rows: {{ ws_cell(ws.size) }}in; font-size: {{ ws_font(ws.size) }}pt;">
+    {%- for row in ws.grid %}{% for ch in row %}<div>{{ ch }}</div>{% endfor %}{% endfor %}
+  </div>
+  <div class="tintbox" style="flex: 1; margin-top: 14pt; display: grid; grid-template-columns: repeat(4, 1fr); align-content: center; gap: 5pt 10pt;">
+    {%- for w in g.items %}<span style="font-size: 11pt; font-weight: 500; letter-spacing: .06em;">{{ w }}</span>{% endfor %}
+  </div>
+{%- elif k == 'write_grid' %}
+  <div class="tintbox" style="text-align: center; margin-bottom: 8pt; flex: none;">{{ e(g.options[0], '', 'font-size: 20pt; font-weight: 600; letter-spacing: .22em; color: var(--deep); white-space: nowrap;') }}</div>
+  <div class="cols3">{% for c in range(3) %}<div class="rows">{% for i in range(g.options[1] // 3) %}<div class="row"><div class="n">{{ c * (g.options[1] // 3) + loop.index }}</div><div class="a"></div></div>{% endfor %}</div>{% endfor %}</div>
+{%- elif k == 'az' %}
+  <div class="cols2">{% for half in ['ABCDEFGHIJKLM', 'NOPQRSTUVWXYZ'] %}<div class="rows">{% for ch in half %}<div class="row"><div class="n">{{ ch }}</div><div class="a"></div></div>{% endfor %}</div>{% endfor %}</div>
+{%- elif k == 'fields' %}
+  <div class="rows">
+  {%- for f in g.items %}
+    <div class="row">{{ e(f, 'q', 'flex: none; width: 36%; font-size: 11.5pt; font-weight: 500; color: var(--deep); white-space: nowrap; overflow: hidden;') }}<div class="a">{{ hand(g.sample[loop.index0] if g.sample else '') }}</div></div>
+  {%- endfor %}
+  </div>
+{%- elif k == 'story' %}
+  <div class="rows tintbox" style="padding: 4pt 20pt;">
+  {%- for verse in g.items %}
+    <div style="flex: 1 1 0; display: flex; align-items: center; gap: 12pt; border-bottom: {{ '0' if loop.last else '1pt solid #fff' }}; min-height: 0;">
+      <div class="n" style="background: #fff; margin: 0;">{{ loop.index }}</div>
+      <div class="ed" data-ph="{{ plain_cues(verse) }}" style="flex: 1; font-size: {{ story_size }}pt; line-height: 1.38;">{% for part, cue in cues(verse) %}{% if cue %}<b style="color: var(--accent); letter-spacing: .08em; font-weight: 600;">{{ part }}</b>{% else %}{{ part }}{% endif %}{% endfor %}</div>
+    </div>
+  {%- endfor %}
+  </div>
+{%- elif k == 'points' %}
+  <div class="cols2">{% for half in [g.items[:10], g.items[10:]] %}<div class="rows">{% for item, pts in half %}<div class="row" style="align-items: center; padding-bottom: 0;"><i style="flex: none; width: 11pt; height: 11pt; border: 1pt solid var(--accent); border-radius: 2.5pt;"></i>{{ e(item, '', 'flex: 1; font-size: 10.5pt; white-space: nowrap; overflow: hidden;') }}<span class="pill" style="padding: 1pt 7pt; font-size: 10pt;">{{ pts }}</span></div>{% endfor %}</div>{% endfor %}</div>
+  <div class="tintbox" style="margin-top: 12pt; display: flex; justify-content: flex-end; align-items: center; gap: 10pt; flex: none;"><span class="lab" style="font-size: 10.5pt;">Total points</span><i style="width: 1.4in; height: 22pt; background: #fff; border-radius: 6pt; display: block;"></i></div>
+{%- elif k == 'price' %}
+  <div class="rows">
+  {%- for q in g.items %}
+    <div class="row"><div class="n">{{ loop.index }}</div>{{ e(q, 'q', 'flex: none; width: 60%; font-size: 11pt; white-space: nowrap; overflow: hidden;') }}<span style="font-weight: 600; color: var(--deep);">$</span><div class="a"></div></div>
+  {%- endfor %}
+  </div>
+  <div class="tintbox" style="margin-top: 12pt; display: flex; justify-content: flex-end; align-items: center; gap: 10pt; flex: none;"><span class="lab" style="font-size: 10.5pt;">Your total $</span><i style="width: 1.4in; height: 22pt; background: #fff; border-radius: 6pt; display: block;"></i></div>
+{%- elif k == 'numbered_lines' %}
+  <div class="cols2">{% for c in range(2) %}<div class="rows">{% for i in range(g.options[0] // 2) %}<div class="row"><div class="n">{{ c * (g.options[0] // 2) + loop.index }}</div><div class="a"></div></div>{% endfor %}</div>{% endfor %}</div>
+{%- elif k == 'checklist' %}
+  <div class="rows">
+  {%- for q in g.items %}
+    <div class="row" style="align-items: center; padding-bottom: 0;"><i style="flex: none; width: 14pt; height: 14pt; border: 1.1pt solid var(--accent); border-radius: 3pt;"></i>{{ e(q, '', 'flex: 1; font-size: 11.5pt; white-space: nowrap; overflow: hidden;') }}</div>
+  {%- endfor %}
+  </div>
+{%- elif k == 'charades' %}
+  <div class="pieces" style="grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(4, 1fr);">
+  {%- for q in g.items[p.part * 12:(p.part + 1) * 12] %}
+    <div class="piece" style="background: #{{ theme.tints[loop.index0 % 3] }};"><img src="{{ art[theme.key ~ ':' ~ theme.motifs[loop.index0 % 12]] }}" style="height: .55in; max-width: 1.1in; object-fit: contain; margin-bottom: 6pt;">{{ e(q, '', 'font-size: 12pt; line-height: 1.3; font-weight: 500;') }}</div>
+  {%- endfor %}
+  </div>
+{%- elif k == 'slips' %}
+  <div class="pieces" style="grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(4, 1fr);">
+  {%- for i in range(8) %}
+    <div class="piece slip" style="align-items: stretch; text-align: left; padding: 9pt 16pt;">
+      <div style="display: flex; justify-content: space-between; align-items: center;"><div class="pt">{{ g.title }}</div><img src="{{ art[theme.key ~ ':' ~ theme.motifs[(g.motif + i) % 12]] }}" style="height: .5in; width: .6in; object-fit: contain;"></div>
+      <div style="flex: 1; display: flex; flex-direction: column; justify-content: space-evenly;">{% for lab in g.options %}<div style="display: flex; gap: 6pt; align-items: flex-end;"><span class="lab" style="flex: none;">{{ lab }}</span><i class="uline" style="flex: 1;"></i></div>{% if loop.first and g.key in ('tip-jar', 'diaper-notes', 'open-when') %}<i class="uline"></i>{% endif %}{% endfor %}</div>
+    </div>
+  {%- endfor %}
+  </div>
+{%- elif k == 'tickets' %}
+  <div class="pieces" style="grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(5, 1fr);">
+  {%- for i in range(10) %}
+    <div class="piece" style="flex-direction: row; gap: 12pt; justify-content: flex-start; padding-left: 16pt; background: #{{ theme.tints[i % 3] }};"><img src="{{ art[theme.key ~ ':' ~ theme.motifs[(g.motif + i) % 12]] }}" style="height: .75in; width: .85in; object-fit: contain;">
+      <div style="flex: 1; text-align: left;"><div class="pt" style="font-size: 16pt;">{{ g.title }}</div><div style="display: flex; gap: 6pt; align-items: flex-end; margin-top: 4pt;"><span class="lab">Name</span><i class="uline" style="flex: 1;"></i></div></div></div>
+  {%- endfor %}
+  </div>
+{%- elif k == 'pins' %}
+  <div class="pieces" style="grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(4, 1fr);">
+  {%- for i in range(12) %}
+    <div class="piece" style="border: 0;"><div style="width: {{ pin_d }}in; height: {{ pin_d }}in; border-radius: 50%; border: 1pt dashed #BDB6AF; background: #{{ theme.tints[i % 3] }}; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+      <img src="{{ art[theme.key ~ ':' ~ theme.motifs[(g.motif + i) % 12]] }}" style="height: .5in; max-width: .9in; object-fit: contain;"><div class="pt" style="font-size: 13pt;">Don't say</div><div style="font-size: 13pt; font-weight: 600; letter-spacing: .3em; color: var(--deep);">{{ copy.dont_say }}</div></div></div>
+  {%- endfor %}
+  </div>
+{%- elif k == 'question_cards' %}
+  <div class="pieces" style="grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(4, 1fr);">
+  {%- for q in g.items %}
+    <div class="piece" style="background: #{{ theme.tints[loop.index0 % 3] }};"><img src="{{ art[theme.key ~ ':' ~ theme.motifs[loop.index0 % 12]] }}" style="height: .5in; max-width: 1in; object-fit: contain; margin-bottom: 5pt;">{{ e(q, '', 'font-size: 11.5pt; line-height: 1.3;') }}</div>
+  {%- endfor %}
+  </div>
+{%- elif k == 'letter' %}
+  <div class="tintbox" style="flex: 1; display: flex; flex-direction: column; padding: 12pt 20pt;">
+    <div class="big" style="font-size: 18pt; line-height: 1.6;">{{ copy.letter_to }}</div>
+    <div class="rows">{% for i in range(14) %}<div class="row" style="border-bottom: 1.2pt solid #fff;"><div class="a"></div></div>{% endfor %}</div>
+    <div style="display: flex; justify-content: flex-end; gap: 8pt; align-items: flex-end; margin-top: 8pt;"><span class="big" style="font-size: 15pt; line-height: 1.5;">With love,</span><i style="width: 2.4in; border-bottom: 1.2pt solid #fff; height: 18pt; display: block;"></i></div>
+  </div>
+{%- elif k == 'fillin' %}
+  <div class="tintbox" style="padding: 6pt 16pt; flex: none;"><div class="lab" style="margin-bottom: 2pt;">Your words</div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0 14pt;">{% for w in g.items %}<div class="row" style="border-color: #fff; height: {{ fill_row }}in; flex: none;"><div class="n" style="background: #fff;">{{ loop.index }}</div>{{ e(w, '', 'flex: none; font-size: 10pt; color: var(--muted); white-space: nowrap;') }}<div class="a"></div></div>{% endfor %}</div></div>
+  {{ e(fill_story(g.options[0]), 'fillstory', 'flex: 1; margin-top: 14pt; font-size: ' ~ story_fill_size ~ 'pt; line-height: 2.45; overflow: hidden;') }}
+{%- elif k == 'draw' %}
+  <div class="tintbox" style="flex: 1; position: relative; border: 1.2pt dashed var(--accent);">
+    <img src="{{ art[theme.key ~ ':' ~ theme.motifs[1]] }}" style="position: absolute; left: 12pt; bottom: 12pt; height: .8in; max-width: 1.2in; object-fit: contain;">
+    <img src="{{ art[theme.key ~ ':' ~ theme.motifs[7]] }}" style="position: absolute; right: 12pt; bottom: 12pt; height: .8in; max-width: 1.2in; object-fit: contain;">
+  </div>
+  <div style="display: flex; gap: 18pt; margin-top: 12pt; flex: none;">{% for lab in ('Artist', 'Score') %}<div style="flex: 1; display: flex; gap: 6pt; align-items: flex-end;"><span class="lab">{{ lab }}</span><i class="uline" style="flex: 1;"></i></div>{% endfor %}</div>
+{%- elif k == 'tasting' %}
+  <div class="rows">{% for i in range(g.options[0]) %}<div class="row"><div class="n">{{ loop.index }}</div><span class="lab" style="flex: none; font-size: 9pt;">{{ g.options[1] if g.options|length > 1 else 'Jar' }} {{ loop.index }}</span><div class="a"></div></div>{% endfor %}</div>
+{%- elif k == 'two_columns' %}
+  <div class="cols2">{% for lab in g.options[:2] %}<div class="rows"><div class="lab" style="flex: none; padding: 4pt 8pt; background: var(--tint); border-radius: 4pt; margin-bottom: 2pt;">{{ lab }}</div>{% for i in range(g.options[2]) %}<div class="row"><div class="n">{{ loop.index }}</div><div class="a"></div></div>{% endfor %}</div>{% endfor %}</div>
+{%- elif k == 'seek' %}
+  <div style="flex: 1; position: relative; border-radius: 9pt; background: var(--tint); min-height: 0;">
+    {%- for icon, x, y, s, rot in seek_layout(g) %}<img src="{{ art['icon:' ~ icon] }}" style="position: absolute; left: {{ (x - s / 2) * 100 }}%; top: {{ (y - s / 2) * 100 }}%; width: {{ s * 100 }}%; height: {{ s * 100 }}%; object-fit: contain; transform: rotate({{ rot }}deg);">{% endfor %}
+  </div>
+  <div style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 10pt; margin-top: 10pt; flex: none;">
+    {%- for icon, cnt in g.items %}<div style="display: flex; flex-direction: column; align-items: center; gap: 3pt;"><img src="{{ art['icon:' ~ icon] }}" style="height: .5in; width: .7in; object-fit: contain;"><i style="width: .7in; border-bottom: 1pt solid var(--accent); height: 16pt; display: block;"></i></div>{% endfor %}
+  </div>
+{%- elif k == 'photos' %}
+  {%- set nph = g.options[0] %}
+  <div style="flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat({{ nph // 3 }}, 1fr); gap: 12pt 16pt; min-height: 0;">
+  {%- for i in range(nph) %}
+    <div style="display: flex; flex-direction: column; gap: 5pt; min-height: 0;">
+      <div style="flex: 1; border-radius: 8pt; background: var(--tint); border: 1pt dashed var(--accent); display: flex; align-items: center; justify-content: center; min-height: 0; position: relative;">
+        <div class="n" style="position: absolute; left: 6pt; top: 6pt; background: #fff;">{{ i + 1 }}</div>
+        <span class="lab" style="opacity: .7;">Photo {{ i + 1 }}</span></div>
+      <div style="display: flex; gap: 6pt; align-items: flex-end; flex: none;"><span class="lab" style="font-size: 9pt;">{{ g.options[1] }}</span><i class="uline" style="flex: 1;"></i></div>
+    </div>
+  {%- endfor %}
+  </div>
+{%- elif k == 'bingo_picture' %}
+  <div style="flex: 1; display: grid; grid-template-columns: 1fr 1fr; align-content: space-between; justify-items: center; gap: 0 .3in;">
+  {%- for card in picture_cards[p.part * 4:p.part * 4 + 4] %}
+    <div style="width: {{ pb_w }}in;">
+      <div style="display: flex; justify-content: center; align-items: flex-end; margin-bottom: 3pt;"><span class="lab">Card {{ p.part * 4 + loop.index }}</span></div>
+      <div class="bingo" style="grid-template-rows: .36in repeat(5, {{ pb_cell }}in);">
+        {%- for ch in 'BINGO' %}<div class="hd">{{ ch }}</div>{% endfor %}
+        {%- for cell in card %}{% if cell %}<div><img src="{{ art['icon:' ~ cell] }}"></div>{% else %}<div class="free"><img src="{{ art[theme.key ~ ':' ~ theme.motifs[g.motif]] }}"><span>FREE</span></div>{% endif %}{% endfor %}
+      </div>
+    </div>
+  {%- endfor %}
+  </div>
+{%- elif k == 'bingo_words' %}
+  {%- set card = word_cards[p.part] %}
+  <div style="flex: 1; display: flex; flex-direction: column;">
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 6pt;"><span class="lab">Card {{ p.part + 1 }} of {{ word_card_count }}</span><span class="lab">Five in a row wins</span></div>
+    <div class="bingo" style="flex: 1; grid-template-rows: .5in repeat(5, 1fr);">
+      {%- for ch in 'BINGO' %}<div class="hd" style="font-size: 24pt;">{{ ch }}</div>{% endfor %}
+      {%- for cell in card %}{% if cell %}<div style="font-size: 13pt; padding: 4pt;">{{ cell }}</div>{% else %}<div class="free"><img src="{{ art[theme.key ~ ':' ~ theme.motifs[g.motif]] }}"><span>FREE</span></div>{% endif %}{% endfor %}
+    </div>
+  </div>
+{%- elif k == 'bingo_guest' %}
+  <div class="bingo" style="flex: 1; grid-template-rows: .46in repeat(5, 1fr);">
+    {%- for ch in 'BINGO' %}<div class="hd" style="font-size: 22pt;">{{ ch }}</div>{% endfor %}
+    {%- for i in range(25) %}{% if i == 12 %}<div class="free"><img src="{{ art[theme.key ~ ':' ~ theme.motifs[g.motif]] }}"><span>FREE</span></div>{% else %}{% set q = g.items[i if i < 12 else i - 1] %}<div style="flex-direction: column; justify-content: space-between; padding: 6pt 5pt 5pt;">{{ e(q, '', 'font-size: 10pt; line-height: 1.22;') }}<i style="width: 85%; border-bottom: .8pt solid var(--line); height: 10pt; display: block;"></i></div>{% endif %}{% endfor %}
+  </div>
+{%- elif k == 'bingo_gift' %}
+  <div class="bingo" style="flex: 1; grid-template-rows: .46in repeat(5, 1fr);">
+    {%- for ch in 'BINGO' %}<div class="hd" style="font-size: 22pt;">{{ ch }}</div>{% endfor %}
+    {%- for i in range(25) %}{% if i == 12 %}<div class="free"><img src="{{ art[theme.key ~ ':' ~ theme.motifs[g.motif]] }}"><span>FREE</span></div>{% else %}<div></div>{% endif %}{% endfor %}
+  </div>
+{%- endif %}
+</div>
+{{ foot(n) }}
+
+{%- elif p.kind == 'sign' %}
+{%- set s = signs[p.part] %}
+<div class="trim framed" style="left: {{ (paper.w - sign_w) / 2 }}in; top: {{ (paper.h - sign_h) / 2 }}in; width: {{ sign_w }}in; height: {{ sign_h }}in;">
+  <div class="sign-in">
+    <img src="{{ art[theme.key ~ ':' ~ theme.motifs[s.motif]] }}" style="margin-top: 2.55in; height: 1.55in; max-width: 2.6in; object-fit: contain;">
+    {{ e(s.title, '', 'font-family: Script; color: var(--accent); font-size: ' ~ sign_font(s.title, 44) ~ 'pt; line-height: 1.95; white-space: nowrap; margin-top: 8pt;') }}
+    <div class="rule" style="width: 1.6in; margin: 14pt 0 16pt;"></div>
+    {%- for line in s.lines %}{{ e(line, '', 'font-size: 15pt; color: var(--deep); letter-spacing: .08em; white-space: nowrap; line-height: 1.6;') }}{% endfor %}
+  </div>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: .12in; text-align: center; font-size: 8pt; color: var(--muted); letter-spacing: .1em;">8 x 10 in sign &nbsp;·&nbsp; trim on the gray line</div>
+
+{%- elif p.kind == 'sign57' %}
+<div class="cards">
+  {%- for s in signs[p.part * 2:p.part * 2 + 2] %}
+  <div class="card" style="--tint: #{{ theme.tints[(p.part * 2 + loop.index0) % 7] }};"><div class="bg" style="opacity: .35;"></div>
+    {{ cropmarks() }}
+    <div class="sign-in" style="justify-content: center;">
+      <div class="spr"><img src="{{ art[theme.key ~ ':header'] }}"></div>
+      <img src="{{ art[theme.key ~ ':' ~ theme.motifs[s.motif]] }}" style="height: .9in; max-width: 1.6in; object-fit: contain; margin-top: .5in;">
+      {{ e(s.title, '', 'font-family: Script; color: var(--accent); font-size: ' ~ sign_font(s.title, 30) ~ 'pt; line-height: 1.95; white-space: nowrap; margin-top: 0;') }}
+      <div class="rule" style="width: 1.1in; margin: 6pt 0 7pt;"></div>
+      {%- for line in s.lines %}{{ e(line, '', 'font-size: 11pt; color: var(--deep); letter-spacing: .08em; white-space: nowrap; line-height: 1.5;') }}{% endfor %}
+    </div>
+  </div>
+  {%- endfor %}
+</div>
+
+{%- elif p.kind == 'key' %}
+{{ frame('For the host', 'Answer Keys', 'Page ' ~ (p.part + 1) ~ ' of ' ~ key_pages ~ '. Keep this page out of sight!', (p.part * 4 + 2) % 12) }}
+<div class="body up">
+{%- if p.part < key_pages - 1 %}
+  <div style="flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 14pt 18pt; min-height: 0;">
+  {%- for kg in list_keys[p.part * 4:p.part * 4 + 4] %}
+    <div class="tintbox" style="background: #{{ theme.tints[loop.index0] }}; overflow: hidden; padding: 9pt 13pt; display: flex; flex-direction: column;">
+      <a href="#p-{{ first_page(kg.key) }}" style="font-size: 12.5pt; font-weight: 600; color: var(--deep);">{{ kg.title }}</a>
+      <table class="keys" style="margin-top: 4pt;">{% for ans in key_answers(kg) %}<tr><td class="kn">{{ loop.index }}</td><td>{{ ans }}</td></tr>{% endfor %}</table>
+    </div>
+  {%- endfor %}
+  {%- for i in range(4 - list_keys[p.part * 4:p.part * 4 + 4]|length) %}
+    <div class="tintbox" style="background: #{{ theme.tints[4 + i] }}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10pt;">
+      <img src="{{ art[theme.key ~ ':' ~ theme.motifs[(i * 5 + 3) % 12]] }}" style="height: 1.3in; max-width: 2in; object-fit: contain;">
+      <div class="big" style="font-size: 18pt; line-height: 1.5;">Have fun!</div></div>
+  {%- endfor %}
+  </div>
+{%- else %}
+  <div style="flex: 1; display: flex; flex-direction: column; justify-content: space-around; align-items: center;">
+  {%- for sg in searches %}{% set ws = search_of(sg) %}
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 6pt;">
+      <a href="#p-{{ first_page(sg.key) }}" style="font-size: 12.5pt; font-weight: 600; color: var(--deep);">{{ sg.title }}</a>
+      <div class="ws" style="grid-template-columns: repeat({{ ws.size }}, {{ key_cell }}in); grid-auto-rows: {{ key_cell }}in; font-size: 9pt;">
+        {%- for row in ws.grid %}{% set r = loop.index0 %}{% for ch in row %}<div class="{{ 'hit' if (r, loop.index0) in ws.cells else '' }}">{{ ch }}</div>{% endfor %}{% endfor %}
+      </div>
+    </div>
+  {%- endfor %}
+  </div>
+{%- endif %}
+</div>
+{{ foot(n) }}
+{%- endif %}
+</div></div>
+</section>
+{%- endfor %}
+<script>
+window.zvCheck = () => {
+  const errors = [];
+  document.querySelectorAll('.page').forEach(page => {
+    const key = page.dataset.key;
+    page.querySelectorAll('.body, .ed, .tintbox, .piece, .card .in, .hand').forEach(el => {
+      if (el.scrollHeight > el.clientHeight + 2) errors.push(`${key}: "${(el.dataset.ph || el.className).slice(0, 34)}" is ${el.scrollHeight - el.clientHeight}px too tall`);
+    });
+    page.querySelectorAll('.ed, .lab, .foot, table.keys td, .pill, .hand').forEach(el => {
+      if (el.scrollWidth > el.clientWidth + 1) errors.push(`${key}: "${el.textContent.trim().slice(0, 40)}" is too wide`);
+    });
+    const pr = page.getBoundingClientRect();
+    page.querySelectorAll('.body, .card, .trim').forEach(b => {
+      const r = b.getBoundingClientRect();
+      if (r.bottom > pr.bottom - 9 || r.top < pr.top + 9 || r.left < pr.left + 9 || r.right > pr.right - 9) errors.push(`${key}: a block is too close to the page edge`);
+    });
+  });
+  return { errors: errors.concat(window.zvClip()) };
+};
+/* every glyph visible (owner, Dec 3): no text is cut by an overflow-hidden box (names, descenders) and no later
+   element (the next table row's fill, a picture) is painted over a line's descender zone */
+window.zvClip = () => {
+  const errors = [];
+  const ctx = document.createElement('canvas').getContext('2d');
+  const visible = el => { for (let a = el; a && a !== document.body; a = a.parentElement) {
+    const cs = getComputedStyle(a); if (cs.visibility === 'hidden' || cs.display === 'none' || parseFloat(cs.opacity) < 0.2) return false; }
+    return true; };
+  document.querySelectorAll('.page').forEach(page => {
+    const key = page.dataset.key;
+    page.scrollIntoView();
+    const walker = document.createTreeWalker(page, NodeFilter.SHOW_TEXT);
+    const seen = new Set();
+    for (let t = walker.nextNode(); t; t = walker.nextNode()) {
+      const el = t.parentElement;
+      if (!t.textContent.trim() || !el || el.closest('.mk, svg') || !visible(el)) continue;
+      const range = document.createRange(); range.selectNodeContents(t);
+      const cs0 = getComputedStyle(el);
+      ctx.font = `${cs0.fontStyle} ${cs0.fontWeight} ${cs0.fontSize} ${cs0.fontFamily}`;
+      const m = ctx.measureText(t.textContent.trim());
+      const zoom = el.currentCSSZoom || 1;
+      for (const r of range.getClientRects()) {
+        if (r.width < 1 || r.height < 1) continue;
+        // the ink, not the font box: the baseline sits fontBoundingBoxAscent below the box top
+        const base = r.top + m.fontBoundingBoxAscent * zoom * r.height / ((m.fontBoundingBoxAscent + m.fontBoundingBoxDescent) * zoom || 1);
+        const inkTop = base - m.actualBoundingBoxAscent * zoom, inkBottom = base + m.actualBoundingBoxDescent * zoom;
+        let cut = '';
+        for (let a = el; a && a !== page; a = a.parentElement) {
+          const cs = getComputedStyle(a);
+          if (cs.overflowX === 'visible' && cs.overflowY === 'visible') continue;
+          const b = a.getBoundingClientRect();
+          if (r.left < b.left - 1 || r.right > b.right + 1) cut = 'cut off at the side';
+          else if (inkTop < b.top - 0.5 || inkBottom > b.bottom + 0.5) cut = 'cut off at the top or bottom';
+          if (cut) break;
+        }
+        if (!cut) {
+          const y = Math.min(inkBottom - 0.5, r.bottom - 0.5);       // the lowest ink (descenders)
+          for (const fx of [0.2, 0.5, 0.8]) {
+            const hit = document.elementFromPoint(r.left + r.width * fx, y);
+            if (!hit || el.contains(hit) || hit.contains(el)) continue;
+            // only something with ink covers: a fill, a picture or a border (another text's empty box does not)
+            for (let h = hit; h && !h.contains(el); h = h.parentElement) {
+              const cs = getComputedStyle(h);
+              const fill = cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent';
+              if (fill || cs.backgroundImage !== 'none' || h.tagName === 'IMG') { cut = 'painted over by ' + (h.className || h.tagName); break; }
+            }
+            if (cut) break;
+          }
+        }
+        const msg = `${key}: "${t.textContent.trim().slice(0, 30)}" ${cut}`;
+        if (cut && !seen.has(msg)) { seen.add(msg); errors.push(msg); }
+      }
+    }
+  });
+  window.scrollTo(0, 0);
+  return errors;
+};
+window.zvFields = () => {
+  const out = [];
+  document.querySelectorAll('.page').forEach((page, i) => {
+    const pr = page.getBoundingClientRect();
+    page.querySelectorAll('.ed').forEach(el => {
+      const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+      out.push({page: i, x: (r.left - pr.left) / 96, y: (r.top - pr.top) / 96, w: r.width / 96, h: r.height / 96,
+        text: el.dataset.ph || '', family: cs.fontFamily, size: parseFloat(cs.fontSize) * 0.75 * (el.currentCSSZoom || 1),
+        weight: cs.fontWeight, italic: cs.fontStyle === 'italic', align: cs.textAlign,
+        line: cs.lineHeight === 'normal' ? 0 : parseFloat(cs.lineHeight) * 0.75 * (el.currentCSSZoom || 1), rotate: 0, color: cs.color});
+    });
+  });
+  return out;
+};
+</script>
+</body>
+</html>

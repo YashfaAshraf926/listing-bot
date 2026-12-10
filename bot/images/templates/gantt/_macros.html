@@ -1,0 +1,5 @@
+{#- Headline with one highlighted word (slot data "mark"), and pill badges. -#}
+{% macro headline(s, d, size, bg) -%}
+<h1 class="hl" data-headline data-bg="{{ bg }}" style="font-size: {{ size }}px">{% set parts = s.headline.split(d.mark, 1) %}{{ parts[0] }}<mark>{{ d.mark }}</mark>{{ parts[1] if parts | length > 1 else "" }}</h1>
+{%- endmacro %}
+{% macro pills(items) -%}{% for p in items %}<span class="pill"><i>&#10003;</i>{{ p }}</span>{% endfor %}{%- endmacro %}

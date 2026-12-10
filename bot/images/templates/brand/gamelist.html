@@ -1,0 +1,27 @@
+{% extends "brand/_base.html" %}
+{#- 11 GAME LIST: title block; one paper card filling the stage with every game name, grouped by type in columns
+    (d.columns = ((group title, count, (names...)), ...) per column); d.top / d.bottom: the card's edges (px). -#}
+{% block style %}
+.card { position: absolute; left: var(--m); right: var(--m); top: {{ d.top }}px; bottom: {{ d.bottom }}px; z-index: 1;
+  background: rgba(253, 251, 247, .97); border-radius: 30px; padding: 40px 46px 34px;
+  box-shadow: 0 0 0 2px var(--gold), 0 0 0 9px rgba(253, 251, 247, .97), 0 0 0 10.5px var(--line), 0 30px 46px -22px rgba(40,30,20,.45);
+  display: grid; grid-template-columns: repeat({{ d.columns | length }}, 1fr); column-gap: 44px; }
+.gcol { display: flex; flex-direction: column; gap: {{ d.group_gap | default(26) }}px; }
+.grp h3 { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-family: "Display"; font-weight: 700;
+  font-size: 30px; line-height: 1.1; color: var(--deep); padding-bottom: 8px; border-bottom: 2px solid var(--gold); margin-bottom: 8px; }
+.grp h3 span { font-family: "Sans"; font-weight: 700; font-size: 22px; letter-spacing: 2px; color: var(--gold); white-space: nowrap; }
+.grp li { list-style: none; position: relative; padding-left: 22px; font-weight: 500; font-size: {{ d.name_px | default(24) }}px;
+  line-height: 1.28; padding-top: 4px; padding-bottom: 4px; color: var(--ink); }
+.grp li::before { content: ""; position: absolute; left: 2px; top: .62em; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); }
+{% endblock %}
+{% block body %}
+<div class="card">
+{%- for col in d.columns %}
+  <div class="gcol">
+  {%- for title, count, names in col %}
+    <div class="grp"><h3>{{ title }}<span>{{ count }}</span></h3><ul>{% for n in names %}<li>{{ n }}</li>{% endfor %}</ul></div>
+  {%- endfor %}
+  </div>
+{%- endfor %}
+</div>
+{% endblock %}

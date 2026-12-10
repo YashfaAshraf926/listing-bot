@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+{#- Cute Desk Calendar 2027: all 82 pages of one paper size (deskcal_content.pages) in one of three modes: blank
+    (the print file), sample (typed plans, for the listing images) and slides (the Google Slides background: each
+    editable field (.ed) is laid out with its text, measured, then hidden so the deck puts a real text box there).
+    3 styles: Full Illustrated (the painting large on the month's pastel, the grid on white below), Minimal Line
+    (white paper, a small painting, hairline grid) and Floral Border (the painting framing a white panel from two
+    corners). Pinyon Script month names + Jost dates. Geometry comes from deskcal.numbers (inches, pt), so US
+    Letter, A4, 5x7 and 4x6 share one layout. zvCheck (bottom) reports any text that overflows its box. -#}
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ title }}</title>
+<style>
+@font-face { font-family: "Script"; src: url("{{ fonts }}/{{ font_files.script.regular }}"); }
+@font-face { font-family: "Sans"; src: url("{{ fonts }}/{{ font_files.sans.regular }}"); font-weight: 400; }
+@font-face { font-family: "Sans"; src: url("{{ fonts }}/{{ font_files.sans.medium }}"); font-weight: 500; }
+@font-face { font-family: "Sans"; src: url("{{ fonts }}/{{ font_files.sans.semibold }}"); font-weight: 600; }
+@page { size: {{ paper.w }}in {{ paper.h }}in; margin: 0; }
+:root { --ink: #{{ c.ink }}; --muted: #{{ c.muted }}; --white: #{{ c.white }}; --line: #{{ c.line }}; --m: {{ g.m }}in; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-family: "Sans"; color: var(--ink); }
+.page { position: relative; width: {{ paper.w }}in; height: {{ paper.h }}in; overflow: hidden; page-break-after: always;
+  background: var(--white); }
+.mk { position: absolute; left: 2pt; top: 2pt; font-size: 1pt; color: transparent; white-space: nowrap; }
+.ed { white-space: pre-line; overflow: hidden; }
+{%- if mode == 'slides' %}
+.ed { -webkit-text-fill-color: transparent; }
+{%- endif %}
+img.art { position: absolute; object-fit: contain; mix-blend-mode: multiply; }
+.script { font-family: "Script"; font-weight: 400; line-height: 1; white-space: nowrap; }
+.kick { font-family: "Sans"; font-weight: 500; text-transform: uppercase; white-space: nowrap; }
+
+/* the month grid (shared by the 3 styles) */
+.grid { position: absolute; display: grid; grid-template-columns: repeat(7, 1fr); }
+.grid .dow { display: flex; align-items: center; justify-content: center; font-size: {{ g.dow }}pt; font-weight: 600;
+  letter-spacing: .12em; text-transform: uppercase; color: var(--deep); white-space: nowrap; overflow: hidden; }
+.grid .cell { position: relative; overflow: hidden; }
+.cell .n { position: absolute; left: {{ g.cell_pad }}pt; top: {{ g.cell_pad * 0.7 }}pt; font-size: {{ g.num }}pt; font-weight: 500;
+  line-height: 1; color: var(--ink); }
+.cell.we .n { color: var(--deep); }
+.cell .hol { position: absolute; left: {{ g.cell_pad }}pt; right: {{ g.cell_pad * 0.6 }}pt; top: {{ g.num + g.cell_pad * 1.2 }}pt;
+  font-size: {{ g.hol }}pt; line-height: 1.15; color: var(--deep); font-weight: 500; max-height: {{ g.hol * 2.4 }}pt; }
+.cell .hol.obs { color: var(--muted); font-weight: 400; }
+.cell .ev { position: absolute; left: {{ g.cell_pad }}pt; right: {{ g.cell_pad * 0.6 }}pt; bottom: {{ g.cell_pad * 0.6 }}pt;
+  height: {{ g.ev_h }}in; font-size: {{ g.ev }}pt; line-height: 1.15; color: var(--ink); }
+.cell .dot { position: absolute; left: {{ g.cell_pad * 0.45 }}pt; top: {{ g.cell_pad * 0.25 }}pt; width: {{ g.num * 1.75 }}pt;
+  height: {{ g.num * 1.75 }}pt; border-radius: 50%; background: var(--tint); }
+.cell .odot { position: absolute; left: {{ g.cell_pad + g.num * 0.45 }}pt; top: {{ g.num + g.cell_pad * 1.05 }}pt;
+  width: {{ g.num * 0.38 }}pt; height: {{ g.num * 0.38 }}pt; border-radius: 50%; background: var(--deep); opacity: .55; }
+.hlist { position: absolute; font-size: {{ g.list }}pt; line-height: 1.3; color: var(--muted); overflow: hidden; }
+.hlist b { color: var(--deep); font-weight: 600; }
+.hlist span { white-space: nowrap; }
+
+/* Full Illustrated */
+.full { background: var(--tint); }
+.full .grid { background: var(--white); border-radius: {{ g.radius }}pt; padding: {{ g.grid_pad }}pt; }
+.full .grid .cell { border-top: .6pt solid var(--line); }
+.full .grid .cell + .cell { border-left: .6pt solid var(--line); }
+.full .grid .cell.c0 { border-left: none; }
+/* Minimal Line */
+.minimal .grid { border-top: 1.3pt solid var(--deep); }
+.minimal .grid .cell { border-bottom: .5pt solid var(--line); border-right: .5pt solid var(--line); }
+.minimal .grid .cell.c6 { border-right: none; }
+.minimal .grid .dow { justify-content: flex-start; padding-left: {{ g.cell_pad }}pt; }
+/* Floral Border */
+.floral { background: var(--tint); }
+.floral .panel { position: absolute; background: var(--white); border-radius: {{ g.radius * 1.6 }}pt; }
+.floral .panel::after { content: ""; position: absolute; inset: {{ g.cell_pad * 0.8 }}pt; border: .7pt solid var(--deep);
+  border-radius: {{ g.radius * 1.2 }}pt; opacity: .35; }
+.floral .grid .cell { border-top: .6pt solid var(--line); }
+
+.lines { position: absolute; }
+.lines .rl { border-bottom: .6pt solid var(--line); }
+.box { position: absolute; border-radius: {{ g.radius }}pt; overflow: hidden; }
+</style>
+</head>
+<body>
+{%- macro f(val, ph, cls='', style='') -%}
+<div class="ed {{ cls }}" data-ph="{{ ph }}" style="{{ style }}">{% if mode == 'slides' %}{{ ph }}{% elif val %}{{ val }}{% endif %}</div>
+{%- endmacro -%}
+
+{%- macro grid(p, x, y, w, h) -%}
+{%- set rows = p.weeks | length %}
+{%- set head = g.dow * 2.3 / 72 %}
+<div class="grid" style="left: {{ x }}in; top: {{ y }}in; width: {{ w }}in; height: {{ h }}in;
+  grid-template-rows: {{ head }}in repeat({{ rows }}, 1fr);">
+  {%- for d in p.dows %}<div class="dow">{{ d }}</div>{% endfor %}
+  {%- for week in p.weeks %}{% set wi = loop.index0 %}{% for c in week %}
+  <div class="cell c{{ loop.index0 }}{% if c.weekend %} we{% endif %}">
+    {%- if c.day %}
+    {%- if paper.desk and c.holiday %}<div class="dot"></div>{% endif %}
+    <div class="n">{{ c.day }}</div>
+    {%- if not paper.desk and (c.holiday or c.observance) %}
+    {{ f(c.holiday or c.observance, c.holiday or c.observance, 'hol' ~ ('' if c.holiday else ' obs')) }}
+    {%- elif paper.desk and c.observance %}<div class="odot"></div>{% endif %}
+    {{ f(c.event, '', 'ev') }}
+    {%- endif %}
+  </div>
+  {%- endfor %}{% endfor %}
+</div>
+{%- endmacro -%}
+
+{%- macro hlist(p, x, y, w, h) -%}
+{%- if paper.desk and p.hols %}
+<div class="hlist" style="left: {{ x }}in; top: {{ y }}in; width: {{ w }}in; height: {{ h }}in;">
+  {%- for d, name, fed in p.hols %}<span>{% if fed %}<b>{{ d }}</b> {{ name }}{% else %}{{ d }} {{ name }}{% endif %}</span>{% if not loop.last %} &nbsp;·&nbsp; {% endif %}{% endfor %}
+</div>
+{%- endif %}
+{%- endmacro -%}
+
+{%- for p in pages %}
+<section class="page {{ p.style }}" id="p-{{ loop.index }}" data-key="{{ p.key }}" style="--tint: #{{ p.tint }}; --deep: #{{ p.deep }};">
+<span class="mk">{{ p.marker }}</span>
+
+{%- if p.kind == 'month' and p.style == 'full' %}
+{%- set a = p.art_box_full %}
+<img class="art" src="{{ art[p.art ~ '-tint'] }}" style="left: {{ a.x }}in; top: {{ a.y }}in; width: {{ a.w }}in; height: {{ a.h }}in;">
+<div style="position: absolute; left: var(--m); right: var(--m); top: {{ g.full_title_top }}in; height: {{ g.full_title_h }}in;
+  display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start;">
+  {{ f(year | string, year | string, 'kick', 'font-size: ' ~ g.year ~ 'pt; letter-spacing: .42em; color: var(--deep); line-height: 1.5;') }}
+  {{ f(p.name, p.name, 'script', 'font-size: ' ~ g.full_title ~ 'pt; color: var(--deep); line-height: 1.25; padding-right: 4pt;') }}
+</div>
+{{ grid(p, g.m, g.full_grid_top, paper.w - 2 * g.m, g.full_grid_h) }}
+{{ hlist(p, g.m, g.full_grid_top + g.full_grid_h + 0.06, paper.w - 2 * g.m, g.list_h) }}
+
+{%- elif p.kind == 'month' and p.style == 'minimal' %}
+{%- set a = p.art_box_min %}
+<img class="art" src="{{ art[p.art ~ '-white'] }}" style="left: {{ a.x }}in; top: {{ a.y }}in; width: {{ a.w }}in; height: {{ a.h }}in;">
+<div style="position: absolute; left: var(--m); top: {{ g.min_title_top }}in; width: {{ paper.w - 2 * g.m - a.w - 0.1 }}in;">
+  {{ f(p.name, p.name, 'kick', 'font-size: ' ~ g.min_title ~ 'pt; letter-spacing: .2em; color: var(--deep); font-weight: 500; line-height: 1.4;') }}
+  {{ f(year | string, year | string, 'script', 'font-size: ' ~ g.min_year ~ 'pt; color: var(--ink); line-height: 1.3; margin-top: ' ~ (g.min_year * 0.1) ~ 'pt;') }}
+</div>
+{{ grid(p, g.m, g.min_grid_top, paper.w - 2 * g.m, g.min_grid_h) }}
+{%- if paper.desk %}
+{{ hlist(p, g.m, g.min_grid_top + g.min_grid_h + 0.06, paper.w - 2 * g.m, g.list_h) }}
+{%- else %}
+<div class="lines" style="left: var(--m); right: var(--m); top: {{ g.min_notes_top }}in;">
+  <div class="kick" style="font-size: {{ g.dow }}pt; letter-spacing: .2em; color: var(--deep); font-weight: 600;">Notes</div>
+  {{ f(p.notes, 'Notes', '', 'position: absolute; left: 0; right: 0; top: ' ~ (g.dow * 1.6 / 72) ~ 'in; height: ' ~ (g.min_note_lines * g.note_lh) ~ 'in; font-size: ' ~ g.ev ~ 'pt; line-height: ' ~ g.note_lh ~ 'in;') }}
+  {%- for k in range(g.min_note_lines) %}<div class="rl" style="height: {{ g.note_lh }}in;{% if loop.first %} margin-top: {{ g.dow * 0.3 / 72 }}in;{% endif %}"></div>{% endfor %}
+</div>
+{%- endif %}
+
+{%- elif p.kind == 'month' and p.style == 'floral' %}
+{%- set a = p.art_box_floral %}
+<img class="art" src="{{ art[p.art ~ '-tint'] }}" style="left: {{ a.x }}in; top: {{ a.y }}in; width: {{ a.w }}in; height: {{ a.h }}in;">
+<img class="art" src="{{ art[p.art ~ '-tint'] }}" style="right: {{ a.x }}in; bottom: {{ a.y }}in; width: {{ a.w }}in; height: {{ a.h }}in; transform: rotate(180deg);">
+{%- set px, py, pw, ph = g.fl_x, g.fl_top, paper.w - 2 * g.fl_x, paper.h - g.fl_top - g.fl_bottom %}
+<div class="panel" style="left: {{ px }}in; top: {{ py }}in; width: {{ pw }}in; height: {{ ph }}in;"></div>
+<div style="position: absolute; left: {{ px }}in; width: {{ pw }}in; top: {{ py + g.fl_pad }}in; text-align: center;">
+  {{ f(p.name, p.name, 'script', 'font-size: ' ~ g.fl_title ~ 'pt; color: var(--deep); line-height: 1.25;') }}
+  {{ f(year | string, year | string, 'kick', 'font-size: ' ~ g.year ~ 'pt; letter-spacing: .42em; color: var(--deep); margin-top: ' ~ (g.year * 0.2) ~ 'pt; padding-left: .42em;') }}
+</div>
+{{ grid(p, px + g.fl_pad, g.fl_grid_top, pw - 2 * g.fl_pad, g.fl_grid_h) }}
+{{ hlist(p, px + g.fl_pad, g.fl_grid_top + g.fl_grid_h + 0.04, pw - 2 * g.fl_pad, g.list_h) }}
+
+{%- elif p.kind == 'cover' and p.style == 'full' %}
+{%- set a = p.art_box_full %}
+<div style="position: absolute; left: var(--m); right: var(--m); top: {{ g.cv_top }}in; text-align: center;">
+  <div class="kick" style="font-size: {{ g.cv_kick }}pt; letter-spacing: .38em; color: var(--deep); padding-left: .38em;">Desk Calendar</div>
+  {{ f(year | string, year | string, 'kick', 'font-size: ' ~ g.cv_year ~ 'pt; letter-spacing: .12em; color: var(--deep); line-height: 1.5; padding-left: .12em; margin-top: ' ~ (g.cv_kick * 0.6) ~ 'pt;') }}
+  {{ f('A year in bloom', 'A year in bloom', 'script', 'font-size: ' ~ g.cv_script ~ 'pt; color: var(--ink); line-height: 1.3;') }}
+</div>
+<img class="art" src="{{ art['cover-tint'] }}" style="left: {{ a.x }}in; top: {{ a.y }}in; width: {{ a.w }}in; height: {{ a.h }}in;">
+<div class="kick" style="position: absolute; left: 0; right: 0; bottom: {{ g.m * 0.75 }}in; text-align: center; font-size: {{ g.dow }}pt; letter-spacing: .3em; color: var(--deep);">{{ p.week_label }}</div>
+
+{%- elif p.kind == 'cover' and p.style == 'minimal' %}
+{%- set a = p.art_box_min %}
+<img class="art" src="{{ art['cover-white'] }}" style="left: {{ a.x }}in; top: {{ a.y }}in; width: {{ a.w }}in; height: {{ a.h }}in;">
+<div style="position: absolute; left: var(--m); right: var(--m); top: {{ a.y + a.h + g.cv_gap }}in; text-align: center;">
+  {{ f(year | string, year | string, 'kick', 'font-size: ' ~ g.cv_year ~ 'pt; letter-spacing: .3em; padding-left: .3em; color: var(--deep); line-height: 1.5;') }}
+  <div style="width: {{ g.rule }}in; height: .8pt; background: var(--deep); margin: {{ g.cv_kick * 0.8 }}pt auto;"></div>
+  <div class="kick" style="font-size: {{ g.cv_kick }}pt; letter-spacing: .5em; padding-left: .5em; color: var(--ink);">Calendar</div>
+</div>
+<div class="kick" style="position: absolute; left: 0; right: 0; bottom: {{ g.m * 0.75 }}in; text-align: center; font-size: {{ g.dow }}pt; letter-spacing: .3em; color: var(--muted);">{{ p.week_label }}</div>
+
+{%- elif p.kind == 'cover' and p.style == 'floral' %}
+{%- set a = p.art_box_floral %}
+<img class="art" src="{{ art['cover-tint'] }}" style="left: {{ a.x }}in; top: {{ a.y }}in; width: {{ a.w }}in; height: {{ a.h }}in;">
+<img class="art" src="{{ art['cover-tint'] }}" style="right: {{ a.x }}in; bottom: {{ a.y }}in; width: {{ a.w }}in; height: {{ a.h }}in; transform: rotate(180deg);">
+{%- set pw, ph = paper.w * 0.62, paper.h * 0.3 %}
+<div class="panel" style="left: {{ (paper.w - pw) / 2 }}in; top: {{ (paper.h - ph) / 2 }}in; width: {{ pw }}in; height: {{ ph }}in;"></div>
+<div style="position: absolute; left: {{ (paper.w - pw) / 2 }}in; width: {{ pw }}in; top: {{ (paper.h - ph) / 2 }}in; height: {{ ph }}in;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;">
+  {{ f('Calendar', 'Calendar', 'script', 'font-size: ' ~ g.cv_script * 1.25 ~ 'pt; color: var(--deep); line-height: 1.3;') }}
+  {{ f(year | string, year | string, 'kick', 'font-size: ' ~ g.cv_year * 0.8 ~ 'pt; letter-spacing: .3em; padding-left: .3em; color: var(--deep); line-height: 1.5;') }}
+  <div class="kick" style="font-size: {{ g.dow }}pt; letter-spacing: .3em; color: var(--muted); margin-top: {{ g.cv_kick }}pt;">{{ p.week_label }}</div>
+</div>
+
+{%- elif p.kind == 'yag' %}
+<div style="position: absolute; left: var(--m); right: var(--m); top: {{ g.m * 0.8 }}in; display: flex; align-items: baseline; justify-content: space-between;">
+  {{ f(year ~ ' at a Glance', year ~ ' at a Glance', 'script', 'font-size: ' ~ g.page_title ~ 'pt; color: #' ~ cover.deep ~ '; line-height: 1.3;') }}
+  <span class="kick" style="font-size: {{ g.dow }}pt; letter-spacing: .25em; color: var(--muted);">{{ p.week_label }}</span>
+</div>
+{%- for mm in p.minis %}
+<div class="box" style="left: {{ mm.x }}in; top: {{ mm.y }}in; width: {{ mm.w }}in; height: {{ mm.h }}in; background: #{{ mm.tint }};">
+  <div class="kick" style="position: absolute; left: 0; right: 0; top: {{ g.mini_pad }}in; text-align: center; font-size: {{ g.mini_name }}pt; letter-spacing: .2em; font-weight: 600; color: #{{ mm.deep }};">{{ mm.name }}</div>
+  <div style="position: absolute; left: {{ g.mini_pad }}in; right: {{ g.mini_pad }}in; top: {{ g.mini_pad + g.mini_name * 1.9 / 72 }}in; bottom: {{ g.mini_pad }}in;
+    display: grid; grid-template-columns: repeat(7, 1fr); grid-template-rows: repeat(7, 1fr); text-align: center; align-items: center; font-size: {{ g.mini_num }}pt;">
+    {%- for d in p.dows %}<div style="font-weight: 600; color: #{{ mm.deep }}; font-size: {{ g.mini_num * 0.85 }}pt;">{{ d[0] }}</div>{% endfor %}
+    {%- for week in mm.weeks %}{% for d, fed in week %}<div style="{% if fed %}color: #{{ mm.deep }}; font-weight: 600; text-decoration: underline; text-underline-offset: 1.5pt;{% endif %}">{{ d or '' }}</div>{% endfor %}{% endfor %}
+  </div>
+</div>
+{%- endfor %}
+<div class="kick" style="position: absolute; left: var(--m); right: var(--m); bottom: {{ g.m * 0.55 }}in; font-size: {{ g.list }}pt; letter-spacing: .12em; color: var(--muted); text-align: center; text-transform: none;">Underlined: US federal holidays</div>
+
+{%- elif p.kind == 'dates' %}
+<div style="position: absolute; left: var(--m); right: var(--m); top: {{ g.m * 0.8 }}in;">
+  {{ f('Important Dates', 'Important Dates', 'script', 'font-size: ' ~ g.page_title ~ 'pt; color: #' ~ cover.deep ~ '; line-height: 1.3;') }}
+</div>
+{%- for b in p.boxes %}
+<div class="box" style="left: {{ b.x }}in; top: {{ b.y }}in; width: {{ b.w }}in; height: {{ b.h }}in; border: .7pt solid #{{ b.deep }}40; background: var(--white);">
+  <div style="position: absolute; left: 0; right: 0; top: 0; height: {{ g.box_head }}in; background: #{{ b.tint }};"></div>
+  <div class="kick" style="position: absolute; left: {{ g.mini_pad }}in; top: {{ g.box_head / 2 - g.mini_name / 144 }}in; font-size: {{ g.mini_name }}pt; letter-spacing: .2em; font-weight: 600; color: #{{ b.deep }}; line-height: 1;">{{ b.name }}</div>
+  {{ f(b.text, '', '', 'position: absolute; left: ' ~ g.mini_pad ~ 'in; right: ' ~ g.mini_pad ~ 'in; top: ' ~ (g.box_head + 0.02) ~ 'in; height: ' ~ (b.lines * g.box_lh) ~ 'in; font-size: ' ~ g.ev ~ 'pt; line-height: ' ~ g.box_lh ~ 'in;') }}
+  {%- for k in range(b.lines) %}<div class="rl" style="position: absolute; left: {{ g.mini_pad }}in; right: {{ g.mini_pad }}in; top: {{ g.box_head + 0.02 + (k + 1) * g.box_lh }}in; border-bottom: .6pt solid var(--line);"></div>{% endfor %}
+</div>
+{%- endfor %}
+
+{%- elif p.kind == 'notes' %}
+<div style="position: absolute; left: var(--m); right: var(--m); top: {{ g.m * 0.8 }}in;">
+  {{ f('Notes', 'Notes', 'script', 'font-size: ' ~ g.page_title ~ 'pt; color: #' ~ cover.deep ~ '; line-height: 1.3;') }}
+</div>
+{%- set a = p.art_box_notes %}
+<img class="art" src="{{ art['cover-white'] }}" style="left: {{ a.x }}in; top: {{ a.y }}in; width: {{ a.w }}in; height: {{ a.h }}in;">
+<div class="lines" style="left: var(--m); right: var(--m); top: {{ g.notes_top }}in;">
+  {{ f('', '', '', 'position: absolute; left: 0; right: 0; top: 0; height: ' ~ (g.notes_lines * g.note_lh) ~ 'in; font-size: ' ~ g.ev ~ 'pt; line-height: ' ~ g.note_lh ~ 'in;') }}
+  {%- for k in range(g.notes_lines) %}<div class="rl" style="height: {{ g.note_lh }}in;"></div>{% endfor %}
+</div>
+{%- endif %}
+</section>
+{%- endfor %}
+<script>
+window.zvCheck = () => {
+  const errors = [];
+  document.querySelectorAll('.page').forEach(page => {
+    const key = page.dataset.key;
+    page.querySelectorAll('.ed, .hlist, .grid').forEach(el => {
+      if (el.scrollHeight > el.clientHeight + 1) errors.push(`${key}: "${(el.dataset.ph || el.className).slice(0, 30)}" is ${el.scrollHeight - el.clientHeight}px too tall`);
+    });
+    page.querySelectorAll('.script, .kick, .dow, .hlist span').forEach(el => {
+      if (el.scrollWidth > el.clientWidth + 1) errors.push(`${key}: "${el.textContent.trim().slice(0, 40)}" is too wide`);
+    });
+    const pr = page.getBoundingClientRect(), m = 0.18 * 96;
+    page.querySelectorAll('.grid, .ed, .hlist, .box, .lines').forEach(b => {
+      const r = b.getBoundingClientRect();
+      if (r.width && (r.left < pr.left + m || r.right > pr.right - m || r.top < pr.top + m || r.bottom > pr.bottom - m))
+        errors.push(`${key}: "${(b.dataset.ph || b.className).slice(0, 20)}" is too close to the page edge`);
+    });
+  });
+  return { errors };
+};
+window.zvFields = () => {
+  const out = [];
+  document.querySelectorAll('.page').forEach((page, i) => {
+    const pr = page.getBoundingClientRect();
+    page.querySelectorAll('.ed').forEach(el => {
+      const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+      out.push({page: i, x: (r.left - pr.left) / 96, y: (r.top - pr.top) / 96, w: r.width / 96, h: r.height / 96,
+        text: el.dataset.ph || '', family: cs.fontFamily, size: parseFloat(cs.fontSize) * 0.75,
+        weight: cs.fontWeight, italic: cs.fontStyle === 'italic', align: cs.textAlign,
+        line: cs.lineHeight === 'normal' ? 0 : parseFloat(cs.lineHeight) * 0.75, rotate: 0, color: cs.color,
+        upper: cs.textTransform === 'uppercase', spacing: parseFloat(cs.letterSpacing) || 0});
+    });
+  });
+  return out;
+};
+</script>
+</body>
+</html>

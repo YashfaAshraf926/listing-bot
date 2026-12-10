@@ -1,0 +1,24 @@
+{% extends "cursive/_base.html" %}
+{#- 02: sky-blue wash; a left-aligned headline with the owner's cat beside it; the writing rows of a
+    completed letter page, large, with the five steps of the method in rainbow circles beside the rows
+    they belong to (positions from the generator's row geometry). -#}
+{% block style %}
+body { background: #E6F1FB; }
+.head { left: 80px; right: auto; text-align: left; }
+.head .kicker { background: var(--blue); }
+.head .hl { font-size: 100px; }
+.crop { position: absolute; left: 80px; top: 300px; width: 930px; border-radius: 22px; overflow: hidden; background: #fff;
+  box-shadow: 0 30px 50px -26px rgba(30,60,110,.4); padding: 18px 20px; }
+.crop img { display: block; width: 100%; }
+.steps { position: absolute; left: 1050px; right: 50px; top: 318px; }
+.step { position: absolute; left: 0; right: 0; transform: translateY(-50%); display: flex; align-items: center; gap: 16px; }
+.step b { font-weight: 700; font-size: 33px; line-height: 1.12; color: var(--ink); }
+.step::before { content: ""; position: absolute; left: -34px; width: 28px; height: 4px; border-radius: 2px; background: var(--c); }
+{% endblock %}
+{% block body %}
+<div class="head"><div class="kicker">{{ s.kicker }}</div><h1 class="hl" data-headline data-bg="#E6F1FB">{{ s.headline }}</h1></div>
+<img class="art" src="{{ d.cat }}" alt="" style="left: 1240px; top: 36px; height: 236px">
+{% set h = 890 / r[d.render].aspect %}
+<div class="crop"><img src="{{ r[d.render].src }}"></div>
+<div class="steps">{% for text, y in d.labels %}{% set c = d.rainbow[loop.index0] %}<div class="step" style="top: {{ y * h }}px; --c: #{{ c }}"><span class="num" style="background: #{{ c }}">{{ loop.index }}</span><b>{{ text }}</b></div>{% endfor %}</div>
+{% endblock %}

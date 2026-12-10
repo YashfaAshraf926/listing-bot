@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+{#- Cursive Writing Worksheets: "Rainbow Copybook" design system (unique to this product).
+    Playwrite US Trad (school cursive: titles, model letters, practice) + Rubik (labels).
+    One color per section (header band, tile, baseline, A-Z bar); the owner's art on the cover,
+    section first pages, letter tiles (stickers), tracker and certificate. Writing rows stay plain:
+    4-line school ruling, light-gray dotted tracing (cursive_trace), dark solid model letters.
+    All sizes in pt; rows fill the page body exactly. -#}
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+@font-face { font-family: "Script"; src: url("{{ fonts }}/PlaywriteUSTrad-Regular.ttf"); font-weight: 400; }
+@font-face { font-family: "Pencil"; src: url("{{ fonts }}/PlaywriteUSTrad-ExtraLight.ttf"); font-weight: 400; }
+@font-face { font-family: "Sans"; src: url("{{ fonts }}/Rubik-Regular.ttf"); font-weight: 400; }
+@font-face { font-family: "Sans"; src: url("{{ fonts }}/Rubik-Bold.ttf"); font-weight: 700; }
+@page { size: {{ page_w }}in {{ page_h }}in; margin: 0; }
+:root { --ink: {{ ink }}; --muted: #56616C; --hair: #DDE3E8; --pencil: {{ pencil }}; --soft: #F4F6F8; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: {{ page_w }}in; }
+body { font-family: "Sans", sans-serif; color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+a { color: inherit; text-decoration: none; }
+svg { display: block; overflow: visible; }
+img { display: block; }
+.page { width: {{ page_w }}in; height: {{ page_h }}in; position: relative; overflow: hidden; page-break-after: always; background: #fff; }
+.page:last-child { page-break-after: auto; }
+.abs { position: absolute; left: {{ side }}pt; right: {{ side }}pt; }
+
+/* Header: a rounded band in the section's tint: tile (+ sticker), title, character, name and date */
+.hdr { top: {{ top }}pt; height: {{ header_h }}pt; display: flex; align-items: center; gap: 12pt; padding: 0 12pt;
+  border-radius: 14pt; background: var(--tint); }
+.tile { flex: none; position: relative; width: {{ header_h - 20 }}pt; height: {{ header_h - 20 }}pt; border-radius: 12pt;
+  background: var(--colour); color: #fff; display: flex; align-items: center; justify-content: center; font-family: "Script";
+  line-height: 1; padding-bottom: 5pt; }
+.tile.n1 { font-size: 36pt; } .tile.n2 { font-size: 26pt; } .tile.n3 { font-size: 20pt; }
+.tile .stk { position: absolute; right: -11pt; top: -9pt; width: 25pt; }
+.htxt { flex: 1; min-width: 0; }
+.kicker { font-weight: 700; font-size: 10pt; letter-spacing: 1.2pt; color: var(--deep); }
+.title { font-weight: 700; font-size: 22pt; line-height: 1.1; margin: 1pt 0 2pt; }
+.instr { font-size: 10pt; line-height: 1.25; color: var(--muted); }
+.hart { flex: none; height: {{ header_h - 10 }}pt; width: auto; }
+.who { flex: none; width: 122pt; display: flex; flex-direction: column; gap: 7pt; }
+.field { display: flex; align-items: center; gap: 6pt; font-weight: 700; font-size: 10pt; color: var(--deep); }
+.field span { flex: 1; height: 21pt; border-radius: 6pt; background: #fff; font-family: "Pencil"; font-weight: 400;
+  font-size: 12pt; color: var(--pencil); line-height: 21pt; padding-left: 5pt; white-space: nowrap; overflow: hidden; }
+
+/* Writing rows */
+.body { top: {{ top + header_h + header_gap }}pt; }
+.row { position: relative; height: {{ pitch }}pt; }
+.row .lbl { position: absolute; left: {{ row_pad }}pt; top: {{ gap_top - 14 }}pt; font-weight: 700; font-size: 10pt; color: var(--deep); }
+
+/* Footer */
+.ftr { bottom: {{ bottom }}pt; height: {{ footer_h }}pt; display: flex; align-items: center; justify-content: space-between;
+  gap: 10pt; border-top: 1pt solid var(--hair); font-size: 10pt; color: var(--muted); }
+.ftr b { font-weight: 700; color: var(--ink); }
+.az { display: flex; gap: 1.6pt; }   /* 26 cells + page label fit the narrower A4 row (506 pt) */
+.az a { width: 14pt; height: 17pt; border-radius: 4pt; background: var(--tint); color: var(--ink); font-weight: 700;
+  font-size: 10pt; display: flex; align-items: center; justify-content: center; }
+.az a.on { background: var(--colour); color: #fff; }
+.pg { white-space: nowrap; font-weight: 700; color: var(--deep); }
+
+/* Cover */
+.cv-frame { position: absolute; left: 0.14in; top: 0.14in; width: {{ page_w - 0.28 }}in; height: {{ page_h - 0.28 }}in; }
+.cv { position: absolute; left: 1.42in; right: 1.32in; top: {{ 0.18 * page_h + 0.08 }}in; bottom: {{ 0.155 * page_h + 0.1 }}in;
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center; }
+.cv-kicker { font-weight: 700; font-size: 10pt; letter-spacing: 2.6pt; color: #1F5F9E; }
+.cv-script { font-family: "Script"; font-size: 70pt; line-height: 1.45; margin-top: -6pt; }
+.cv-title { font-weight: 700; font-size: 31pt; line-height: 1.05; margin-top: -8pt; }
+.cv-sub { margin-top: 9pt; display: inline-block; padding: 5pt 14pt; border-radius: 20pt; background: #FDF3D9; font-size: 11pt; font-weight: 700; color: #946500; }
+.cv-mid { width: 100%; display: flex; align-items: flex-end; justify-content: space-between; gap: 8pt; }
+.cv-mid img { height: 1.75in; width: auto; }
+.cv-chips { flex: 1; display: flex; flex-direction: column; gap: 7pt; padding-bottom: 6pt; }
+.chip { border-radius: 11pt; padding: 6pt 8pt; color: #fff; }
+.chip b { display: block; font-weight: 700; font-size: 15pt; line-height: 1.15; }
+.chip span { font-size: 10pt; }
+.cv-own { width: 100%; text-align: left; }
+.cv-own .lbl2 { font-weight: 700; font-size: 11pt; color: #A52E67; margin-bottom: 2pt; }
+
+/* Contents */
+.toc { display: grid; grid-template-columns: 1.1fr 1fr; gap: 20pt; }
+.h2 { font-weight: 700; font-size: 14pt; margin-bottom: 7pt; color: var(--ink); }
+.toc a { display: flex; align-items: center; gap: 7pt; font-size: 11.5pt; padding: 3.3pt 0; border-bottom: 1pt solid var(--hair); }
+.toc a i { flex: none; width: 9pt; height: 9pt; border-radius: 50%; }
+.toc a .dots { flex: 1; }
+.toc a b { font-weight: 700; }
+.how { display: flex; flex-direction: column; gap: 8pt; }
+.step { display: flex; gap: 10pt; align-items: flex-start; background: var(--soft); border-radius: 10pt; padding: 9pt 11pt; }
+.step i { flex: none; font-style: normal; display: inline-flex; width: 21pt; height: 21pt; border-radius: 50%; color: #fff;
+  font-weight: 700; font-size: 11pt; align-items: center; justify-content: center; }
+.step b { display: block; font-weight: 700; font-size: 12pt; }
+.step span { font-size: 10pt; color: var(--muted); line-height: 1.3; }
+.box { border: 1.5pt solid var(--hair); border-radius: 12pt; padding: 11pt 14pt; }
+.guide1 { margin-top: 12pt; }
+.lines-demo { display: flex; align-items: center; gap: 16pt; }
+.which { font-size: 10.5pt; line-height: 1.38; color: var(--muted); flex: 1; }
+.which b { color: var(--ink); }
+.guide2 { margin-top: 12pt; display: grid; grid-template-columns: 1fr 1fr; gap: 12pt; }
+.box ul { list-style: none; display: flex; flex-direction: column; gap: 5pt; font-size: 10.5pt; line-height: 1.3; }
+.box li::before { content: ""; display: inline-block; width: 6pt; height: 6pt; border-radius: 50%; background: var(--colour); margin-right: 7pt; vertical-align: 1pt; }
+
+/* FAQ */
+.faqbody { display: flex; flex-direction: column; }
+.faq { flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 10pt 12pt; }
+.qa { border-radius: 12pt; background: var(--soft); padding: 10pt 12pt; border-top: 4pt solid var(--c); }
+.qa b { display: block; font-weight: 700; font-size: 12pt; margin-bottom: 4pt; color: var(--d); }
+.qa p { font-size: 10.5pt; line-height: 1.38; color: #3A4550; }
+.files { margin-top: 12pt; display: flex; gap: 14pt; align-items: center; }
+.files table { flex: 1; border-collapse: collapse; font-size: 10.5pt; }
+.files td { padding: 5pt 6pt; border-bottom: 1pt solid var(--hair); }
+.files td:nth-child(2) { white-space: nowrap; }
+.files td:first-child { font-weight: 700; }
+.files td:last-child { color: var(--muted); }
+.files img { height: 1.25in; width: auto; }
+
+/* Alphabet chart */
+.ch-h { font-weight: 700; font-size: 13pt; margin: 4pt 0 6pt; display: flex; justify-content: space-between; }
+.ch-h span { font-weight: 400; font-size: 10pt; color: var(--muted); }
+.ch-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 7pt; margin-bottom: 14pt; }
+.ch-cell { border: 1.3pt solid var(--hair); border-radius: 8pt; position: relative; }
+.ch-cell .pl { position: absolute; left: 6pt; top: 4pt; font-weight: 700; font-size: 10pt; }
+.chart-tip { font-size: 10.5pt; line-height: 1.45; color: var(--muted); margin-top: 4pt; }
+.chart-tip b { color: var(--ink); }
+
+/* Before and after */
+.ba { display: flex; flex-direction: column; justify-content: space-between; }
+.ba-model { display: flex; align-items: center; gap: 14pt; border-radius: 12pt; background: var(--tint); padding: 4pt 14pt; }
+.ba-model span { font-weight: 700; font-size: 11pt; color: var(--deep); flex: none; }
+.ba-model div { font-family: "Script"; font-size: 24pt; line-height: 1.75; }
+.ba-tag { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6pt; }
+.ba-tag b { padding: 4pt 14pt; border-radius: 14pt; color: #fff; font-weight: 700; font-size: 12pt; letter-spacing: 1.5pt; }
+.ba-tag span { font-weight: 700; font-size: 10pt; color: var(--muted); }
+.ba-tag span i { display: inline-block; width: 90pt; border-bottom: 1pt solid #9AA4AE; margin-left: 4pt; font-style: normal;
+  font-family: "Pencil"; font-weight: 400; font-size: 11pt; color: var(--pencil); text-align: center; }
+.grow-box { border: 1.5pt solid var(--hair); border-radius: 12pt; padding: 9pt 14pt; }
+.grow-line { display: flex; align-items: center; justify-content: space-between; padding: 3pt 0; font-size: 11pt; }
+.grow-line .stars { display: flex; gap: 5pt; }
+
+/* Tracker */
+.tr-grid { display: grid; grid-template-columns: repeat(13, 1fr); gap: 5pt; margin-bottom: 12pt; }
+.tr-cell { border: 1.3pt solid var(--hair); border-radius: 7pt; text-align: center; padding: 3pt 0 5pt; }
+.tr-cell b { display: block; font-family: "Script"; font-weight: 400; font-size: 17pt; line-height: 1.45; }
+.star { width: 15pt; height: 15pt; margin: 0 auto; }
+.tr-list { display: flex; flex-direction: column; gap: 8pt; margin-bottom: 12pt; }
+.tr-line { display: flex; align-items: center; gap: 10pt; }
+.tr-line > b { width: 92pt; font-weight: 700; font-size: 11.5pt; flex: none; }
+.tr-line .stars { display: flex; flex-wrap: wrap; gap: 6pt; }
+.tr-line .stars span { display: flex; flex-direction: column; align-items: center; font-size: 9pt; color: var(--muted); gap: 1pt; width: 21pt; }
+.notes-lines div { height: 24pt; border-bottom: 1pt solid var(--hair); font-family: "Pencil"; font-size: 14pt; color: var(--pencil); line-height: 30pt; padding-left: 4pt; }
+
+/* Certificate */
+.cert { top: {{ top }}pt; bottom: {{ bottom + footer_h + 8 }}pt; border: 4pt solid #3D8FD6; border-radius: 18pt; padding: 7pt; }
+.cert-in { position: relative; height: 100%; border: 2pt dashed #F28A2E; border-radius: 12pt; text-align: center; padding: 14pt 48pt 0;
+  display: flex; flex-direction: column; align-items: center; }
+.cert .rb { width: 2.5in; }
+.cert .k { font-weight: 700; font-size: 11pt; letter-spacing: 4pt; color: #1F5F9E; margin-top: 6pt; }
+.cert .big { font-family: "Script"; font-size: 56pt; line-height: 1.5; margin-top: -2pt; }
+.cert .of { font-weight: 700; font-size: 19pt; letter-spacing: 3pt; margin-top: 8pt; color: #A52E67; }
+.cert-line { display: flex; flex-direction: column; align-items: center; gap: 4pt; }
+.cert-line span { font-size: 10pt; color: var(--muted); }
+.cert p { font-size: 12.5pt; line-height: 1.5; color: var(--muted); max-width: 5.2in; }
+.cert .nm { width: 4.8in; height: 56pt; border-bottom: 1.5pt solid var(--ink); margin: 10pt 0 10pt; font-family: "Pencil";
+  font-size: 34pt; color: var(--pencil); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6pt; }
+.seal { width: 1.25in; height: 1.25in; border-radius: 50%; background: #E9A20F; color: #fff; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; box-shadow: 0 0 0 5pt #fff, 0 0 0 6.5pt #E9A20F; }
+.grow { flex: 1 0 12pt; }
+.seal b { font-family: "Script"; font-weight: 400; font-size: 15pt; line-height: 1.5; white-space: nowrap; }
+.seal span { font-weight: 700; font-size: 8.5pt; letter-spacing: 1.2pt; margin-top: 2pt; }
+.sign { display: flex; gap: 40pt; width: 100%; margin-bottom: 30pt; padding-top: 26pt; }
+.sign div { flex: 1; border-top: 1.4pt solid var(--ink); padding-top: 6pt; font-weight: 700; font-size: 11pt; position: relative; }
+.sign div i { position: absolute; left: 0; right: 0; bottom: 20pt; font-style: normal; font-family: "Pencil"; font-weight: 400; font-size: 18pt; color: var(--pencil); }
+.corner { position: absolute; width: 34pt; }
+</style>
+</head>
+<body>
+
+{#- ---- macros ---- -#}
+{% macro trace_g(trace, x, base, f, opacity=1.0, colour=dot_colour, dot=0, gap=0) -%}
+{%- set dd = dot or size.dot_pt -%}{%- set gg = gap or size.gap_pt -%}
+<g transform="translate({{ '%.2f' % x }} {{ '%.2f' % base }}) scale({{ f }})" opacity="{{ opacity }}">
+<path d="{{ trace.dot_d(gg / f) }}" fill="none" stroke="{{ colour }}" stroke-width="{{ '%.4f' % (dd / f) }}" stroke-linecap="round"/>
+</g>
+{%- endmacro %}
+
+{% macro ruling(w, top_y, f, base="#1F5F9E") -%}
+<line x1="0" x2="{{ w }}" y1="{{ top_y }}" y2="{{ top_y }}" stroke="#8D99A6" stroke-width="0.9"/>
+<line x1="0" x2="{{ w }}" y1="{{ top_y + f / 2 }}" y2="{{ top_y + f / 2 }}" stroke="#B9C2CB" stroke-width="0.9" stroke-dasharray="4.5 3.5"/>
+<line x1="0" x2="{{ w }}" y1="{{ top_y + f }}" y2="{{ top_y + f }}" stroke="{{ base }}" stroke-width="1.5"/>
+<line x1="0" x2="{{ w }}" y1="{{ top_y + 1.5 * f }}" y2="{{ top_y + 1.5 * f }}" stroke="#B3BDC6" stroke-width="0.7"/>
+{%- endmacro %}
+
+{% macro row_svg(row, t, h=pitch) -%}
+<div class="row" style="height: {{ h }}pt">{% if row.label %}<div class="lbl">{{ row.label }}</div>{% endif %}
+<svg width="{{ row_w }}pt" height="{{ h }}pt" viewBox="0 0 {{ row_w }} {{ h }}">
+{%- if row.model_box %}<rect x="{{ row_pad - 3 }}" y="{{ gap_top - 4 }}" width="{{ model_box + 6 }}" height="{{ 1.5 * fs + 8 }}" rx="6" fill="{{ t.tint }}"/>{% endif %}
+{{ ruling(row_w, gap_top, fs, t.deep) }}
+{%- for it in row.items %}
+{%- if it.kind == 'trace' %}{{ trace_g(it.trace, it.x, gap_top + fs, fs, it.opacity) }}
+{%- elif it.kind == 'pencil' %}<path transform="translate({{ '%.2f' % it.x }} {{ gap_top + fs }}) scale({{ fs }})" d="{{ it.trace.svg_d() }}" fill="none" stroke="{{ pencil }}" stroke-width="{{ '%.4f' % (1.3 / fs) }}" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+{%- elif it.kind == 'solid' %}<text x="{{ '%.2f' % it.x }}" y="{{ gap_top + fs }}" font-family="Script" font-size="{{ fs }}" fill="{{ ink }}">{{ it.text }}</text>
+{%- elif it.kind == 'print' %}{# a beginner's first try in print: every letter tilts and bobs a little #}
+{%- set n = it.text | length %}<text x="{{ '%.2f' % it.x }}" y="{{ gap_top + fs }}" font-family="Sans" font-size="{{ fs * 0.88 }}" fill="{{ pencil }}" letter-spacing="{{ fs * 0.03 }}"
+  rotate="{% for i in range(n) %}{{ wobble_rotate[i % (wobble_rotate | length)] }} {% endfor %}" dy="{% for i in range(n) %}{{ '%.2f' % (wobble_dy[i % (wobble_dy | length)] * fs / 42) }} {% endfor %}">{{ it.text }}</text>
+{%- else %}<text x="{{ '%.2f' % it.x }}" y="{{ gap_top + fs }}" font-family="Pencil" font-size="{{ fs }}" fill="{{ pencil }}">{{ it.text }}</text>{% endif %}
+{%- endfor %}
+</svg></div>
+{%- endmacro %}
+
+{% macro header(p) -%}
+<header class="abs hdr">
+  <div class="tile n{{ [p.tile | length, 3] | min }}">{{ p.tile }}{% if p.sticker >= 0 %}<img class="stk" src="{{ art.stickers[p.sticker % (art.stickers | length)].uri }}" alt="">{% endif %}</div>
+  <div class="htxt"><div class="kicker">{{ p.kicker }}</div><h1 class="title">{{ p.title }}</h1>
+    {% if p.instruction %}<p class="instr">{{ p.instruction }}</p>{% endif %}</div>
+  {% if p.art %}<img class="hart" src="{{ art.characters[p.art].uri }}" alt="">{% endif %}
+  <div class="who"><div class="field">Name <span>{{ sample_name if sample else '' }}</span></div>
+    <div class="field">Date <span>{{ sample_date if sample else '' }}</span></div></div>
+</header>
+{%- endmacro %}
+
+{% macro footer(p) -%}
+<footer class="abs ftr">
+{%- if p.case %}
+  <nav class="az">{% for ch in (lower if p.case == 'lower' else upper) %}<a href="#{{ p.case }}-{{ ch }}" class="{{ 'on' if ch == p.letter else '' }}">{{ ch }}</a>{% endfor %}</nav>
+{%- else %}
+  <span><b>{{ shop_name }}</b> &nbsp;·&nbsp; {{ product }} &nbsp;·&nbsp; <a href="#contents"><b>Contents</b></a></span>
+{%- endif %}
+  <span class="pg">Page {{ p.number }} of {{ page_total }}</span>
+</footer>
+{%- endmacro %}
+
+{% macro star(stroke, fill="none") -%}
+<svg class="star" viewBox="-12 -12 24 24"><path d="M0,-11 L3.2,-3.6 L11,-3.4 L4.9,1.6 L6.9,9.4 L0,5 L-6.9,9.4 L-4.9,1.6 L-11,-3.4 L-3.2,-3.6 Z" fill="{{ fill }}" stroke="{{ stroke }}" stroke-width="1.7" stroke-linejoin="round"/></svg>
+{%- endmacro %}
+
+{#- ---- pages ---- -#}
+{% for p in sheets %}{% set t = themes[p.theme] %}
+<section class="page" id="{{ p.anchor }}" style="--colour: {{ t.colour }}; --deep: {{ t.deep }}; --tint: {{ t.tint }}">
+{%- if p.kind == 'cover' %}
+  <img class="cv-frame" src="{{ art.frame.uri }}" alt="">
+  <div class="cv">
+    <div>
+      <div class="cv-kicker">{{ shop_name | upper }} &nbsp;·&nbsp; HANDWRITING PRACTICE</div>
+      <div class="cv-script">{% for ch in "Cursive" %}<span style="color: {{ rainbow[loop.index0].colour }}">{{ ch }}</span>{% endfor %}</div>
+      <h1 class="cv-title">Writing Worksheets</h1>
+      <div class="cv-sub">Warm-ups &nbsp;·&nbsp; Letters &nbsp;·&nbsp; Joins &nbsp;·&nbsp; Words &nbsp;·&nbsp; Sentences</div>
+    </div>
+    {%- set ct = cover_traces[0] %}{% set cf = 40 %}{% set cw = 5.4 * 72 %}
+    <svg width="{{ cw }}pt" height="{{ 1.5 * cf + 8 }}pt" viewBox="0 0 {{ cw }} {{ 1.5 * cf + 8 }}">
+      {{ ruling(cw, 4, cf, '#B8302F') }}
+      {{ trace_g(ct, (cw - ct.width * cf) / 2, 4 + cf, cf, 1.0, dot_colour, 2.0, 3.2) }}
+    </svg>
+    <div class="cv-mid">
+      <img src="{{ art.characters.boy.uri }}" alt="">
+      <div class="cv-chips">
+        <div class="chip" style="background: #EE5D5D"><b>{{ page_total }} pages</b><span>of guided practice</span></div>
+        <div class="chip" style="background: #3D8FD6"><b>{{ size.label }}</b><span>{{ size.audience }}</span></div>
+        <div class="chip" style="background: #43A85A"><b>{{ version.paper.label }}</b><span>print at home</span></div>
+      </div>
+      <img src="{{ art.characters.cat.uri }}" alt="">
+    </div>
+    <div class="cv-own">
+      <div class="lbl2">This workbook belongs to</div>
+      <svg width="{{ 5.75 * 72 }}pt" height="{{ 1.5 * 34 + 8 }}pt" viewBox="0 0 {{ 5.75 * 72 }} {{ 1.5 * 34 + 8 }}">
+        {{ ruling(5.75 * 72, 4, 34, '#A52E67') }}
+        {% if sample %}<text x="{{ row_pad }}" y="{{ 4 + 34 }}" font-family="Pencil" font-size="34" fill="{{ pencil }}">{{ sample_name }}</text>{% endif %}
+      </svg>
+    </div>
+  </div>
+
+{%- elif p.kind == 'contents' %}
+  {{ header(p) }}
+  <div class="abs body">
+    <div class="toc">
+      <div><div class="h2">Contents</div>
+        {% for name, anchor, theme, _ in section_style %}<a href="#{{ anchor }}"><i style="background: {{ themes[theme].colour }}"></i>{{ name }}<span class="dots"></span><b style="color: {{ themes[theme].deep }}">{{ numbers[anchor] }}</b></a>{% endfor %}
+      </div>
+      <div><div class="h2">How to use</div>
+        <div class="how">
+          <div class="step"><i style="background: #F28A2E">1</i><div><b>Warm up first</b><span>Lines, curves and loops loosen the hand (pages {{ numbers['warmup-1'] }}-{{ numbers['warmup-1'] + warmups - 1 }}).</span></div></div>
+          <div class="step"><i style="background: #EE5D5D">2</i><div><b>Start with the model</b><span>The first letter in each row is solid. Look at where it starts and ends.</span></div></div>
+          <div class="step"><i style="background: #43A85A">3</i><div><b>Trace the dots</b><span>The light gray dots fade, then the line is yours. Keep your pencil on the paper through each join.</span></div></div>
+          <div class="step"><i style="background: #8C63D4">4</i><div><b>Color a star</b><span>Mark each finished page on the progress tracker (page {{ numbers['tracker'] }}).</span></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="box guide1"><div class="h2">Know your lines</div>
+      <div class="lines-demo">
+        {%- set gf = 36 %}{% set gw = 220 %}
+        <svg width="{{ gw + 86 }}pt" height="{{ 1.5 * gf + 12 }}pt" viewBox="0 0 {{ gw + 86 }} {{ 1.5 * gf + 12 }}">
+          {{ ruling(gw, 6, gf, t.deep) }}
+          <text x="10" y="{{ 6 + gf }}" font-family="Script" font-size="{{ gf }}" fill="{{ ink }}">Big leap</text>
+          {% for label, y in (("Top line", 6), ("Midline", 6 + gf / 2), ("Baseline", 6 + gf), ("Descender line", 6 + 1.5 * gf)) %}
+          <text x="{{ gw + 8 }}" y="{{ y + 3.5 }}" font-family="Sans" font-weight="700" font-size="10" fill="{{ t.deep if label == 'Baseline' else '#56616C' }}">{{ label }}</text>{% endfor %}
+        </svg>
+        <p class="which">Tall letters reach the <b>top line</b>. Small letters stop at the <b>midline</b>. Every letter sits on the <b>baseline</b>, and tails drop to the <b>descender line</b>.</p>
+      </div>
+    </div>
+    <div class="guide2">
+      <div class="box"><div class="h2">Good habits</div>
+        <ul><li>Sit up tall, feet flat on the floor.</li><li>Tilt the paper toward your writing hand.</li>
+          <li>Hold the pencil lightly.</li><li>Keep every letter leaning the same way.</li></ul>
+      </div>
+      <div class="box"><div class="h2">Grown-ups</div>
+        <p class="which"><b>Parent FAQ</b> on page {{ numbers['faq'] }}: ages, line sizes, left-handers and printing. Every contents line, chart letter and A-Z button is a link.</p>
+      </div>
+    </div>
+  </div>
+  {{ footer(p) }}
+
+{%- elif p.kind == 'faq' %}
+  {{ header(p) }}
+  <div class="abs body faqbody" style="height: {{ page_h * 72 - top - header_h - header_gap - footer_h - bottom - 10 }}pt">
+    <div class="faq">{% for q, a in faq %}{% set c = rainbow[loop.index0 % (rainbow | length)] %}
+      <div class="qa" style="--c: {{ c.colour }}; --d: {{ c.deep }}"><b>{{ q }}</b><p>{{ a }}</p></div>{% endfor %}
+    </div>
+    <div class="box files">
+      <div style="flex: 1"><div class="h2">Which file should I print?</div>
+      <table>
+        <tr><td>Large Lines</td><td>US Letter or A4</td><td>beginners and young writers ({{ sizes[0].rows }} rows a page)</td></tr>
+        <tr><td>Standard Lines</td><td>US Letter or A4</td><td>older kids, teens and adults ({{ sizes[1].rows }} rows a page)</td></tr>
+        <tr><td>Completed Example</td><td>US Letter</td><td>every page filled in, to see how it is done</td></tr>
+      </table></div>
+      <img src="{{ art.characters.girl.uri }}" alt="">
+    </div>
+  </div>
+  {{ footer(p) }}
+
+{%- elif p.kind == 'chart' %}
+  {{ header(p) }}
+  <div class="abs body">
+    {%- set cf = 30 if version.paper.key == 'letter' else 32 %}{% set cw = (row_w - 8 * 7) / 9 - 2.4 %}
+    {% for case, title, th in (('lower', 'Lowercase letters', themes.coral), ('upper', 'Uppercase letters', themes.violet)) %}
+    <div class="ch-h">{{ title }}<span>Tap a letter to practice it</span></div>
+    <div class="ch-grid">
+      {% for ch, tr in chart[case] %}<a class="ch-cell" href="#{{ case }}-{{ ch }}" style="border-color: {{ th.tint }}"><span class="pl" style="color: {{ th.deep }}">{{ ch }}</span>
+        <svg width="{{ cw }}pt" height="{{ 1.5 * cf + 26 }}pt" viewBox="0 0 {{ cw }} {{ 1.5 * cf + 26 }}">
+          {{ ruling(cw, 20, cf, th.deep) }}
+          <text x="{{ cw / 2 }}" y="{{ 20 + cf }}" text-anchor="middle" font-family="Script" font-size="{{ cf }}" fill="{{ ink }}">{{ ch }}</text>
+        </svg></a>{% endfor %}
+    </div>
+    {% endfor %}
+    <div class="box chart-tip"><b>Tip:</b> practice letters in families that start the same way: <b>a c d g o q</b> (round letters), <b>b e f h k l</b> (loop letters), <b>i j p r s t u w</b> (swing-up letters), <b>m n v x y z</b> (hump letters).</div>
+  </div>
+  {{ footer(p) }}
+
+{%- elif p.kind == 'beforeafter' %}
+  {{ header(p) }}
+  {%- set body_h = page_h * 72 - top - header_h - header_gap - footer_h - bottom - 8 %}
+  <div class="abs body ba" style="height: {{ body_h }}pt">
+    <div class="ba-model"><span>Copy this sentence:</span><div>{{ ba_sentence }}</div></div>
+    {% for label, colour, rows in (('BEFORE', '#F28A2E', p.panels[:2]), ('AFTER', '#43A85A', p.panels[2:])) %}
+    <div>
+      <div class="ba-tag"><b style="background: {{ colour }}">{{ label }}</b><span>Date <i>{{ sample_date if sample and label == 'BEFORE' else (sample_after_date if sample else '') }}</i></span></div>
+      {% for row in rows %}{{ row_svg(row, t, ([pitch, 1.5 * fs + 30] | min) if size.key == 'large' else 1.5 * fs + 36) }}{% endfor %}
+    </div>
+    {% endfor %}
+    <div class="grow-box"><div class="h2">How did my writing grow? <span style="font-weight: 400; font-size: 10pt; color: #56616C">Color 1 to 5 stars</span></div>
+      {% for item in improve %}<div class="grow-line"><span>{{ item }}</span><span class="stars">{% for i in range(5) %}{{ star(rainbow[i].colour, rainbow[i].colour if sample and i < 4 - loop.index0 % 2 else 'none') }}{% endfor %}</span></div>{% endfor %}
+    </div>
+  </div>
+  {{ footer(p) }}
+
+{%- elif p.kind == 'tracker' %}
+  {{ header(p) }}
+  <div class="abs body">
+    {% for case, title, letters, th in (('lower', 'Lowercase letters', lower, themes.coral), ('upper', 'Uppercase letters', upper, themes.violet)) %}
+    <div class="ch-h">{{ title }}<span>pages {{ numbers[case ~ '-' ~ letters[0]] }}-{{ numbers[case ~ '-' ~ letters[-1]] }}</span></div>
+    <div class="tr-grid">{% for ch in letters %}{% set c = rainbow[loop.index0 % (rainbow | length)] %}<a class="tr-cell" href="#{{ case }}-{{ ch }}" style="border-color: {{ th.tint }}"><b>{{ ch }}</b>{{ star(c.colour, c.colour if sample and loop.index <= 20 else 'none') }}</a>{% endfor %}</div>
+    {% endfor %}
+    <div class="ch-h">More practice<span>one star per page</span></div>
+    <div class="tr-list">
+      {% for label, key, count, th in (('Warm-ups', 'warmup', warmups, themes.orange), ('Letter joins', 'joins', counts['joins'], themes.amber), ('Words', 'words', counts['words'], themes.green), ('Sentences', 'sentences', counts['sentences'], themes.teal), ('Copywork', 'copy', counts['copy'], themes.pink)) %}
+      <div class="tr-line"><b style="color: {{ th.deep }}">{{ label }}</b><div class="stars">{% for i in range(1, count + 1) %}<a href="#{{ key }}-{{ i }}"><span>{{ star(th.colour, th.colour if sample and (key == 'warmup' or (key == 'joins' and i <= 3)) else 'none') }}{{ i }}</span></a>{% endfor %}</div></div>
+      {% endfor %}
+    </div>
+    <div class="ch-h">Notes<span>favorite letters, tricky joins, goals</span></div>
+    <div class="notes-lines">{% for i in range(4 if version.paper.key == 'letter' else 6) %}<div>{{ 'Loops on b and f are getting smooth!' if sample and i == 0 else '' }}</div>{% endfor %}</div>
+  </div>
+  {{ footer(p) }}
+
+{%- elif p.kind == 'certificate' %}
+  <div class="abs cert"><div class="cert-in">
+    {% for pos in ('left: 10pt; top: 10pt', 'right: 10pt; top: 10pt', 'left: 10pt; bottom: 10pt', 'right: 10pt; bottom: 10pt') %}
+    <img class="corner" style="{{ pos }}" src="{{ art.stickers[loop.index0 * 3 % (art.stickers | length)].uri }}" alt="">{% endfor %}
+    <img class="rb" src="{{ art.characters.rainbow.uri }}" alt="">
+    <div class="k">{{ shop_name | upper }} &nbsp;·&nbsp; CURSIVE WRITING</div>
+    <div class="big">{% for ch in "Certificate" %}<span style="color: {{ rainbow[loop.index0 % (rainbow | length)].colour }}">{{ ch }}</span>{% endfor %}</div>
+    <div class="of">OF COMPLETION</div>
+    <div class="nm">{{ sample_name if sample else '' }}</div>
+    <p>has practiced all 52 cursive letters, letter joins, words, sentences and copywork, and can now write in cursive. Wonderful work!</p>
+    <div class="grow"></div><div class="seal"><b>Well done</b><span>CURSIVE STAR</span></div>
+    {%- set ct = cover_traces[1] %}{% set cf = 30 %}{% set cw = 5.6 * 72 %}
+    <div class="grow"></div><div class="cert-line"><svg width="{{ cw }}pt" height="{{ 1.5 * cf + 8 }}pt" viewBox="0 0 {{ cw }} {{ 1.5 * cf + 8 }}">
+      {{ ruling(cw, 4, cf, '#B8302F') }}{{ trace_g(ct, (cw - ct.width * cf) / 2, 4 + cf, cf, 1.0, dot_colour, 1.6, 2.6) }}
+    </svg><span>Trace it to finish your certificate.</span></div>
+    <div class="grow"></div><div class="sign"><div>{% if sample %}<i>{{ sample_date }}</i>{% endif %}Date</div><div>{% if sample %}<i>Ms. Carter</i>{% endif %}Signed</div></div>
+  </div></div>
+  {{ footer(p) }}
+
+{%- else %}
+  {{ header(p) }}
+  <div class="abs body">{% for row in p.rows %}{{ row_svg(row, t) }}{% endfor %}</div>
+  {{ footer(p) }}
+{%- endif %}
+</section>
+{% endfor %}
+</body>
+</html>

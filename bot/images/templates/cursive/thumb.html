@@ -1,0 +1,29 @@
+{% extends "cursive/_base.html" %}
+{% from "cursive/_macros.html" import stickers %}
+{#- 01 (thumbnail): warm cream with sticker confetti; a huge multicolor cursive "Cursive" over a bold
+    "Writing Worksheets"; the real cover and a letter page large; the owner's boy holding a pencil; a
+    coral page-count badge and one ribbon. Nothing covers page text. -#}
+{% block style %}
+.title { position: absolute; left: 0; right: 0; top: 18px; text-align: center; }
+.title .s { display: block; font-family: "Script"; font-weight: 400; font-size: 205px; line-height: 1.3; letter-spacing: 0;
+  -webkit-text-stroke: 6px currentColor; paint-order: stroke fill; }
+.title .hl { font-size: 116px; margin-top: -26px; }
+.badge { position: absolute; left: 1150px; top: 430px; width: 260px; height: 260px; border-radius: 50%; background: var(--coral); color: #fff;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; transform: rotate(8deg);
+  box-shadow: 0 0 0 10px #fff, 0 0 0 16px #F7B3B3, 0 22px 34px -14px rgba(120,40,30,.55); }
+.badge b { font-family: "Display"; font-weight: 700; font-size: 116px; line-height: .9; letter-spacing: -3px; }
+.badge span { font-weight: 700; font-size: 36px; letter-spacing: 5px; margin-top: 6px; }
+.ribbon { position: absolute; left: 0; right: 0; top: 1338px; text-align: center; }
+.ribbon span { display: inline-block; padding: 18px 40px; border-radius: 44px; background: var(--blue); color: #fff; font-weight: 700;
+  font-size: 38px; box-shadow: 0 12px 24px -12px rgba(30,60,110,.5); }
+{% endblock %}
+{% block body %}
+{{ stickers(d.stickers, ((52, 58, 112, -12), (1336, 52, 118, 10), (40, 318, 88, 10), (1376, 300, 84, -14),
+                         (34, 1180, 104, 14), (190, 1250, 74, 6))) }}
+<div class="title"><h1 class="hl" data-headline data-bg="#{{ identity.paper }}"><span class="s">{% for ch in "Cursive" %}<span style="color: #{{ d.rainbow[loop.index0] }}">{{ ch }}</span>{% endfor %}</span>Writing Worksheets</h1></div>
+<div class="sheet" style="left: 90px; top: 470px; width: 510px; transform: rotate(-5deg)"><img src="{{ r[d.back_render].src }}"></div>
+<div class="sheet" style="left: 540px; top: 445px; width: 580px; transform: rotate(1.5deg)"><img src="{{ r[d.front_render].src }}"></div>
+<img class="art" src="{{ d.boy }}" alt="" style="left: 1128px; top: 728px; height: 570px">
+<div class="badge"><b>{{ d.pages }}</b><span>PAGES</span></div>
+<div class="ribbon"><span>{{ d.ribbon }}</span></div>
+{% endblock %}

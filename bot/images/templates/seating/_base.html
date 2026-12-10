@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+{#- Base for the Seating Chart Suite listing images ("Burgundy Bloom" identity): the owner's venue photos with
+    our real charts, deep burgundy velvet grounds or warm ivory, Playfair headlines ("Display"), Figtree labels
+    ("Sans"), Pinyon Script accents ("Script"). -#}
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ file_name }}</title>
+<style>
+{% for f in identity.display %}@font-face { font-family: "Display"; src: url("{{ fonts }}/{{ f.file }}"); font-weight: {{ f.weight }}; font-style: {{ f.style }}; }
+{% endfor %}{% for f in identity.sans %}@font-face { font-family: "Sans"; src: url("{{ fonts }}/{{ f.file }}"); font-weight: {{ f.weight }}; font-style: {{ f.style }}; }
+{% endfor %}@font-face { font-family: "Script"; src: url("{{ fonts }}/PinyonScript-Regular.ttf"); }
+:root { --accent: #{{ identity.accent }}; --deep: #{{ identity.accent_deep }}; --ink: #{{ identity.ink }};
+  --paper: #{{ identity.paper }}; --wash: #{{ identity.wash }}; --line: #{{ identity.line }}; --gold: #C9A66B; --ivory: #FBF7F1; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1500px; height: 1500px; }
+body { font-family: "Sans", sans-serif; color: var(--ink); background: var(--paper); overflow: hidden; font-variant-numeric: lining-nums; }
+img { display: block; }
+.canvas { position: relative; width: 1500px; height: 1500px; overflow: hidden; }
+.velvet { position: absolute; inset: 0;
+  background: radial-gradient(ellipse 80% 60% at 50% 38%, #7C2536 0%, #5A1726 55%, #3A0D17 100%); }
+.velvet::after { content: ""; position: absolute; inset: 0; opacity: .5;
+  background: repeating-linear-gradient(115deg, rgba(255,255,255,.018) 0 2px, transparent 2px 7px); }
+.ivory { position: absolute; inset: 0;
+  background: radial-gradient(ellipse 90% 70% at 50% 20%, #FFFDF9 0%, #F7F1EA 60%, #EFE5DA 100%); }
+.hl { font-family: "Display"; font-weight: 700; line-height: 1.0; letter-spacing: -1px; white-space: nowrap; }
+.kicker { font-weight: 600; font-size: 27px; letter-spacing: 7px; text-transform: uppercase; }
+.script { font-family: "Script"; font-weight: 400; }
+.lift { box-shadow: 0 3px 4px rgba(30,8,12,.14), 0 30px 44px -20px rgba(30,8,12,.55); }
+.brandmark { position: absolute; left: 0; right: 0; bottom: 30px; text-align: center; font-weight: 600; font-size: 19px;
+  letter-spacing: 12px; color: var(--accent); }
+{% block style %}{% endblock %}
+</style>
+</head>
+<body>
+<main class="canvas">
+{% block body %}{% endblock %}
+{% block footer %}<footer class="brandmark">{{ brand.shop_name | upper }}</footer>{% endblock %}
+</main>
+</body>
+</html>

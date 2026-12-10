@@ -1,0 +1,34 @@
+{% extends "funeral/_base.html" %}
+{% from "funeral/_icons.html" import icon %}{% from "funeral/_art.html" import sprig %}
+{#- 04: a printed binder (code-drawn: linen sage board, three rings) holding the filled funeral wishes page at the
+    top right; two zoom cards stacked below it (Obituary Facts, laid over the wishes page's empty lower
+    half, then The Service), readable; at the left the headline, three colored points and a gold page-count stat.
+    Blush background. -#}
+{% block style %}
+body { background: linear-gradient(160deg, #F5E4DE 0%, #F8F1E9 100%); }
+.left { position: absolute; left: 80px; top: 90px; width: 540px; }
+.left .hl { font-size: 104px; white-space: normal; line-height: 1.0; }
+.pt { display: flex; align-items: center; gap: 20px; margin-top: 46px; font-weight: 700; font-size: 31px; line-height: 1.15; }
+.pt .ci { width: 80px; height: 80px; }
+.stat { position: absolute; left: 80px; top: 1100px; width: 520px; padding: 30px 34px; border-radius: 22px; background: var(--t4); display: flex; align-items: center; gap: 26px; }
+.stat b { font-family: "Display"; font-weight: 700; font-size: 150px; line-height: .8; color: var(--c4); }
+.stat span { font-weight: 700; font-size: 31px; line-height: 1.2; }
+.binder { position: absolute; left: 690px; top: 70px; width: 740px; height: 760px; border-radius: 26px; overflow: hidden; z-index: 0;
+  background: repeating-linear-gradient(45deg, #6E8C76 0 3px, #688770 3px 6px); box-shadow: 0 40px 60px -30px rgba(40,50,40,.6), inset 0 0 0 3px rgba(255,255,255,.12); }
+.binder .page { position: absolute; left: 92px; top: 34px; width: 620px; background: #fff; border-radius: 3px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,.18); }
+.binder .page img { width: 100%; display: block; }
+.ring { position: absolute; left: 48px; width: 88px; height: 34px; border-radius: 20px; border: 8px solid #C7CCCF; border-left-color: #9EA5AA;
+  box-shadow: 0 3px 5px rgba(0,0,0,.25); z-index: 2; }
+.hole { position: absolute; left: 112px; width: 20px; height: 20px; border-radius: 50%; background: #E9E4DA; z-index: 1; box-shadow: inset 0 2px 3px rgba(0,0,0,.25); }
+.zoom.a { left: 650px; top: 450px; width: 790px; }
+.zoom.b { left: 650px; top: 925px; width: 790px; }
+{% endblock %}
+{% block body %}
+<div class="left"><h1 class="hl" data-headline data-bg="#F6E9E3">{{ s.headline }}</h1>
+{% for ic, t in d.points %}<div class="pt"><span class="ci c{{ [2, 3, 5][loop.index0] }}">{{ icon(ic) }}</span>{{ t }}</div>{% endfor %}</div>
+<div class="stat"><b>{{ d.count }}</b><span>{{ d.count_label }}</span></div>
+<div class="binder"><div class="page"><img src="{{ r[d.binder_render].src }}"></div>
+{% for y in (120, 360) %}<span class="hole" style="top: {{ y + 7 }}px"></span><span class="ring" style="top: {{ y }}px"></span>{% endfor %}</div>
+<div class="zoom a"><img src="{{ r[d.zoom_render].src }}"></div>
+<div class="zoom b"><img src="{{ r[d.small_render].src }}"></div>
+{% endblock %}

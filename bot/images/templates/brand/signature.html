@@ -1,0 +1,58 @@
+{% extends "brand/_base.html" %}
+{#- 03 SIGNATURE: title block, then either
+    - a photo (d.photo = (render, top offset px)): the owner's photo with our real page in use, filling the stage,
+      and the numbered callout cards (d.notes = (title, text)) in a row over the photo's free bottom band
+      (below the page: no card covers product text); or
+    - one real page large on the left of the stage with numbered callout cards on the right
+      (d.notes = (title, text, anchor text)), each joined by a line to a ring on the real element
+      (anchor positions measured on the render). -#}
+{% block style %}
+{%- if d.photo is defined %}
+.shot { position: absolute; left: var(--m); right: var(--m); top: var(--stage-top); bottom: 128px; border-radius: 40px; overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(40,30,20,.06), 0 26px 44px -26px rgba(40,30,20,.45); }
+.shot img { width: 100%; }
+.row { position: absolute; left: 112px; right: 112px; bottom: 160px; display: flex; gap: 24px; z-index: 4; }
+.row .note { position: relative; flex: 1; }
+{%- else %}
+{% set PW = d.page_width %}{% set PX = 120 %}{% set PY = 372 %}
+{% set PH = (PW / r[d.render].aspect) | round(1) %}
+.big { left: {{ PX }}px; top: {{ PY }}px; width: {{ PW }}px; height: {{ PH }}px; }
+.note { left: {{ PX + PW + 70 }}px; right: 112px; }
+{%- endif %}
+{% endblock %}
+{% block body %}
+{%- if d.photo is defined %}
+<div class="shot"><img class="art" src="{{ r[d.photo[0]].src }}" style="margin-top: -{{ d.photo[1] }}px"></div>
+<div class="row">
+{%- for title, text in d.notes %}
+  <div class="note"><div class="n">{{ loop.index }}</div><div><b>{{ title }}</b><small>{{ text }}</small></div></div>
+{%- endfor %}
+</div>
+{%- else %}
+{% set PW = d.page_width %}{% set PX = 120 %}{% set PY = 372 %}
+{% set PH = (PW / r[d.render].aspect) | round(1) %}
+<div class="paper big"><img src="{{ r[d.render].src }}"></div>
+{#- notes sit level with their targets (top to bottom), at least NOTE_GAP apart: a forward pass keeps the gap,
+    a backward pass keeps the last note inside the page height. Targets on the page's bottom edge are reached
+    by a line that runs below the page, so no line crosses page text. #}
+{%- set NOTE_GAP = 172 %}{% set ns = namespace(ys=[], last=PY + 60 - NOTE_GAP) %}
+{%- for title, text, anchor in d.notes %}{% set y = [PY + anchors[anchor][1] * PH, ns.last + NOTE_GAP] | max %}{% set ns.ys = ns.ys + [y] %}{% set ns.last = y %}{% endfor %}
+{%- set bk = namespace(ys=[], limit=PY + PH - 60) %}
+{%- for y in ns.ys | reverse %}{% set v = [y, bk.limit] | min %}{% set bk.ys = [v] + bk.ys %}{% set bk.limit = v - NOTE_GAP %}{% endfor %}
+<svg class="lines" width="1500" height="1500">
+{%- for title, text, anchor in d.notes %}
+  {%- set ay = PY + anchors[anchor][1] * PH %}{% set ny = bk.ys[loop.index0] %}
+  {%- if anchors[anchor][1] > 0.93 %}{% set ax = PX + anchors[anchor][0] * PW %}{% set by = PY + PH + 9 %}
+  <path d="M {{ ax }} {{ ay + 12 }} L {{ ax }} {{ by }} L {{ PX + PW + 30 }} {{ by }} L {{ PX + PW + 70 }} {{ ny }}" fill="none" stroke="#{{ identity.ink }}" stroke-width="2.5"/>
+  <circle cx="{{ ax }}" cy="{{ ay + 12 }}" r="7" fill="#{{ identity.accent_deep }}" stroke="#FBF8F2" stroke-width="3"/>
+  {%- else %}{% set ax = PX + anchor_boxes[anchor][2] * PW + 16 %}
+  <path d="M {{ ax }} {{ ay }} L {{ PX + PW + 30 }} {{ ay }} L {{ PX + PW + 70 }} {{ ny }}" fill="none" stroke="#{{ identity.ink }}" stroke-width="2.5"/>
+  <circle cx="{{ ax }}" cy="{{ ay }}" r="7" fill="#{{ identity.accent_deep }}" stroke="#FBF8F2" stroke-width="3"/>
+  {%- endif %}
+{%- endfor %}
+</svg>
+{%- for title, text, anchor in d.notes %}
+  <div class="note" style="top: {{ bk.ys[loop.index0] }}px; transform: translateY(-50%);"><div class="n">{{ loop.index }}</div><div><b>{{ title }}</b><small>{{ text }}</small></div></div>
+{%- endfor %}
+{%- endif %}
+{% endblock %}

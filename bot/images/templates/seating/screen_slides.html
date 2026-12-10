@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+{#- A generic slide editor screen (no third-party logos) showing our real 18 x 24 arch chart, for the laptop in
+    the owner's bg6 photo. Large type: the screen is shown at about 40% of this size in the listing image.
+    The Table 1 guest list is selected (box from the layout model): one text box per table. -#}
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+@font-face { font-family: "Sans"; src: url("{{ fonts }}/Figtree-Regular.ttf"); font-weight: 400; }
+@font-face { font-family: "Sans"; src: url("{{ fonts }}/Figtree-SemiBold.ttf"); font-weight: 700; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1600px; height: 1000px; overflow: hidden; font-family: "Sans"; background: #F1F3F4; }
+.bar { position: absolute; left: 0; right: 0; top: 0; height: 92px; background: #fff; display: flex; align-items: center; gap: 22px; padding: 0 30px; border-bottom: 2px solid #DADCE0; }
+.doc { width: 44px; height: 56px; border-radius: 6px; background: #6E1F2F; }
+.name { font-size: 32px; color: #202124; }
+.menu { font-size: 24px; color: #5F6368; margin-left: 14px; word-spacing: 14px; }
+.share { margin-left: auto; padding: 14px 30px; border-radius: 30px; background: #F1DFE2; color: #4A1220; font-weight: 700; font-size: 24px; }
+.tools { position: absolute; left: 0; right: 0; top: 92px; height: 62px; background: #F8F9FA; border-bottom: 2px solid #DADCE0; display: flex; align-items: center; gap: 22px; padding: 0 30px; }
+.tools span { height: 20px; border-radius: 10px; background: #D5D8DC; }
+.tools .font { width: 290px; height: 40px; border-radius: 6px; background: #fff; border: 2px solid #6E1F2F; font-size: 22px; color: #3C4043; display: flex; align-items: center; padding-left: 12px; }
+.strip { position: absolute; left: 0; top: 154px; bottom: 0; width: 250px; background: #fff; border-right: 2px solid #DADCE0; padding: 24px 0 0 54px; }
+.th { position: relative; width: 160px; height: 214px; margin-bottom: 22px; border: 2px solid #DADCE0; border-radius: 6px; background: #fff; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.th.on { border: 5px solid #6E1F2F; }
+.th img { height: 190px; width: auto; box-shadow: 0 1px 4px rgba(0,0,0,.18); }
+.th .n { position: absolute; left: -40px; top: 6px; font-size: 20px; color: #5F6368; }
+.stage { position: absolute; left: 250px; top: 154px; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; }
+.slide { position: relative; height: 806px; box-shadow: 0 3px 10px rgba(0,0,0,.2); background: #fff; }
+.slide img { height: 100%; width: auto; display: block; }
+.sel { position: absolute; border: 4px solid #1A73E8; }
+.sel i { position: absolute; width: 16px; height: 16px; background: #fff; border: 3px solid #1A73E8; }
+</style>
+</head>
+<body>
+<div class="bar"><span class="doc"></span><span class="name">{{ d.deck }}</span>
+  <span class="menu">File Edit View Insert Format Slide</span><span class="share">Share</span></div>
+<div class="tools"><span style="width: 110px"></span><span style="width: 80px"></span><span class="font">{{ d.font }}</span><span style="width: 150px"></span><span style="width: 90px"></span><span style="width: 120px"></span></div>
+<div class="strip">{% for name in d.strip_renders %}<div class="th{% if loop.index == 2 %} on{% endif %}"><span class="n">{{ loop.index + 12 }}</span><img src="{{ r[name].src }}"></div>{% endfor %}</div>
+<div class="stage"><div class="slide"><img src="{{ r[d.sheet_render].src }}">
+  {% set b = d.select_box %}
+  <div class="sel" style="left: {{ (b[0] * 100) | round(2) }}%; top: {{ (b[1] * 100) | round(2) }}%; width: {{ ((b[2] - b[0]) * 100) | round(2) }}%; height: {{ ((b[3] - b[1]) * 100) | round(2) }}%;">
+    <i style="left: -10px; top: -10px"></i><i style="right: -10px; top: -10px"></i><i style="left: -10px; bottom: -10px"></i><i style="right: -10px; bottom: -10px"></i></div>
+</div></div>
+</body>
+</html>

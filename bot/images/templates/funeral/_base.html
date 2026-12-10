@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+{#- Base for the Funeral Planner's listing images ("Sage Ledger" identity): warm cream and pale sage, Cormorant
+    Garamond headlines ("Display"), Figtree labels ("Sans"), thin line icons (funeral/_icons.html), real page
+    renders on soft paper shadows. d.bg = background hex (default cream). -#}
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ file_name }}</title>
+<style>
+{% for f in identity.display %}@font-face { font-family: "Display"; src: url("{{ fonts }}/{{ f.file }}"); font-weight: {{ f.weight }}; font-style: {{ f.style }}; }
+{% endfor %}{% for f in identity.sans %}@font-face { font-family: "Sans"; src: url("{{ fonts }}/{{ f.file }}"); font-weight: {{ f.weight }}; font-style: {{ f.style }}; }
+{% endfor %}@font-face { font-family: "Serif Italic"; src: url("{{ fonts }}/CormorantGaramond-MediumItalic.ttf"); }
+:root { --accent: #{{ identity.accent }}; --deep: #{{ identity.accent_deep }}; --ink: #{{ identity.ink }};
+  --paper: #{{ identity.paper }}; --wash: #{{ identity.wash }}; --line: #{{ identity.line }}; --muted: #545A55; --mid: #8FA996;
+  --canvas: #FFFFFF; --shadow: 46, 54, 40;
+  /* soft section palette: sage, blush, dusty blue, gold, terracotta (+ their tints) */
+  --c1: #5F8068; --c2: #B97A72; --c3: #5F7D9B; --c4: #A0803F; --c5: #A9694A;
+  --t1: #E2EBE0; --t2: #F4E0DB; --t3: #DFE7EF; --t4: #F2E8D3; --t5: #F3DFD3; }
+{% include "mockups/devices.css" %}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1500px; height: 1500px; }
+body { font-family: "Sans", sans-serif; color: var(--ink); background: #{{ d.bg | default(identity.paper) }}; overflow: hidden;
+  font-variant-numeric: lining-nums; }
+svg, img { display: block; }
+.canvas { position: relative; width: 1500px; height: 1500px; overflow: hidden; }
+.kicker { display: inline-block; font-weight: 700; font-size: 25px; letter-spacing: 6px; text-transform: uppercase; color: var(--accent); }
+.hl { font-family: "Display"; font-weight: 700; line-height: 1.0; white-space: nowrap; color: var(--ink); letter-spacing: -1px; }
+.head { position: absolute; left: 70px; right: 70px; top: 76px; text-align: center; }
+.head .kicker { margin-bottom: 14px; }
+.head .hl { font-size: 112px; }
+.sheet { position: absolute; background: #fff; border-radius: 4px; overflow: hidden;
+  box-shadow: 0 34px 60px -28px rgba(46, 54, 40, .45), 0 4px 14px -4px rgba(46, 54, 40, .16); }
+.sheet img { display: block; width: 100%; }
+.ic { display: flex; align-items: center; justify-content: center; border-radius: 50%; background: #fff; color: var(--accent);
+  border: 2px solid var(--mid); }
+.brandmark { position: absolute; left: 0; right: 0; bottom: 34px; text-align: center; font-weight: 700; font-size: 19px;
+  letter-spacing: 12px; color: var(--accent); }
+.pill { display: inline-flex; align-items: center; gap: 14px; padding: 16px 32px; border-radius: 44px; background: var(--deep); color: #fff;
+  font-weight: 700; font-size: 30px; white-space: nowrap; box-shadow: 0 14px 26px -14px rgba(30,50,35,.6); }
+/* soft colored icon circles (c = 1..5) */
+.ci { display: flex; align-items: center; justify-content: center; border-radius: 50%; flex: none; }
+{% for i in range(1, 6) %}.ci.c{{ i }} { background: var(--t{{ i }}); color: var(--c{{ i }}); }
+{% endfor %}.ci svg { width: 56%; height: 56%; }
+.sprig { position: absolute; color: var(--mid); opacity: .55; pointer-events: none; }
+.zoom { position: absolute; background: #fff; border-radius: 22px; padding: 18px; box-shadow: 0 30px 50px -26px rgba(46,54,40,.5), 0 3px 10px -3px rgba(46,54,40,.15); }
+.zoom img { display: block; width: 100%; border-radius: 6px; }
+.tag { display: inline-flex; align-items: center; gap: 12px; padding: 12px 24px; border-radius: 40px; font-weight: 700; font-size: 28px; white-space: nowrap; }
+{% block style %}{% endblock %}
+</style>
+</head>
+<body>
+<main class="canvas">
+{% block body %}{% endblock %}
+{% block footer %}<footer class="brandmark">{{ brand.shop_name | upper }}</footer>{% endblock %}
+</main>
+</body>
+</html>

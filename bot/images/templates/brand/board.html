@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+{#- The Brand Style board (references/brand_style_board.png), drawn from bot/images/brand.py tokens. -#}
+<html lang="en"><head><meta charset="utf-8"><title>Brand Style</title>
+<style>
+@font-face { font-family: "Display"; src: url("{{ fonts }}/ListingSerif-SemiBold.ttf"); font-weight: 700; }
+@font-face { font-family: "Sans"; src: url("{{ fonts }}/Jost-Regular.ttf"); font-weight: 400; }
+@font-face { font-family: "Sans"; src: url("{{ fonts }}/Jost-Medium.ttf"); font-weight: 500; }
+@font-face { font-family: "Sans"; src: url("{{ fonts }}/Jost-SemiBold.ttf"); font-weight: 700; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 2400px; background: #FFFFFF; font-family: "Sans"; color: #{{ ink }}; padding: 70px 80px 80px; }
+h1 { font-family: "Display"; font-weight: 700; font-size: 64px; color: #{{ ink }}; }
+h1 small { font-family: "Sans"; font-weight: 500; font-size: 26px; color: #{{ muted }}; margin-left: 18px; }
+h2 { font-weight: 700; font-size: 20px; letter-spacing: 5px; text-transform: uppercase; color: #{{ gold }}; margin-bottom: 18px; }
+.intro { font-size: 22px; color: #{{ muted }}; margin: 8px 0 40px; }
+.row { display: grid; grid-template-columns: 640px 860px 1fr; gap: 60px; }
+/* wireframe of the canvas at 0.4 scale (1500 -> 600) */
+.wf { position: relative; width: 600px; height: 600px; background: #{{ paper }}; border: 1px solid #ddd; }
+.wf .z { position: absolute; border: 2px dashed #{{ gold }}; display: flex; align-items: center; justify-content: center; text-align: center;
+  font-weight: 700; font-size: 14px; letter-spacing: 1.5px; color: #{{ deep }}; text-transform: uppercase; }
+.wf .stage { position: absolute; left: 29px; right: 29px; top: 160px; bottom: 51px; border-radius: 16px; background: #{{ wash }}; }
+.wf .seal { position: absolute; right: 18px; top: 127px; width: 100px; height: 100px; border-radius: 50%; background: #{{ deep }}; color: #FBF8F2;
+  box-shadow: 0 0 0 3px #FBF8F2, 0 0 0 5px #{{ gold }}; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; letter-spacing: 1px; }
+.wf .seal b { font-family: "Display"; font-size: 40px; line-height: .9; }
+.wf .badge { position: absolute; left: 18px; height: 26px; background: #{{ deep }}; color: #FBF8F2; border-radius: 4px; box-shadow: inset 4px 0 0 #{{ gold }};
+  font-size: 11px; font-weight: 700; letter-spacing: 1.5px; display: flex; align-items: center; padding: 0 12px 0 16px; }
+.wf .foot { position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; font-size: 9px; font-weight: 700; letter-spacing: 6px; color: #{{ deep }}; }
+.wf .m { position: absolute; font-size: 12px; color: #{{ muted }}; }
+.specs { margin-top: 22px; font-size: 19px; line-height: 1.55; color: #3b3632; }
+.specs b { color: #{{ deep }}; }
+/* type scale */
+.ty { border-top: 1px solid #e6e0d6; padding: 14px 0; display: flex; align-items: baseline; gap: 26px; }
+.ty .k { width: 190px; flex: none; font-size: 16px; color: #{{ muted }}; letter-spacing: 1px; }
+.kick { font-weight: 700; letter-spacing: 7px; text-transform: uppercase; color: #{{ deep }}; }
+.disp { font-family: "Display"; font-weight: 700; line-height: 1; }
+.bd { display: inline-block; background: #{{ deep }}; color: #FBF8F2; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; padding: 12px 22px 11px 30px;
+  border-radius: 8px; box-shadow: inset 7px 0 0 #{{ gold }}; font-size: 20px; }
+/* colors */
+.sw { display: flex; gap: 14px; margin-bottom: 26px; }
+.sw div { flex: 1; height: 110px; border-radius: 14px; border: 1px solid #e3ddd2; display: flex; align-items: flex-end; padding: 10px 12px; font-size: 15px; font-weight: 500; }
+.acc { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+.acc .a { border-radius: 14px; overflow: hidden; border: 1px solid #e3ddd2; font-size: 15px; }
+.acc .a div { height: 52px; }
+.acc .a p { padding: 8px 10px; font-weight: 500; }
+.rules { margin-top: 26px; font-size: 19px; line-height: 1.55; color: #3b3632; }
+.rules li { margin-left: 22px; }
+/* sequence */
+.seq { display: grid; grid-template-columns: repeat(10, 1fr); gap: 18px; margin-top: 18px; }
+.mini { position: relative; aspect-ratio: 1; background: #{{ paper }}; border: 1px solid #e3ddd2; }
+.mini .st { position: absolute; left: 5%; right: 5%; top: 22%; bottom: 8.5%; border-radius: 6px; background: #{{ wash }}; }
+.mini .t1 { position: absolute; left: 25%; right: 25%; top: 6%; height: 5%; background: #{{ ink }}; border-radius: 2px; }
+.mini .t2 { position: absolute; left: 35%; right: 35%; top: 13.5%; height: 2.5%; background: #{{ muted }}; border-radius: 2px; }
+.mini .p { position: absolute; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,.18); }
+.mini .dv { position: absolute; background: #3b3632; border-radius: 3px; }
+.mini .c { position: absolute; background: #FBF8F2; border: 1px solid #{{ line if line is defined else wash }}; border-radius: 3px; }
+.mini .sl { position: absolute; right: 2%; top: 18%; width: 18%; height: 18%; border-radius: 50%; background: #{{ deep }}; box-shadow: 0 0 0 2px #FBF8F2, 0 0 0 3px #{{ gold }}; }
+.mini .bg { position: absolute; left: 3%; height: 5%; width: 30%; background: #{{ deep }}; border-radius: 2px; }
+.cap { margin-top: 10px; font-size: 16px; line-height: 1.35; }
+.cap b { display: block; font-family: "Display"; font-size: 21px; color: #{{ deep }}; }
+.ex { display: flex; gap: 24px; margin-top: 18px; }
+.ex img { width: 360px; height: 360px; border: 1px solid #e3ddd2; }
+</style></head>
+<body>
+<h1>Brand Style <small>one layout system for every listing image · only the accent color changes</small></h1>
+<p class="intro">Inspired by how one-brand shops work (same base, same title spot, same badges on every image), drawn our own way: warm cream, a tinted stage, gold details, Playfair Display + Jost.</p>
+<div class="row">
+  <div>
+    <h2>The canvas · 3000 × 3000 px</h2>
+    <div class="wf">
+      <div class="stage"></div>
+      <div class="z" style="left: 29px; right: 29px; top: 22px; height: 112px;">Title block · always top-center<br>kicker · title · subtitle</div>
+      <div class="z" style="left: 90px; right: 110px; top: 182px; bottom: 120px; border-color: #{{ deep }}">Product · large · real renders</div>
+      <div class="seal"><b>30</b>SEAL</div>
+      <div class="badge" style="bottom: 94px">BADGE 1</div><div class="badge" style="bottom: 62px">BADGE 2</div>
+      <div class="foot">— {{ shop_name | upper }} —</div>
+      <div class="m" style="left: 2px; top: 2px">72 px margin</div>
+    </div>
+    <div class="specs">
+      <b>Margins</b> 72 px (of 1500) on every side · <b>Stage</b> starts 400 px (cover) / 330 px (others), ends 128 px from the bottom, 40 px corners, accent at 24% over cream<br>
+      <b>Seal</b> cover only: 250 px circle, top-right over the stage corner · <b>Badges</b> max 2, stacked bottom-left, never over product text<br>
+      <b>Footer</b> {{ shop_name | upper }}, 19 px, 14 px tracking, gold rules, 48 px from the bottom
+    </div>
+  </div>
+  <div>
+    <h2>Type · Playfair Display + Jost (px on the 1500 canvas)</h2>
+    <div class="ty"><span class="k">Kicker {{ type.kicker }}</span><span class="kick" style="font-size: {{ type.kicker }}px">Printable PDF + Google Sheets</span></div>
+    <div class="ty"><span class="k">Title, cover {{ type.title_thumb }}</span><span class="disp" style="font-size: 76px">Savings Challenges</span></div>
+    <div class="ty"><span class="k">Title, images 2-10 {{ type.title }}</span><span class="disp" style="font-size: 56px">Color In As You Save</span></div>
+    <div class="ty"><span class="k">Subtitle {{ type.subtitle_thumb }} / {{ type.subtitle }}</span><span style="font-size: 26px; font-weight: 500">100 Envelope <span style="color: #{{ gold }}">·</span> 52 Week <span style="color: #{{ gold }}">·</span> $10K</span></div>
+    <div class="ty"><span class="k">Badge {{ type.badge }}</span><span class="bd">US Letter · A4 · A5</span></div>
+    <div class="ty"><span class="k">Callout title 34 / text 23</span><span><span class="disp" style="font-size: 30px">Goal at a glance</span><br><span style="font-size: 20px; color: #4A4540">This one saves $5,050</span></span></div>
+    <div class="ty"><span class="k">Caption 22 · Footer {{ type.footer }}</span><span style="font-weight: 700; font-size: 20px; letter-spacing: 1.5px; color: #{{ deep }}">100 Envelope</span><span style="font-weight: 700; font-size: 17px; letter-spacing: 12px; color: #{{ deep }}">{{ shop_name | upper }}</span></div>
+  </div>
+  <div>
+    <h2>Color · fixed brand + one accent</h2>
+    <div class="sw"><div style="background: #{{ paper }}">Cream #{{ paper }}</div><div style="background: #{{ ink }}; color: #fff">Ink #{{ ink }}</div><div style="background: #{{ gold }}; color: #fff">Gold #{{ gold }}</div></div>
+    <div class="acc">{% for n, a, d, w in accents %}<div class="a"><div style="background: #{{ d }}"></div><div style="background: #{{ a }}"></div><div style="background: #{{ w }}"></div><p>{{ n }}</p></div>{% endfor %}</div>
+    <ul class="rules">
+      <li>Per product only: accent (deep shade for badges, seal, kickers; stage tint = 24% accent on cream).</li>
+      <li>Gold is the brand's own: rules, seal ring, badge edge.</li>
+      <li>Real renders only; printed pages lift with a soft shadow.</li>
+      <li>Headlines Title Case, 1 line (cover max 2), readable at 300 px.</li>
+    </ul>
+  </div>
+</div>
+<h2 style="margin-top: 56px">The 10-image sequence · same order and layouts for every listing</h2>
+<div class="seq">
+{%- for s in sequence %}
+  <div>
+    <div class="mini"><div class="st"></div><div class="t1"></div><div class="t2"></div>
+    {%- if s.template == "cover" %}<div class="p" style="left: 14%; top: 30%; width: 34%; height: 46%; transform: rotate(-6deg)"></div><div class="p" style="left: 52%; top: 38%; width: 34%; height: 46%; transform: rotate(6deg)"></div><div class="p" style="left: 30%; top: 31%; width: 38%; height: 52%"></div><div class="sl"></div><div class="bg" style="bottom: 18%"></div><div class="bg" style="bottom: 11%; width: 36%"></div>
+    {%- elif s.template == "included" %}{% for i in range(15) %}<div class="p" style="left: {{ 14 + (i % 5) * 15 }}%; top: {{ 28 + (i // 5) * 21 }}%; width: 11%; height: 15%"></div>{% endfor %}
+    {%- elif s.template == "signature" %}<div class="p" style="left: 9%; top: 26%; width: 46%; height: 60%"></div>{% for i in range(4) %}<div class="c" style="left: 62%; right: 8%; top: {{ 28 + i * 14 }}%; height: 10%"></div>{% endfor %}
+    {%- elif s.template == "device" %}<div class="dv" style="left: 18%; right: 18%; top: 28%; height: 40%"></div><div class="dv" style="left: 12%; right: 12%; top: 68%; height: 3%"></div>{% for i in range(3) %}<div class="c" style="left: {{ 12 + i * 26 }}%; width: 22%; top: 76%; height: 8%"></div>{% endfor %}
+    {%- elif s.template == "showcase" %}{% for i in range(3) %}<div class="p" style="left: {{ 10 + i * 28 }}%; top: 30%; width: 24%; height: 44%"></div><div class="c" style="left: {{ 12 + i * 28 }}%; width: 20%; top: 78%; height: 5%"></div>{% endfor %}
+    {%- elif s.template == "versions" %}{% for i in range(3) %}<div class="p" style="left: {{ 10 + i * 28 }}%; top: {{ 34 + i * 4 }}%; width: {{ 26 - i * 4 }}%; height: {{ 40 - i * 6 }}%"></div>{% endfor %}
+    {%- elif s.template == "steps" %}{% for i in range(3) %}<div class="sl" style="left: {{ 16 + i * 26 }}%; top: 27%; width: 10%; height: 10%"></div><div class="p" style="left: {{ 10 + i * 27 }}%; top: 42%; width: 22%; height: 34%"></div>{% endfor %}
+    {%- elif s.template == "closeup" %}<div class="p" style="left: 12%; top: 28%; width: 44%; height: 58%"></div><div class="sl" style="left: 38%; top: 36%; width: 40%; height: 40%; right: auto"></div>
+    {%- elif s.template == "specs" %}{% for i in range(5) %}<div class="c" style="left: 14%; right: 14%; top: {{ 29 + i * 11 }}%; height: 8%"></div>{% endfor %}
+    {%- elif s.template == "files" %}{% for i in range(5) %}<div class="c" style="left: 14%; right: 14%; top: {{ 28 + i * 11 }}%; height: 9%"></div>{% endfor %}<div class="bg" style="bottom: 11%"></div>
+    {%- endif %}</div>
+    <div class="cap"><b>{{ "%02d" % s.number }} {{ s.role }}</b>{{ s.layout }}</div>
+  </div>
+{%- endfor %}
+</div>
+{%- if examples %}
+<h2 style="margin-top: 50px">First listing in this style · Savings Challenge Bundle (accent: sage)</h2>
+<div class="ex">{% for e in examples %}<img src="{{ e }}">{% endfor %}</div>
+{%- endif %}
+</body></html>

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+{#- Debt Payoff Tracker bonus printables (one theme, one paper size): thermometer trackers, 50 and 100 circle
+    trackers, a monthly debt payment checklist and a yearly payment checklist. The owner's watercolor corner
+    art is the page background; every page's content sits on a soft white card so nothing prints over the art.
+    ListingSerif headings + Figtree body. A 1 pt invisible marker per page names it for the listing renders. -#}
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ title }}</title>
+<style>
+@font-face { font-family: "Serif"; src: url("{{ fonts }}/ListingSerif-SemiBold.ttf"); font-weight: 600; }
+@font-face { font-family: "Serif"; src: url("{{ fonts }}/ListingSerif-Italic.ttf"); font-weight: 400; font-style: italic; }
+@font-face { font-family: "Sans"; src: url("{{ fonts }}/Figtree-Regular.ttf"); font-weight: 400; }
+@font-face { font-family: "Sans"; src: url("{{ fonts }}/Figtree-SemiBold.ttf"); font-weight: 600; }
+@font-face { font-family: "Sans"; src: url("{{ fonts }}/Figtree-ExtraBold.ttf"); font-weight: 800; }
+@page { size: {{ page_w }}in {{ page_h }}in; margin: 0; }
+:root { --accent: #{{ t.accent }}; --deep: #{{ t.deep }}; --tint: #{{ t.tint }}; --gold: #C9A55C; --ink: #1F2532;
+  --muted: #6B7385; --line: #C9D0DB; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-family: "Sans"; color: var(--ink);
+  font-variant-numeric: lining-nums tabular-nums; }
+.page { position: relative; width: {{ page_w }}in; height: {{ page_h }}in; overflow: hidden; page-break-after: always; }
+.page:last-child { page-break-after: auto; }
+.art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.card { position: absolute; left: 0.85in; right: 0.85in; top: 1.05in; bottom: 0.95in; background: rgba(255,255,255,.93);
+  border-radius: 14pt; border: 0.8pt solid rgba(201,165,92,.55); padding: 0.42in 0.48in 0.36in;
+  display: flex; flex-direction: column; }
+.mk { position: absolute; left: 2pt; top: 2pt; font-size: 1pt; color: #fff; opacity: .01; white-space: nowrap; }
+.head { text-align: center; flex: none; }
+.eyebrow { font-weight: 600; font-size: 8.5pt; letter-spacing: .22em; text-transform: uppercase; color: var(--gold); }
+h1 { font-family: "Serif"; font-weight: 600; font-size: 25pt; line-height: 1.1; margin-top: 4pt; color: var(--ink); }
+.sub { font-size: 10pt; color: var(--muted); margin-top: 4pt; }
+.rule { width: 46pt; height: 1.5pt; background: var(--gold); margin: 8pt auto 0; }
+.fields { display: flex; gap: 14pt; margin-top: 14pt; flex: none; }
+.field { flex: 1; font-size: 10pt; font-weight: 600; color: var(--deep); white-space: nowrap; display: flex; align-items: flex-end; gap: 5pt; }
+.field span { flex: 1; border-bottom: 0.9pt solid var(--line); height: 13pt; }
+.body { flex: 1; min-height: 0; display: flex; margin-top: 12pt; }
+.foot { flex: none; display: flex; align-items: center; justify-content: center; gap: 8pt; margin-top: 8pt;
+  font-size: 10pt; color: var(--muted); }
+.foot img { height: 26pt; mix-blend-mode: multiply; }
+.icon { mix-blend-mode: multiply; }
+/* thermometers */
+.thermo-wrap { flex: 1; display: flex; justify-content: center; gap: 14pt; }
+.thermo-wrap.two { justify-content: space-evenly; gap: 0; }
+.thermo { display: flex; flex-direction: column; align-items: center; }
+.thermo .top { display: flex; align-items: center; gap: 5pt; font-family: "Serif"; font-weight: 600; font-size: 13pt; color: var(--deep); margin-bottom: 4pt; }
+.thermo .top img { height: 30pt; }
+.thermo svg { flex: 1; min-height: 0; }
+.thermo .label { font-size: 10pt; font-weight: 600; color: var(--deep); margin-top: 4pt; white-space: nowrap; }
+.thermo .label span { display: inline-block; width: 92pt; border-bottom: 0.9pt solid var(--line); }
+/* circles */
+.circles { flex: 1; display: grid; align-content: space-evenly; justify-content: space-evenly; }
+.circles div { border-radius: 50%; border: 1.2pt solid var(--accent); display: flex; align-items: center;
+  justify-content: center; font-size: 8pt; color: #A7AFBD; background: #fff; }
+.circles div:nth-child(10n+1) { border-color: var(--deep); }
+.marks { display: flex; gap: 8pt; margin-top: 8pt; flex: none; }
+.marks div { flex: 1; border: 0.9pt solid var(--line); border-radius: 7pt; padding: 5pt 7pt; font-size: 10pt;
+  font-weight: 600; color: var(--deep); background: var(--tint); }
+.marks div span { display: block; font-weight: 400; color: var(--muted); font-size: 9pt; margin-top: 9pt;
+  border-bottom: 0.9pt solid var(--line); height: 10pt; }
+/* tables */
+table { width: 100%; border-collapse: collapse; }
+th { background: var(--deep); color: #fff; font-size: 9.5pt; font-weight: 600; padding: 5pt 4pt; text-align: center; }
+th:first-child { border-top-left-radius: 6pt; } th:last-child { border-top-right-radius: 6pt; }
+td { border-bottom: 0.9pt solid var(--line); font-size: 10pt; }
+tr:nth-child(even) td { background: var(--tint); }
+.check { width: 11pt; height: 11pt; border: 1.1pt solid var(--deep); border-radius: 2.5pt; margin: 0 auto; background: #fff; }
+.tot td { background: #fff !important; font-weight: 600; color: var(--deep); border-bottom: 1.4pt solid var(--deep); }
+.side { width: 44%; display: flex; flex-direction: column; gap: 10pt; }
+.panel { border: 0.9pt solid var(--line); border-radius: 9pt; padding: 8pt 10pt; background: #fff; display: flex; flex-direction: column; }
+.panel.grow { flex: 1; min-height: 0; }
+.panel b { font-family: "Serif"; font-weight: 600; font-size: 13pt; color: var(--deep); margin-bottom: 4pt; }
+.ms { display: flex; align-items: flex-end; gap: 6pt; margin-top: 7pt; }
+.ms .tag { flex: none; width: 66pt; font-size: 9.5pt; font-weight: 600; color: var(--deep); background: var(--tint);
+  border-radius: 5pt; padding: 3pt 6pt; text-align: center; }
+.ms i { flex: 1; border-bottom: 0.9pt solid var(--line); height: 13pt; }
+table.mini th { font-size: 9.5pt; padding: 3.5pt 4pt; }
+table.mini td { height: 19pt; }
+.records { display: flex; gap: 12pt; margin-top: 10pt; flex: none; }
+.boxes { display: flex; gap: 10pt; margin-top: 10pt; flex: none; }
+.box { flex: 1; border: 0.9pt solid var(--line); border-radius: 8pt; padding: 6pt 9pt; background: #fff; }
+.box b { font-size: 10pt; color: var(--deep); }
+.box i { display: block; border-bottom: 0.9pt solid var(--line); height: 17pt; }
+</style>
+</head>
+<body>
+{% for page in page_list %}
+<section class="page" id="p-{{ loop.index }}">
+  <img class="art" src="{{ art }}">
+  <div class="mk">{{ page.marker }}</div>
+  <div class="card">
+    <div class="head">
+      <div class="eyebrow">Debt Payoff Tracker</div>
+      <h1>{{ page.title }}</h1>
+      <div class="sub">{{ page.sub }}</div>
+      <div class="rule"></div>
+    </div>
+    {% if page.kind == "thermo1" or page.kind == "thermo2" %}
+      <div class="fields">
+        {% if page.kind == "thermo1" %}<div class="field">Debt<span></span></div>{% endif %}
+        <div class="field">Starting balance<span></span></div>
+        <div class="field">Goal date<span></span></div>
+      </div>
+      <div class="body"><div class="thermo-wrap{{ ' two' if page.kind == 'thermo2' else '' }}">
+        {% for svg in page.svgs %}
+        <div class="thermo">
+          <div class="top"><img class="icon" src="{{ icons.trophy }}">Debt free!</div>
+          {{ svg }}
+          {% if page.kind == "thermo2" %}<div class="label">Debt: <span></span></div>{% endif %}
+        </div>
+        {% endfor %}
+        {% if page.kind == "thermo1" %}
+        <div class="side">
+          <div class="panel"><b>Milestone rewards</b>
+            {% for m in ("25% paid", "Halfway!", "75% paid", "Debt free!") %}
+            <div class="ms"><span class="tag">{{ m }}</span><i></i></div>{% endfor %}
+          </div>
+          <div class="panel grow"><b>Payment record</b>
+            <table class="mini"><tr><th>Date</th><th>Amount</th></tr>
+              {% for r in range(page.record_rows) %}<tr><td></td><td></td></tr>{% endfor %}</table>
+          </div>
+        </div>
+        {% endif %}
+      </div></div>
+      <div class="foot"><img src="{{ icons.piggy }}">Write an amount on each line, then color a section every time you pay it off.</div>
+    {% elif page.kind == "circles" %}
+      <div class="fields">
+        <div class="field">Debt<span></span></div>
+        <div class="field">Total to pay off<span></span></div>
+        <div class="field">Each circle =<span></span></div>
+      </div>
+      <div class="body">
+        <div class="circles" style="grid-template-columns: repeat({{ page.cols }}, {{ page.size }}pt); grid-auto-rows: {{ page.size }}pt;">
+          {% for n in range(1, page.count + 1) %}<div style="width: {{ page.size }}pt; height: {{ page.size }}pt;">{{ n }}</div>{% endfor %}
+        </div>
+      </div>
+      <div class="marks">
+        {% for m in ("25% paid", "Halfway!", "75% paid", "Debt free!") %}<div>{{ m }}<span>Date</span></div>{% endfor %}
+      </div>
+      {% if page.record_rows %}
+      <div class="records">
+        {% for half in range(2) %}
+        <table class="mini"><tr><th>Date</th><th>Amount</th><th>Circles</th></tr>
+          {% for r in range(page.record_rows) %}<tr><td></td><td></td><td></td></tr>{% endfor %}</table>
+        {% endfor %}
+      </div>
+      {% endif %}
+    {% elif page.kind == "monthly" %}
+      <div class="fields">
+        <div class="field">Month<span></span></div>
+        <div class="field">Year<span></span></div>
+        <div class="field">Focus debt<span></span></div>
+      </div>
+      <div class="body" style="flex-direction: column;">
+        <table>
+          <tr><th style="width: 9%">Paid</th><th style="width: 29%">Debt</th><th style="width: 13%">Due date</th>
+              <th style="width: 15%">Minimum</th><th style="width: 16%">Amount paid</th><th style="width: 18%">Balance left</th></tr>
+          {% for r in range(page.rows) %}<tr style="height: {{ page.row_h }}pt"><td><div class="check"></div></td><td></td><td></td><td></td><td></td><td></td></tr>{% endfor %}
+          <tr class="tot" style="height: {{ page.row_h }}pt"><td></td><td style="padding-left: 6pt">Total</td><td></td><td></td><td></td><td></td></tr>
+        </table>
+        <div class="boxes">
+          <div class="box"><b>Extra paid this month</b><i></i></div>
+          <div class="box"><b>Paid off this month</b><i></i></div>
+          <div class="box"><b>Next month's goal</b><i></i></div>
+        </div>
+      </div>
+    {% elif page.kind == "yearly" %}
+      <div class="fields">
+        <div class="field">Year<span></span></div>
+        <div class="field">Debt-free goal date<span></span></div>
+      </div>
+      <div class="body" style="flex-direction: column;">
+        <table>
+          <tr><th style="width: 30%">Debt</th><th style="width: 13%">Minimum</th>
+            {% for m in "JFMAMJJASOND" %}<th>{{ m }}</th>{% endfor %}</tr>
+          {% for r in range(page.rows) %}<tr style="height: {{ page.row_h }}pt"><td></td><td></td>
+            {% for m in range(12) %}<td><div class="check"></div></td>{% endfor %}</tr>{% endfor %}
+        </table>
+        <div class="foot" style="margin-top: auto; padding-top: 8pt;"><img src="{{ icons.calendar }}">Tick a box each month the payment is made. One row per debt.</div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endfor %}
+</body>
+</html>

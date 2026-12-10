@@ -1,0 +1,26 @@
+{% extends "brand/_base.html" %}
+{#- 15 WALL: title block; real pages as photo prints on a wall: white frames with the game's name written in the
+    frame, alternately tilted and staggered, in rows (d.prints = (render, name); d.cols; d.print_width; d.top;
+    d.row_gap; d.stagger). -#}
+{% set N = d.cols %}{% set W = d.print_width %}{% set GAP = (1356 - 2 * d.side - N * W) / (N - 1) %}
+{% block style %}
+.tile { position: absolute; width: {{ W }}px; background: #FDFBF7; padding: 13px 13px 0; border-radius: 4px; z-index: 1;
+  box-shadow: 0 0 0 1.5px var(--line), 0 26px 34px -18px rgba(40,30,20,.5); }
+.tile .pg { width: 100%; box-shadow: 0 0 0 1px rgba(40,30,20,.08); }
+.tile .pg img { width: 100%; height: auto; }
+.tile .nm { height: 62px; display: flex; align-items: center; justify-content: center; font-family: "Display"; font-weight: 700;
+  font-size: 28px; color: var(--deep); white-space: nowrap; }
+.pin { position: absolute; left: 50%; top: -12px; width: 26px; height: 26px; margin-left: -13px; border-radius: 50%; z-index: 2;
+  background: radial-gradient(circle at 35% 35%, #F4E2B8, var(--gold) 70%); box-shadow: 0 4px 6px rgba(40,30,20,.35); }
+{% endblock %}
+{% block body %}
+{%- for name, label in d.prints %}
+{%- set i = loop.index0 %}{% set row = i // N %}{% set col = i % N %}
+{%- set x = 72 + d.side + col * (W + GAP) %}{% set y = d.top + row * d.row_h + (d.stagger if col % 2 else 0) %}
+<div class="tile" style="left: {{ x }}px; top: {{ y }}px; transform: rotate({{ [-2.2, 1.8, -1.4, 2.4][(i + row) % 4] }}deg);">
+  <span class="pin"></span>
+  <div class="pg"><img src="{{ r[name].src }}" style="aspect-ratio: {{ r[name].aspect }};"></div>
+  <div class="nm" data-key>{{ label }}</div>
+</div>
+{%- endfor %}
+{% endblock %}

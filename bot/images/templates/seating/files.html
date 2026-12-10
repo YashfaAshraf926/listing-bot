@@ -1,0 +1,30 @@
+{% extends "seating/_base.html" %}
+{#- 10: everything included: four big totals across the top, the 5 Etsy files as an elegant list on an ivory
+    card over burgundy velvet, and the four sizes as chips. Real file names (seating_suite). -#}
+{% block style %}
+.head { position: absolute; left: 0; right: 0; top: 60px; text-align: center; }
+.head .hl { font-size: 124px; color: var(--ivory); }
+.head .kicker { display: block; margin-top: 18px; color: #E9CFA0; font-size: 25px; letter-spacing: 5px; }
+.totals { position: absolute; left: 90px; right: 90px; top: 300px; display: flex; justify-content: space-between; }
+.totals div { width: 300px; text-align: center; color: var(--ivory); }
+.totals b { display: block; font-family: "Display"; font-weight: 700; font-size: 110px; line-height: 1; color: #F3DDB4; }
+.totals small { display: block; font-weight: 600; font-size: 25px; letter-spacing: 3px; text-transform: uppercase; margin-top: 6px; }
+.card { position: absolute; left: 90px; right: 90px; top: 515px; height: 770px; background: var(--ivory); border-radius: 4px; padding: 34px 50px;
+  box-shadow: inset 0 0 0 2px var(--gold), 0 40px 60px -24px rgba(0,0,0,.7); }
+.row { display: flex; align-items: center; gap: 28px; padding: 15px 0; border-bottom: 1.5px solid var(--line); }
+.row:last-child { border-bottom: 0; }
+.ico { flex: none; width: 84px; height: 98px; border-radius: 6px; background: var(--accent); color: #fff; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 12px; font-weight: 800; font-size: 24px; letter-spacing: 2px; }
+.ico.zip { background: #8C5A3C; }
+.row b { display: block; font-weight: 800; font-size: 31px; color: var(--ink); }
+.row small { display: block; font-size: 25px; color: #5E524E; margin-top: 4px; }
+.sizes { position: absolute; left: 0; right: 0; top: 1320px; display: flex; justify-content: center; gap: 22px; }
+.sizes span { padding: 12px 34px; border-radius: 40px; border: 2px solid #E9CFA0; color: var(--ivory); font-weight: 800; font-size: 32px; letter-spacing: 1px; }
+.brandmark { color: #E9CFA0; }
+{% endblock %}
+{% block body %}
+<div class="velvet"></div>
+<div class="head"><h1 class="hl" data-headline data-bg="#5A1726">{{ s.headline }}</h1><span class="kicker">{{ s.kicker }}</span></div>
+<div class="totals">{% for n, label in d.totals %}<div><b>{{ n }}</b><small>{{ label }}</small></div>{% endfor %}</div>
+<div class="card">{% for kind, name, what in d.files %}<div class="row"><span class="ico{% if kind == 'ZIP' %} zip{% endif %}">{{ kind }}</span><span><b>{{ name }}</b><small>{{ what }}</small></span></div>{% endfor %}</div>
+<div class="sizes">{% for z in d.sizes %}<span>{{ z }}</span>{% endfor %}</div>
+{% endblock %}

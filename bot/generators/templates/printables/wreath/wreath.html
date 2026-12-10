@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+{#- Christmas Wreath Craft: every page of one paper size (wreath_suite.page_list). ListingSerif titles + Jost labels,
+    poppy red + forest + gold; cream info pages, white craft pages (ink-friendly). Pieces are placed at true size
+    (inches). Each page has an id (p-N) for the contents links and an invisible marker for the listing renders.
+    zvCheck reports any block or text that overflows or a piece that runs off the page. -#}
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ title }}</title>
+<style>
+@font-face { font-family: "Serif"; src: url("{{ fonts }}/{{ font_files.serif.semibold }}"); font-weight: 600; }
+@font-face { font-family: "Serif"; src: url("{{ fonts }}/{{ font_files.serif.italic }}"); font-weight: 600; font-style: italic; }
+@font-face { font-family: "Sans"; src: url("{{ fonts }}/{{ font_files.sans.regular }}"); font-weight: 400; }
+@font-face { font-family: "Sans"; src: url("{{ fonts }}/{{ font_files.sans.medium }}"); font-weight: 500; }
+@font-face { font-family: "Sans"; src: url("{{ fonts }}/{{ font_files.sans.semibold }}"); font-weight: 600; }
+@page { size: {{ paper.w }}in {{ paper.h }}in; margin: 0; }
+:root { --red: #{{ c.red }}; --deep: #{{ c.deep }}; --forest: #{{ c.forest }}; --gold: #{{ c.gold }}; --ink: #{{ c.ink }};
+  --muted: #{{ c.muted }}; --cream: #{{ c.cream }}; --line: #{{ c.line }}; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-family: "Sans"; color: var(--ink); }
+a { color: inherit; text-decoration: none; }
+img { display: block; }
+.page { position: relative; width: {{ paper.w }}in; height: {{ paper.h }}in; overflow: hidden; page-break-after: always;
+  background: #fff; padding: {{ paper.margin }}in; }
+.page.info { background: var(--cream); }
+.mk { position: absolute; left: 2pt; top: 2pt; font-size: 1pt; color: #fff; opacity: .01; white-space: nowrap; }
+.inner { position: relative; height: 100%; display: flex; flex-direction: column; }
+.eyebrow { font-size: 9pt; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); }
+h1 { font-family: "Serif"; font-weight: 600; color: var(--deep); line-height: 1.05; }
+.it { font-family: "Serif"; font-style: italic; color: var(--red); }
+.card { background: #fff; border: .8pt solid var(--line); border-radius: 9pt; }
+.foot { flex: none; display: flex; justify-content: space-between; align-items: center; font-size: 8.5pt; letter-spacing: .16em;
+  color: var(--muted); padding-top: 7pt; border-top: .8pt solid var(--line); white-space: nowrap; }
+.foot b { color: var(--deep); font-weight: 600; }
+.bw .foot b { color: var(--ink); }
+
+/* cover */
+.cover-head { text-align: center; flex: none; }
+.cover-head h1 { font-size: 42pt; margin-top: 8pt; }
+.cover-head .it { font-size: 19pt; margin-top: 6pt; }
+.cover-head .sub { font-size: 10.5pt; color: var(--muted); margin-top: 8pt; }
+.looks { flex: 1 1 0; min-height: 0; display: flex; align-items: flex-end; justify-content: center; gap: 6pt; margin: 10pt 0 12pt; position: relative; padding: 10pt; }
+.looks > img { max-height: 84%; max-width: 49.5%; object-fit: contain; min-width: 0; }
+.looks .bwbox { position: absolute; right: 10pt; top: 10pt; width: 1.4in; text-align: center; }
+.looks .bwbox img { width: 100%; border: .8pt solid var(--line); border-radius: 8pt; background: #fff; padding: 4pt; }
+.looks .bwbox span { display: block; font-size: 9pt; color: var(--muted); margin-top: 3pt; }
+.looks .scatter { position: absolute; left: 10pt; top: 10pt; display: flex; gap: 6pt; align-items: flex-start; }
+.looks .scatter img { height: .95in; }
+.looks .scatter img:nth-child(2) { margin-top: .3in; }
+.stats { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 9pt; margin-bottom: 12pt; }
+.stats div { padding: 9pt 6pt; text-align: center; }
+.stats b { display: block; font-family: "Serif"; font-weight: 600; font-size: 25pt; line-height: 1; color: var(--red); }
+.stats span { display: block; font-size: 9.5pt; margin-top: 5pt; line-height: 1.3; }
+
+/* contents */
+.toc { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 10pt; margin: 12pt 0; }
+.sec { flex: none; }
+.sec h2 { font-family: "Serif"; font-weight: 600; font-size: 15pt; color: var(--forest); margin: 0 0 6pt 2pt; }
+.rows { display: flex; flex-direction: column; gap: 6pt; }
+.row { display: flex; align-items: center; gap: 10pt; padding: 6pt 10pt; }
+.row img { width: .62in; height: .62in; object-fit: contain; flex: none; }
+.row .tx { flex: 1 1 0; min-width: 0; }
+.row .nm { font-weight: 600; font-size: 11.5pt; color: var(--deep); line-height: 1.15; }
+.row .sb { font-size: 9.5pt; color: var(--muted); margin-top: 2pt; }
+.btn { display: inline-block; font-size: 9pt; font-weight: 600; padding: 4pt 9pt; border-radius: 11pt; margin-left: 5pt; white-space: nowrap; }
+.btn.c { background: var(--red); color: #fff; }
+.btn.b { background: #fff; color: var(--ink); border: .8pt solid var(--ink); }
+
+/* how-to */
+.steps { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 10pt; margin: 12pt 0 10pt; }
+.step { display: flex; flex-direction: column; padding: 10pt 12pt; min-height: 0; }
+.step .pic { flex: 1 1 0; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 10pt; }
+.step .pic img { max-height: 100%; max-width: 100%; object-fit: contain; min-width: 0; }
+.step .t { flex: none; display: flex; gap: 8pt; align-items: baseline; margin-top: 6pt; }
+.step .num { font-family: "Serif"; font-weight: 600; font-size: 22pt; color: var(--gold); line-height: 1; }
+.step b { display: block; font-size: 12pt; font-weight: 600; color: var(--deep); }
+.step span { font-size: 10pt; line-height: 1.35; }
+.lower { flex: none; display: grid; grid-template-columns: 1.3fr 1fr; gap: 10pt; margin-bottom: 12pt; }
+table.spec { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
+table.spec td { border-bottom: .6pt solid var(--line); padding: 4pt 7pt; vertical-align: top; }
+table.spec tr:last-child td { border-bottom: none; }
+table.spec td:first-child { font-weight: 600; color: var(--deep); white-space: nowrap; }
+.tips { display: flex; flex-direction: column; justify-content: space-between; padding: 8pt 12pt; }
+.tips div { font-size: 9.5pt; line-height: 1.35; padding: 2pt 0; }
+.tips b { color: var(--red); font-weight: 600; }
+
+/* craft pages */
+.chead { flex: none; display: flex; align-items: center; justify-content: space-between; padding-bottom: 6pt;
+  border-bottom: .8pt solid var(--line); white-space: nowrap; }
+.chead .l { display: flex; align-items: center; gap: 9pt; }
+.chead .no { font-weight: 600; font-size: 9.5pt; letter-spacing: .08em; color: #fff; background: var(--red); border-radius: 12pt; padding: 3pt 9pt; }
+.size-small .chead .no { background: var(--forest); }
+.bw .chead .no { background: var(--ink); }
+.chead .nm { font-family: "Serif"; font-weight: 600; font-size: 17pt; color: var(--deep); }
+.bw .chead .nm { color: var(--ink); }
+.chead .r { font-size: 9pt; color: var(--muted); letter-spacing: .04em; }
+.chead .r b { color: var(--red); font-weight: 600; }
+.bw .chead .r b { color: var(--ink); }
+.legend { flex: none; display: flex; align-items: center; justify-content: space-between; font-size: 8.5pt; color: var(--muted);
+  white-space: nowrap; padding-top: 6pt; border-top: .8pt solid var(--line); }
+.legend .k { display: flex; gap: 12pt; align-items: center; }
+.legend i { display: inline-block; width: 18pt; vertical-align: middle; margin-right: 4pt; }
+.legend .dash { border-top: 1.3pt dashed #3C3C3C; }
+.legend .solid { border-top: 1.6pt solid #2C2624; }
+.legend .tabk { height: 8pt; width: 14pt; background: #E8E8E8; border: .6pt solid #BBB; }
+.body { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; justify-content: space-evenly; align-items: center; }
+
+/* big quarter */
+.qimg { flex: none; }
+.qinfo { width: 100%; display: flex; gap: 12pt; align-items: stretch; }
+.qmap { flex: none; display: grid; grid-template-columns: .55in .55in; grid-template-rows: .55in .55in; gap: 3pt; padding: 8pt; }
+.qmap div { border: 1pt solid #BDB3A6; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 12pt; color: #A99E91; }
+.qmap .tl { border-radius: .55in 0 0 0; } .qmap .tr { border-radius: 0 .55in 0 0; }
+.qmap .bl { border-radius: 0 0 0 .55in; } .qmap .br { border-radius: 0 0 .55in 0; }
+.qmap .on { background: var(--red); border-color: var(--red); color: #fff; }
+.bw .qmap .on { background: var(--ink); border-color: var(--ink); }
+.qtext { flex: 1 1 0; min-width: 0; padding: 9pt 13pt; display: flex; flex-direction: column; justify-content: center; }
+.qtext b { font-size: 12pt; font-weight: 600; color: var(--deep); }
+.qtext p { font-size: 10pt; line-height: 1.4; margin-top: 4pt; }
+.qtext .letter { display: inline-block; width: 15pt; height: 15pt; line-height: 13pt; text-align: center; border-radius: 50%;
+  border: 1pt solid #333; font-weight: 600; font-size: 9pt; }
+
+/* bows / banners / decorations */
+.bowgrid { display: grid; grid-template-columns: 1fr 1fr; gap: .12in .25in; }
+.bowcell { display: flex; flex-direction: column; align-items: center; }
+.cap { font-size: 10pt; font-weight: 500; color: var(--muted); margin-top: 3pt; white-space: nowrap; text-align: center; }
+.banners { display: flex; flex-direction: column; align-items: center; gap: .14in; }
+.note { width: 100%; text-align: center; font-size: 10pt; color: var(--muted); }
+.decogrid { display: grid; width: 100%; justify-items: center; align-items: end; }
+.decogrid.big { grid-template-columns: repeat(3, 1fr); row-gap: .1in; }
+.decogrid.small { grid-template-columns: repeat(6, 1fr); row-gap: .1in; }
+.dcell { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; min-width: 0; }
+.dcell .box { display: flex; align-items: center; justify-content: center; }
+.dcell img { max-width: 100%; max-height: 100%; }
+.dcell .cap { font-size: 10pt; }
+
+/* small wreath */
+.smallrow { width: 100%; display: flex; gap: 12pt; align-items: center; padding: 8pt 12pt; }
+.smallrow img { height: 1.75in; flex: none; }
+.smallrow .tx { flex: 1 1 0; min-width: 0; }
+.smallrow b { display: block; font-size: 12pt; font-weight: 600; color: var(--deep); }
+.smallrow p { font-size: 10pt; line-height: 1.4; margin-top: 4pt; }
+.kitbows { display: flex; gap: .18in; justify-content: center; }
+.kitbanners { display: grid; grid-template-columns: 1fr 1fr; gap: .14in .2in; justify-items: center; }
+</style>
+</head>
+<body>
+{%- for pg in pages %}
+<div class="page{{ ' info' if pg.kind in ('cover', 'contents', 'howto') else '' }}{{ ' bw' if pg.bw else '' }}{{ ' size-' ~ pg.size if pg.size else '' }}" id="p-{{ loop.index }}" data-key="{{ pg.key }}">
+<span class="mk">{{ pg.marker }}</span>
+{%- set version = 'Black &amp; white &middot; color me in' if pg.bw else 'Colored' %}
+{%- if pg.kind == 'cover' %}
+<div class="inner">
+  <div class="cover-head">
+    <div class="eyebrow">Printable PDF &middot; {{ paper.label }} &middot; color, cut &amp; paste</div>
+    <h1>Christmas Wreath Craft</h1>
+    <div class="it">build your own wreath, big or small</div>
+    <div class="sub">2 wreath bases &middot; {{ n_deco }} decorations &middot; 4 bows &middot; name banners &middot; colored + black &amp; white</div>
+  </div>
+  <div class="looks card">{% for l in cover_looks %}<img src="{{ l }}" alt="">{% endfor %}<div class="scatter">{% for d in cover_pieces %}<img src="{{ d }}" alt="">{% endfor %}</div><div class="bwbox"><img src="{{ cover_bw }}" alt=""><span>black &amp; white to color</span></div></div>
+  <div class="stats">{% for big, text in stats %}<div class="card"><b>{{ big }}</b><span>{{ text }}</span></div>{% endfor %}</div>
+  <div class="foot"><b>{{ shop_name | upper }}</b><span><a href="#p-2">CONTENTS &rarr;</a></span><span>PRINT AT 100% &middot; HOME &amp; CLASSROOM USE</span></div>
+</div>
+{%- elif pg.kind == 'contents' %}
+<div class="inner">
+  <div class="eyebrow">Contents &middot; tap a button to jump to that page</div>
+  <h1 style="font-size: 27pt; margin-top: 4pt">What&rsquo;s Inside</h1>
+  <div class="toc">
+  {%- for sec in contents %}
+    <div class="sec"><h2>{{ sec.head }}</h2><div class="rows">
+    {%- for r in sec.rows %}
+      <div class="row card"><img src="{{ r.pic }}" alt=""><div class="tx"><div class="nm">{{ r.title }}</div><div class="sb">{{ r.sub }}</div></div>
+        <a class="btn c" href="#p-{{ r.color }}">Color &middot; p. {{ r.color }}</a><a class="btn b" href="#p-{{ r.bw }}">B&amp;W &middot; p. {{ r.bw }}</a></div>
+    {%- endfor %}
+    </div></div>
+  {%- endfor %}
+  </div>
+  <div class="foot"><b>{{ shop_name | upper }}</b><span><a href="#p-3">HOW TO MAKE IT &rarr;</a></span><span>{{ paper.label | upper }}</span></div>
+</div>
+{%- elif pg.kind == 'howto' %}
+<div class="inner">
+  <div class="eyebrow">Instructions &middot; about 30 minutes for a big wreath</div>
+  <h1 style="font-size: 27pt; margin-top: 4pt">How to Make Your Wreath</h1>
+  <div class="steps">
+    <div class="step card"><div class="pic"><img src="{{ howto_piece }}" alt="" style="height: 78%"><img src="{{ howto_piece2 }}" alt="" style="height: 78%"></div>
+      <div class="t"><span class="num">{{ howto.steps[0][0] }}</span><div><b>{{ howto.steps[0][1] }}</b><span>{{ howto.steps[0][2] }}</span></div></div></div>
+    <div class="step card"><div class="pic"><img src="{{ howto_small }}" alt="" style="height: 92%"></div>
+      <div class="t"><span class="num">{{ howto.steps[1][0] }}</span><div><b>{{ howto.steps[1][1] }}</b><span>{{ howto.steps[1][2] }}</span></div></div></div>
+    <div class="step card"><div class="pic"><img src="{{ howto_assembly }}" alt="" style="height: 96%"></div>
+      <div class="t"><span class="num">{{ howto.steps[2][0] }}</span><div><b>{{ howto.steps[2][1] }}</b><span>{{ howto.steps[2][2] }}</span></div></div></div>
+    <div class="step card"><div class="pic"><img src="{{ howto_look }}" alt="" style="height: 98%"></div>
+      <div class="t"><span class="num">{{ howto.steps[3][0] }}</span><div><b>{{ howto.steps[3][1] }}</b><span>{{ howto.steps[3][2] }}</span></div></div></div>
+  </div>
+  <div class="lower">
+    <div class="card" style="padding: 5pt 5pt"><table class="spec">{% for k, v in howto.supplies %}<tr><td>{{ k }}</td><td>{{ v }}</td></tr>{% endfor %}</table></div>
+    <div class="tips card">{% for k, v in howto.tips %}<div><b>{{ k }}.</b> {{ v }}</div>{% endfor %}</div>
+  </div>
+  <div class="foot"><b>{{ shop_name | upper }}</b><span><a href="#p-2">&larr; CONTENTS</a></span><span>PRINT AT 100% &middot; ACTUAL SIZE</span></div>
+</div>
+{%- elif pg.kind == 'quarter' %}
+<div class="inner">
+  <div class="chead"><div class="l"><span class="no">BIG WREATH &middot; {{ pg.part }} OF 4</span><span class="nm">{{ pg.base_name }}</span></div>
+    <div class="r"><b>{{ version | safe }}</b> &middot; <a href="#p-2">contents &rarr;</a></div></div>
+  <div class="body">
+    <img class="qimg piece" src="{{ pg.img }}" alt="" style="width: {{ pg.w }}in; height: {{ pg.h }}in">
+    <div class="qinfo">
+      <div class="qmap card">{% for q in ('tl', 'tr', 'bl', 'br') %}<div class="{{ q }}{{ ' on' if q == pg.quarter else '' }}">{{ {'tl': 1, 'tr': 2, 'br': 3, 'bl': 4}[q] }}</div>{% endfor %}</div>
+      <div class="qtext card"><b>Piece {{ pg.part }} of 4 &middot; the {{ pg.where }} quarter</b>
+        <p>Cut on the dark line, the gray tab included. Slide tab <span class="letter">{{ pg.tab }}</span> under the {{ pg.under }} piece
+          so the two <span class="letter">{{ pg.tab }}</span> marks meet, then tape it on the back. The <span class="letter">{{ pg.receives }}</span> edge takes the tab of its neighbor.</p></div>
+    </div>
+  </div>
+  <div class="legend"><div class="k"><span><i class="solid"></i>cut</span><span><i class="tabk"></i>tape / glue tab</span></div>
+    <span>4 pieces make one {{ '13.5' }} in wreath</span><span>Print at 100%</span></div>
+</div>
+{%- elif pg.kind == 'bows' %}
+<div class="inner">
+  <div class="chead"><div class="l"><span class="no">BIG WREATH</span><span class="nm">Four Bows</span></div>
+    <div class="r"><b>{{ version | safe }}</b> &middot; <a href="#p-2">contents &rarr;</a></div></div>
+  <div class="body">
+    <div class="bowgrid">{% for b in pg['items'] %}<div class="bowcell"><img class="piece" src="{{ b.img }}" alt="" style="height: {{ sizes.big_bow }}in"><div class="cap">{{ b.name }}</div></div>{% endfor %}</div>
+  </div>
+  <div class="legend"><div class="k"><span><i class="dash"></i>cut</span></div><span>Glue one bow at the top of the wreath</span><span>Print at 100%</span></div>
+</div>
+{%- elif pg.kind == 'banners' %}
+<div class="inner">
+  <div class="chead"><div class="l"><span class="no">BIG WREATH</span><span class="nm">Name Banners</span></div>
+    <div class="r"><b>{{ version | safe }}</b> &middot; <a href="#p-2">contents &rarr;</a></div></div>
+  <div class="body">
+    <div class="banners">{% for b in pg['items'] %}<img class="piece" src="{{ b }}" alt="" style="width: {{ sizes.big_banner }}in">{% endfor %}</div>
+    <div class="note">Write a name, your family name or a greeting, then glue the banner across the bottom of the wreath.</div>
+  </div>
+  <div class="legend"><div class="k"><span><i class="dash"></i>cut</span></div><span>3 banners: one to use, two to spare</span><span>Print at 100%</span></div>
+</div>
+{%- elif pg.kind == 'deco' %}
+<div class="inner">
+  <div class="chead"><div class="l"><span class="no">{{ 'BIG' if pg.size == 'big' else 'SMALL' }} WREATH &middot; {{ pg.index }} OF {{ pg.of }}</span><span class="nm">{{ pg.title if pg.size == 'big' else 'Mini Decorations' }}</span></div>
+    <div class="r"><b>{{ version | safe }}</b> &middot; <a href="#p-2">contents &rarr;</a></div></div>
+  <div class="body">
+    {%- set box = sizes.big_piece if pg.size == 'big' else sizes.small_piece %}
+    <div class="decogrid {{ pg.size }}">{% for d in pg['items'] %}<div class="dcell"><div class="box" style="width: {{ box }}in; height: {{ box }}in"><img class="piece" src="{{ d.img }}" alt=""></div>{% if pg.size == 'big' %}<div class="cap">{{ d.name }}</div>{% endif %}</div>{% endfor %}</div>
+  </div>
+  <div class="legend"><div class="k"><span><i class="dash"></i>cut</span></div><span>Decorations {{ pg.first }}-{{ pg.last }} of {{ n_deco }}{{ ' · about 2 in' if pg.size == 'big' else ' · about 1 in' }}</span><span>Print at 100%</span></div>
+</div>
+{%- elif pg.kind == 'small' %}
+<div class="inner">
+  <div class="chead"><div class="l"><span class="no">SMALL WREATH</span><span class="nm">{{ pg.base_name }}</span></div>
+    <div class="r"><b>{{ version | safe }}</b> &middot; <a href="#p-2">contents &rarr;</a></div></div>
+  <div class="body">
+    <img class="piece" src="{{ pg.img }}" alt="" style="width: {{ sizes.small_d }}in; height: {{ sizes.small_d }}in">
+    <div class="smallrow card"><img src="{{ pg.look }}" alt="">
+      <div class="tx"><b>Finished look</b><p>Cut on the dark round line outside and around the round center hole. Glue a small bow at the top,
+        the mini decorations all around and a banner across the bottom.</p>
+        <p style="color: var(--red)">{% if pg.bw %}Color the wreath before you cut it out: it is easier on a flat sheet.{% else %}Glue it on a paper plate ring for a sturdier wreath.{% endif %}</p></div></div>
+  </div>
+  <div class="legend"><div class="k"><span><i class="solid"></i>cut</span></div><span>{{ sizes.small_d }} in across &middot; one page</span><span>Print at 100%</span></div>
+</div>
+{%- elif pg.kind == 'smallkit' %}
+<div class="inner">
+  <div class="chead"><div class="l"><span class="no">SMALL WREATH</span><span class="nm">Bows + Banners</span></div>
+    <div class="r"><b>{{ version | safe }}</b> &middot; <a href="#p-2">contents &rarr;</a></div></div>
+  <div class="body">
+    <div class="kitbows">{% for b in pg.bows %}<div class="bowcell"><img class="piece" src="{{ b.img }}" alt="" style="height: {{ sizes.small_bow }}in"><div class="cap">{{ b.name }}</div></div>{% endfor %}</div>
+    <div class="kitbanners">{% for b in pg.banners %}<img class="piece" src="{{ b }}" alt="" style="width: {{ sizes.small_banner }}in">{% endfor %}</div>
+    <div class="smallrow card"><img src="{{ pg.look }}" alt="">
+      <div class="tx"><b>One bow + one banner per small wreath</b><p>Glue the bow at the top and the banner across the bottom,
+        over the ring. The spares are for a second wreath, or for a friend.</p>
+        <p style="color: var(--red)">{% if pg.bw %}Color them to match your wreath before cutting.{% else %}Write the name before you glue the banner on.{% endif %}</p></div></div>
+  </div>
+  <div class="legend"><div class="k"><span><i class="dash"></i>cut</span></div><span>4 bows &middot; 4 banners</span><span>Print at 100%</span></div>
+</div>
+{%- endif %}
+</div>
+{%- endfor %}
+<script>
+window.zvCheck = () => {
+  const errors = [];
+  document.querySelectorAll('.page').forEach(page => {
+    const key = page.dataset.key;
+    const inner = page.querySelector('.inner');
+    if (inner && inner.scrollHeight > inner.clientHeight + 1) errors.push(`${key}: content is ${inner.scrollHeight - inner.clientHeight}px too tall`);
+    page.querySelectorAll('.chead, .legend, .foot, .row .tx, .stats div, .cap, .qtext').forEach(el => {
+      if (el.scrollWidth > el.clientWidth + 1) errors.push(`${key}: "${el.textContent.trim().slice(0, 40)}" is too wide`);
+    });
+    const ir = inner.getBoundingClientRect();
+    const body = page.querySelector('.body');
+    page.querySelectorAll('img.piece').forEach(el => {
+      const r = el.getBoundingClientRect();
+      if (r.left < ir.left - 1 || r.right > ir.right + 1 || r.top < ir.top - 1 || r.bottom > ir.bottom + 1) errors.push(`${key}: a piece runs off the page`);
+      if (body) { const b = body.getBoundingClientRect(); if (r.bottom > b.bottom + 1 || r.top < b.top - 1) errors.push(`${key}: a piece overlaps the header or legend`); }
+    });
+  });
+  return { errors };
+};
+</script>
+</body>
+</html>

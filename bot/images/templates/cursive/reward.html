@@ -1,0 +1,21 @@
+{% extends "cursive/_base.html" %}
+{% from "cursive/_macros.html" import stickers %}
+{#- 09: sunny yellow wash; the owner's rainbow arching over the headline; the completed progress
+    tracker and certificate fanned; two ribbons; star stickers. -#}
+{% block style %}
+body { background: #FDF3D9; }
+.rb { position: absolute; left: 50%; top: 22px; width: 440px; margin-left: -220px; }
+.head { top: 250px; }
+.head .hl { font-size: 86px; }
+.note { position: absolute; top: 1262px; width: 600px; text-align: center; }
+.note span { display: inline-block; padding: 14px 30px; border-radius: 30px; color: #fff; font-weight: 700; font-size: 31px; }
+{% endblock %}
+{% block body %}
+<img class="art rb" src="{{ d.rainbow_art }}" alt="">
+<div class="head"><h1 class="hl" data-headline data-bg="#FDF3D9">{{ s.headline }}</h1></div>
+<div class="sheet" style="left: 120px; top: 410px; width: 600px; transform: rotate(-3deg)"><img src="{{ r[d.left_render].src }}"></div>
+<div class="sheet" style="left: 780px; top: 410px; width: 600px; transform: rotate(3deg)"><img src="{{ r[d.right_render].src }}"></div>
+<div class="note" style="left: 120px"><span style="background: var(--amber)">{{ d.notes[0] }}</span></div>
+<div class="note" style="left: 780px"><span style="background: var(--blue)">{{ d.notes[1] }}</span></div>
+{{ stickers(d.stickers, ((80, 60, 116, -12), (1304, 60, 116, 10))) }}
+{% endblock %}
